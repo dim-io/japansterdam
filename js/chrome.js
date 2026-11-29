@@ -1,3 +1,4 @@
+import { newsletterEmbedHTML } from './newsletter.js';
 import { businessFooterHTML } from './business-details.js';
 import { responsiveAttrs } from './responsive-images.js';
 // Shared by the HTML generator and interactive layout; no browser or API dependency.
@@ -55,12 +56,12 @@ function footerHTML() {
       <li>${ext('grailed', 'Visit our Grailed shop ↗')}</li>
       <li>${ext('substack', 'Substack')}</li></ul></div>
   </div>
-  <div class="ft__news">
+  <div class="ft__news" id="newsletter">
     <div class="ft__news-copy">
       <h2>Get the latest stories behind the pieces and new arrivals worth discovering straight to your inbox.</h2>
     </div>
     <div class="ft__news-action">
-      <a class="btn btn--light" href="${esc(site.substack)}" data-site="substack" target="_blank" rel="noopener">Sign up for the newsletter ↗</a>
+      ${newsletterEmbedHTML(site.substack)}
       <small>Delivered via Substack.</small>
     </div>
   </div>

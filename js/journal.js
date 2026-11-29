@@ -9,8 +9,7 @@ const content = await getContent();
 const journal = content.journal || {};
 const stories = publishedStories(journal);
 const slug = new URLSearchParams(location.search).get('story');
-const substack = content.site?.substack || 'https://japansterdam.substack.com/';
-const subscribe = `<section class="journal-subscribe"><div><p class="eyebrow">Letters from Japansterdam</p><h2>A closer look, in your inbox.</h2><p>New stories on the people, materials and cultural connections behind Japanese garments.</p></div><a class="btn btn--primary" href="${esc(substack)}" target="_blank" rel="noopener">Subscribe on Substack ↗</a></section>`;
+const subscribe = `<section class="journal-subscribe"><div><p class="eyebrow">Letters from Japansterdam</p><h2>A closer look, in your inbox.</h2><p>New stories on the people, materials and cultural connections behind Japanese garments.</p></div><a class="btn btn--primary" href="#newsletter">Sign up for the newsletter</a></section>`;
 
 function canonical(path) {
   const link = document.querySelector('link[rel="canonical"]');

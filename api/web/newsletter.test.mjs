@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {substackEmbedURL} from '../../js/newsletter.js';
+import {renderChrome} from '../../js/chrome.js';
+import {journalHTML} from './editorial.mjs';
+test('newsletter embeds accept only HTTPS publication hosts and discard paths, credentials and injected attributes',()=>{
+ assert.equal(substackEmbedURL('https://japansterdam.substack.com/subscribe?next=elsewhere#x'),'https://japansterdam.substack.com/embed');
+ for(const value of ['javascript:alert(1)','https://substack.com.evil.example','https://evil.example/embed','https://user:secret@other.substack.com','https://other.substack.com:8443','https://evil.example/" onload="x'])assert.equal(substackEmbedURL(value),'https://japansterdam.substack.com/embed');
+});
+test('Journal signup stays on the current page and shares the one footer form',()=>{
+ const page=journalHTML({site:{substack:'https://japansterdam.substack.com/'},journal:{articles:[]}},[]);
+ const footer=renderChrome('journal.html',{substack:'https://japansterdam.substack.com/'}).footerHTML();
+ assert.match(page.html,/href="#newsletter"/);assert.match(footer,/id="newsletter"/);
+ assert.equal((footer.match(/<iframe\b/g)||[]).length,1);assert.match(footer,/loading="lazy"/);
+ assert.match(footer,/sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
+ assert(!footer.includes('allow-top-navigation'));assert(!footer.includes('<form'));
+});
