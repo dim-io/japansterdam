@@ -624,3 +624,8 @@ img[data-fade]{opacity:1}
 .newsletter-signup .success{color:#b7e7c4!important}.newsletter-signup .error{color:#ffb9b9!important}
 .newsletter-fallback[hidden]{display:none!important}
 @media(max-width:420px){.newsletter-signup .csw-container{flex-direction:column!important}.newsletter-signup .csw-container>div{width:100%!important}.newsletter-signup button{width:100%!important}}
+
+.newsletter-fallback summary{list-style:none;display:block;padding:16px 20px;border:1px solid #aaa;text-align:center;font-size:12px;line-height:24px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.newsletter-fallback summary::-webkit-details-marker{display:none}
+.newsletter-fallback summary:focus-visible{outline:2px solid #e74843;outline-offset:3px}
+.newsletter-fallback[open] .newsletter-embed{margin-top:12px}

@@ -14,7 +14,7 @@ export function officialNewsletterHTML(value){
 export const NEWSLETTER_LOADER = 'https://js.supascribe.com/v1/loader/xmNTKJVTuzZ9zjdg1YW21Ndf3u53.js';
 export function newsletterEmbedHTML(value, custom = true){
  if(!custom)return officialNewsletterHTML(value);
- return `<div class="newsletter-signup" data-newsletter-signup><div data-supascribe-embed-id="932458690987" data-supascribe-subscribe></div><div class="newsletter-fallback">${officialNewsletterHTML(value)}</div></div>`;
+ return `<div class="newsletter-signup" data-newsletter-signup><div data-supascribe-embed-id="932458690987" data-supascribe-subscribe></div><details class="newsletter-fallback"><summary>Sign up for the newsletter</summary>${officialNewsletterHTML(value)}</details></div>`;
 }
 // Mount only near the footer. Keep the working fallback if a blocker or network error stops the vendor.
 export function initNewsletter(root = document){
