@@ -168,8 +168,9 @@ function cleanProduct(input, slug, addedOn) {
   if (input.imageFrames !== undefined && (!Array.isArray(input.imageFrames) || input.imageFrames.length > 40)) throw new HttpError(400, 'Invalid photo frames');
   const imageFrames = (input.imageFrames || []).map((frame) => {
     if (!isObj(frame) || !images.includes(frame.url) || !['cover', 'contain'].includes(frame.fit) ||
-      ![frame.x, frame.y].every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100)) throw new HttpError(400, 'Invalid photo frame');
-    return { url: frame.url.trim(), fit: frame.fit, x: frame.x, y: frame.y };
+      ![frame.x, frame.y].every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100) ||
+      (frame.rotation !== undefined && ![0, 90, 180, 270].includes(frame.rotation))) throw new HttpError(400, 'Invalid photo frame');
+    return { url: frame.url.trim(), fit: frame.fit, x: frame.x, y: frame.y, ...(frame.rotation !== undefined ? { rotation: frame.rotation } : {}) };
   });
   const brand = str(input.brand);
   const size = str(input.size);

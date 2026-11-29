@@ -26,6 +26,8 @@ test('frames remain attached to their URLs after reordering, with bounded data',
   const saved=clean({images:[...product.images].reverse(),imageFrames:[frame]});
   assert.deepEqual(saved.imageFrames,[frame]);
   assert.equal(clean({imageFrames:[{...frame,fit:'contain'}]}).imageFrames[0].fit,'contain');
+  for (const rotation of [0,90,180,270]) assert.equal(clean({imageFrames:[{...frame,rotation}]}).imageFrames[0].rotation,rotation);
+  for (const rotation of [-90,45,360,'90','rotate(90deg)']) assert.throws(()=>clean({imageFrames:[{...frame,rotation}]}),/Invalid photo frame/);
   for (const patch of [{x:-1},{y:101},{x:'50'},{fit:'bad'},{url:'unknown'}]) assert.throws(()=>clean({imageFrames:[{...frame,...patch}]}),/Invalid photo frame/);
   assert.throws(()=>clean({imageFrames:{}}),/Invalid photo frames/);
 });
@@ -36,6 +38,10 @@ test('public frame styles match preview and accept only safe CSS values',async()
   assert.equal(imageFrameStyle({},url),'object-fit:cover;object-position:50% 50%');
   assert.equal(imageFrameStyle({imageFrames:[{url,x:20,y:0,fit:'contain'}]},url),'object-fit:contain;object-position:20% 0%');
   assert.equal(imageFrameStyle({imageFrames:[{url,x:'url(evil)',y:200,fit:'bad'}]},url),'object-fit:cover;object-position:50% 100%');
+  const turned=imageFrameStyle({imageFrames:[{url,x:50,y:50,fit:'contain',rotation:90}]},url);
+  assert.match(turned,/width:125%;height:80%/);
+  assert.match(turned,/transform:rotate\(90deg\)/);
+  assert.equal(imageFrameStyle({imageFrames:[{url,rotation:180}]},url),'object-fit:cover;object-position:50% 50%;transform:rotate(180deg)');
 });
 
 test('footwear keeps its label size and has no clothing measurement groups', async () => {

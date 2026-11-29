@@ -527,6 +527,9 @@ async function viewEditor(slugParam) {
     const fit = h('select', { 'aria-label': 'Photo display' },
       h('option', { value: 'cover', selected: frame.fit === 'cover' }, 'Fill frame (crop)'),
       h('option', { value: 'contain', selected: frame.fit === 'contain' }, 'Show entire photo'));
+    const rotation = h('select', { 'aria-label': 'Photo rotation' },
+      ...[0, 90, 180, 270].map(value => h('option', { value: String(value), selected: (frame.rotation || 0) === value }, value === 0 ? 'Original orientation' : `Rotate ${value}° clockwise`)));
+    rotation.addEventListener('change', () => { frame.rotation = Number(rotation.value); update(); });
     const controls = ['x', 'y'].map((axis) => {
       const output = h('output', {}, frame[axis] + '%');
       const slider = h('input', { type: 'range', min: '0', max: '100', step: '1', value: frame[axis], 'aria-label': axis === 'x' ? 'Horizontal position' : 'Vertical position' });
@@ -535,7 +538,7 @@ async function viewEditor(slugParam) {
     });
     function update() { photo.style.cssText = imageFrameStyle({ imageFrames: [frame] }, url); }
     fit.addEventListener('change', () => { frame.fit = fit.value; update(); });
-    dialog.append(h('h2', {}, 'Photo frame'), h('p', { class: 'hint', style: 'margin:10px 0' }, 'Preview of the shop and product frame. Move the crop or show the whole photo. Your original is preserved.'), preview, fit, ...controls,
+    dialog.append(h('h2', {}, 'Photo frame'), h('p', { class: 'hint', style: 'margin:10px 0' }, 'Preview of the shop and product frame. Rotate, move the crop or show the whole photo. Your original is preserved.'), preview, fit, rotation, ...controls,
       h('div', { class: 'dlg__actions' },
         h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, 'Cancel'),
         h('button', { type: 'button', class: 'btn btn--primary', onclick: () => {
