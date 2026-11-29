@@ -62,7 +62,7 @@ function footerHTML() {
     </div>
     <div class="ft__news-action">
       ${newsletterEmbedHTML(site.substack, page !== 'checkout.html')}
-      <small>Delivered via Substack.</small>
+      <small>Free newsletter. Unsubscribe anytime.</small>
     </div>
   </div>
   ${businessFooterHTML(site.business)}
