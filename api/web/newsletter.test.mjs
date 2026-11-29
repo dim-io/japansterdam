@@ -15,3 +15,12 @@ test('Journal signup stays on the current page and shares the one footer form',(
  assert.match(footer,/sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
  assert(!footer.includes('allow-top-navigation'));assert(!footer.includes('<form'));
 });
+test('custom newsletter has the published embed and retains an official form for blocked scripts; checkout uses only the official embed',()=>{
+ const custom=renderChrome('shop.html').footerHTML();
+ assert.match(custom,/data-supascribe-embed-id="932458690987"/);
+ assert.match(custom,/class="newsletter-fallback"/);
+ assert.match(custom,/https:\/\/japansterdam.substack.com\/embed/);
+ const checkout=renderChrome('checkout.html').footerHTML();
+ assert(!checkout.includes('data-supascribe'));
+ assert.match(checkout,/<iframe\b/);
+});

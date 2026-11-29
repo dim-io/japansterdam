@@ -61,7 +61,7 @@ function footerHTML() {
       <h2>Get the latest stories behind the pieces and new arrivals worth discovering straight to your inbox.</h2>
     </div>
     <div class="ft__news-action">
-      ${newsletterEmbedHTML(site.substack)}
+      ${newsletterEmbedHTML(site.substack, page !== 'checkout.html')}
       <small>Delivered via Substack.</small>
     </div>
   </div>

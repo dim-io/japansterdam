@@ -1,3 +1,4 @@
+import { initNewsletter } from './newsletter.js';
 import { publicBusiness } from './business-details.js';
 import { API_BASE } from './config.js';
 import './statistics.js?v=visitor-insights-3';
@@ -106,9 +107,18 @@ getContent().then(async (c) => {
     const response = await fetch(API_BASE + '/checkout/config', {signal:AbortSignal.timeout(4000)}).catch(() => null);
     if (response?.ok) s.business = publicBusiness(await response.json());
   }
-  if (footer) footer.innerHTML = renderChrome(page, s).footerHTML();
+  if (footer) {
+    // Preserve a mounted form (and any typed address) while refreshing CMS footer details.
+    const signup=footer.querySelector('[data-newsletter-signup]');
+    footer.innerHTML = renderChrome(page, s).footerHTML();
+    const replacement=footer.querySelector('[data-newsletter-signup]');
+    if(signup && replacement)replacement.replaceWith(signup);
+    initNewsletter(footer);
+  }
   document.querySelectorAll('[data-site]').forEach((a) => { if (s[a.dataset.site]) a.href = s[a.dataset.site]; });
 }).catch(() => {});
+
+initNewsletter();
 
 // ---- bag ----
 async function renderDrawer() {
