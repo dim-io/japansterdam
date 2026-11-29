@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {substackEmbedURL} from '../../js/newsletter.js';
-import {renderChrome} from '../../js/chrome.js';
+import {renderChrome,syncChromeHTML} from '../../js/chrome.js';
 import {journalHTML} from './editorial.mjs';
 test('newsletter embeds accept only HTTPS publication hosts and discard paths, credentials and injected attributes',()=>{
  assert.equal(substackEmbedURL('https://japansterdam.substack.com/subscribe?next=elsewhere#x'),'https://japansterdam.substack.com/embed');
@@ -23,4 +23,12 @@ test('custom newsletter has the published embed and retains an official form for
  const checkout=renderChrome('checkout.html').footerHTML();
  assert(!checkout.includes('data-supascribe'));
  assert.match(checkout,/<iframe\b/);
+});
+
+test('static entry pages get current shared chrome before scripts run, with a safe checkout fallback',()=>{
+ const old='<header id="site-header">Old menu</header><main>Keep page content</main><footer id="site-footer">Old footer</footer>';
+ const html=syncChromeHTML(old,'checkout.html');
+ assert.match(html,/Free newsletter. Unsubscribe anytime./);assert.match(html,/Keep page content/);
+ assert(!html.includes('Old footer'));assert(!html.includes('Old menu'));assert(!html.includes('data-supascribe'));
+ assert.match(html,/<iframe/);assert.match(html,/href="\/bag.html"/);
 });

@@ -72,3 +72,10 @@ function footerHTML() {
 
 return { headerHTML, footerHTML, navLinks, ICON_CLOSE, site };
 }
+
+// Keep static entry pages (including checkout and error pages) in sync before client scripts run.
+export function syncChromeHTML(html, page, siteData) {
+ const chrome=renderChrome(page,siteData);
+ return html.replace(/(<header\b[^>]*id="site-header"[^>]*>)[\s\S]*?<\/header>/,(_,open)=>open+chrome.headerHTML()+'</header>')
+  .replace(/(<footer\b[^>]*id="site-footer"[^>]*>)[\s\S]*?<\/footer>/,(_,open)=>open+chrome.footerHTML()+'</footer>');
+}

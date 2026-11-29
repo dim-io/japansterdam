@@ -1,3 +1,4 @@
+import { createQuoteState } from './checkout-quote.js';
 import { checkoutFormHTML } from './checkout-form.js';
 import { businessDetailsHTML } from './business-details.js';
 import { API_BASE } from './config.js';
@@ -7,7 +8,7 @@ import { getContent, getProducts, esc, productUrl } from './data.js?v=visitor-in
 import { getBag, setBag, onBagChange } from './bag.js?v=visitor-insights-3';
 
 const formatPrice=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(n));
-const [c, all, paymentConfig] = await Promise.all([getContent(), getProducts(), fetch(API_BASE + '/checkout/config').then(r => r.ok ? r.json() : null).catch(() => null)]);
+const [c, all, paymentConfig] = await Promise.all([getContent(), getProducts(), fetch(API_BASE + '/checkout/config', {signal:AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).catch(() => null)]);
 const root = document.getElementById('checkout-root');
 const email = c.site.email;
 // The notice shares the editable Shipping & Returns copy in both checkout modes.
@@ -18,6 +19,7 @@ const bagItems = () => getBag().map((s) => all.find((p) => p.slug === s)).filter
 
 function render() {
   if (confirmed) return;
+  quoteState.reset();
   const items = bagItems();
   if (!items.length) {
     root.innerHTML = `<div class="notfound"><h1 class="page-title">Your bag is empty</h1><p>Browse the collection and add a piece.</p><a class="btn btn--primary" href="shop.html">Shop</a></div>`;
@@ -80,21 +82,25 @@ async function onSubmit(e) {
 }
 
 onBagChange(()=>{if(!location.hash.startsWith('#order='))render();});
-if(location.hash.startsWith('#order='))showPaymentStatus();else render();
+
 
 
 
 const euro=cents=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(cents/100);
-async function request(path,data){const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.error||'Could not reach checkout. Please try again.');return b;}
-let quoteVersion=0,latestQuote=null;
-async function updateQuote(){
- const version=++quoteVersion,country=document.getElementById('f-country').value;latestQuote=null;
- if(!country)return;
- try{const q=await request('/checkout/quote',{slugs:bagItems().map(p=>p.slug),country});if(version!==quoteVersion)return;latestQuote={...q,country};document.getElementById('shipping-total').textContent=euro(q.shipping);document.getElementById('order-total').textContent=euro(q.total);document.getElementById('form-err').textContent='';}
- catch(e){if(version===quoteVersion){document.getElementById('order-total').textContent='—';document.getElementById('form-err').textContent=e.message;}}
-}
+async function request(path,data){const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)}).catch(e=>{throw Error(['TimeoutError','AbortError'].includes(e.name)?'Checkout took too long to respond. Please try again; your existing payment request will be reused.':'Could not reach checkout. Please check your connection and try again.');});const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.error||'Could not reach checkout. Please try again.');return b;}
+const quoteState=createQuoteState(
+ (slugs,country)=>request('/checkout/quote',{slugs,country}),
+ ({status,quote,error})=>{
+  const shipping=document.getElementById('shipping-total'),total=document.getElementById('order-total'),err=document.getElementById('form-err');
+  if(shipping)shipping.textContent=status==='ready'?euro(quote.shipping):status==='loading'?'Calculating…':'Choose country';
+  if(total)total.textContent=status==='ready'?euro(quote.total):'—';
+  if(err)err.textContent=status==='error'?error.message:'';
+ }
+);
+function updateQuote(){return quoteState.load(bagItems().map(p=>p.slug),document.getElementById('f-country')?.value||'');}
 async function startPayment(form,v,err){
- if(!latestQuote||latestQuote.country!==v.country){err.textContent='Choose a shipping country and wait for the total before paying.';return;}
+ const latestQuote=quoteState.current(bagItems().map(p=>p.slug),v.country);
+ if(!latestQuote){err.textContent='Choose a shipping country and wait for the total before paying.';return;}
  if(!form.elements.accepted.checked){err.textContent='Please accept the purchase terms before paying.';return;}
  const btn=form.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Opening secure payment…';
  try{
@@ -110,8 +116,9 @@ async function startPayment(form,v,err){
   location.assign(result.checkoutUrl);
  }catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent='Order and pay';}
 }
-let pollCount=0;
+let pollCount=0,paymentTimer;
 async function showPaymentStatus(){
+ clearTimeout(paymentTimer);
  confirmed=true;const id=location.hash.slice('#order='.length);let accessToken;
  try{accessToken=sessionStorage.getItem('jp_order_'+id);}catch{}
  if(!accessToken){root.innerHTML='<div class="confirm"><h1 class="page-title">Check your order</h1><p>Open this page in the browser used for payment, or check your confirmation email. Contact Japansterdam if you need help.</p><a class="btn" href="shop.html">Back to shop</a></div>';return;}
@@ -121,6 +128,9 @@ async function showPaymentStatus(){
   if(paid&&o.mode==='live'){setBag(getBag().filter(slug=>!o.items.some(p=>p.slug===slug)));sessionStorage.removeItem('jp_pending_checkout');}
   root.innerHTML=`<div class="confirm"><p class="eyebrow">${o.mode==='test'?'TEST PAYMENT — NO PURCHASE':'Japansterdam order'}</p><h1 class="page-title">${paid?'Payment received':ended?'Payment not completed':'Checking your payment'}</h1><p class="order-reference">JPN-${esc(o.id)}</p><p>${paid?(o.mode==='test'?'This is a test. No real piece has been sold.':'Thank you. Your order is confirmed. You will receive your order details by email.'):ended?'You have not completed this payment. Your pieces may be purchased again if still available.':'Your payment is not yet confirmed. Please do not place another order while it is being checked.'}</p><p>${o.items.map(p=>esc(p.brand+' '+p.name+' · '+p.size)).join('<br>')}</p><p>Total: ${euro(o.total)}</p>${o.tracking?`<p><a class="u" href="${esc(o.tracking)}" target="_blank" rel="noopener">Track shipment ↗</a></p>`:''}<a class="btn" href="shop.html">Continue shopping</a>${!paid&&!ended?'<button class="btn" id="check-payment">Check payment again</button>':''}${paid?'<p><a class="u" href="returns.html">Withdraw from this order</a></p>':''}</div>`;
   document.getElementById('check-payment')?.addEventListener('click',showPaymentStatus);
-  if(!paid&&!ended&&pollCount++<10)setTimeout(()=>{if(location.hash==='#order='+id)showPaymentStatus();},5000);
+  if(!paid&&!ended&&pollCount++<10)paymentTimer=setTimeout(()=>{if(location.hash==='#order='+id)showPaymentStatus();},5000);
  }catch(e){root.innerHTML=`<div class="confirm"><h1 class="page-title">Payment status unavailable</h1><p>${esc(e.message)} Please check your email or contact Japansterdam before paying again.</p><button class="btn" id="check-payment">Check again</button></div>`;document.getElementById('check-payment').onclick=showPaymentStatus;}
 }
+
+// Initialize only after quote and payment state have been constructed.
+if(location.hash.startsWith('#order='))showPaymentStatus();else render();

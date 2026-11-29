@@ -87,15 +87,22 @@ test('disabled checkout, stale stock and absent order capabilities cannot begin 
 });
 test('interactive bag migrates old storage and honors the cookie changed by native forms',async()=>{
  const names=['document','window','location','localStorage','CustomEvent'],before=new Map(names.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
- let cookie='',stored=JSON.stringify(['one']);
+ let cookie='',stored=JSON.stringify(['one']),cookiesBlocked=false,localBlocked=false;const listeners={};
  try{
-  Object.defineProperty(globalThis,'document',{configurable:true,value:{get cookie(){return cookie;},set cookie(v){cookie=v.split(';')[0];},visibilityState:'hidden',addEventListener(){}}});
-  Object.defineProperty(globalThis,'window',{configurable:true,value:{addEventListener(){},dispatchEvent(){}}});
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{get cookie(){return cookie;},set cookie(v){if(cookiesBlocked)throw Error('Cookies blocked');cookie=v.split(';')[0];},visibilityState:'hidden',addEventListener(name,fn){listeners[name]=fn;}}});
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{addEventListener(name,fn){listeners[name]=fn;},dispatchEvent(){}}});
   Object.defineProperty(globalThis,'location',{configurable:true,value:{hostname:'fixture.example',pathname:'/shop.html'}});
-  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>stored,setItem:(key,v)=>stored=v}});
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>{if(localBlocked)throw Error('Storage blocked');return stored;},setItem:(key,v)=>{if(localBlocked)throw Error('Storage blocked');stored=v;}}});
   Object.defineProperty(globalThis,'CustomEvent',{configurable:true,value:class{}});
   const bag=await import('../../js/bag.js');assert.deepEqual(bag.getBag(),['one']);assert(cookie.startsWith('jp_bag='));
   cookie='jp_bag='+encodeURIComponent(JSON.stringify(['two']));assert.deepEqual(bag.getBag(),['two']);bag.addToBag('one');assert.deepEqual(JSON.parse(decodeURIComponent(cookie.slice(7))),['two','one']);
   cookie='jp_bag='+encodeURIComponent('[]');assert.deepEqual(bag.getBag(),[]);bag.addToBag('one');assert.deepEqual(JSON.parse(stored),['one']);
+  cookie='jp_bag=%invalid';stored=JSON.stringify(['backup']);assert.deepEqual(bag.getBag(),['backup']);assert.deepEqual(JSON.parse(decodeURIComponent(cookie.slice(7))),['backup']);
+  cookiesBlocked=true;bag.addToBag('local');assert.deepEqual(bag.getBag(),['backup','local']);
+  localBlocked=true;bag.addToBag('memory');assert.deepEqual(bag.getBag(),['backup','local','memory']);bag.removeFromBag('backup');assert.deepEqual(bag.getBag(),['local','memory']);
+  cookiesBlocked=false;bag.setBag(['cookie-only']);assert.deepEqual(bag.getBag(),['cookie-only']);
+  localBlocked=false;bag.clearBag();assert.deepEqual(bag.getBag(),[]);
+  let refreshed=0;bag.onBagChange(()=>refreshed++);listeners.pageshow({persisted:true});assert.equal(refreshed,0);cookie='jp_bag='+encodeURIComponent(JSON.stringify(['native']));listeners.pageshow({persisted:true});cookie='jp_bag='+encodeURIComponent(JSON.stringify(['other-tab']));listeners.storage({key:null});cookie='jp_bag='+encodeURIComponent('[]');document.visibilityState='visible';listeners.visibilitychange();assert.equal(refreshed,3);listeners.visibilitychange();assert.equal(refreshed,3);
+
  }finally{for(const [k,d] of before){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}}
 });
