@@ -5,7 +5,7 @@ import { getContent, getProducts, byNewest, byAvailability, cardHTML, esc } from
 import { onBagChange } from './bag.js?v=visitor-insights-3';
 
 const [c, products] = await Promise.all([getContent(), getProducts()]);
-const CATS = ['Tops', 'Bottoms', 'Jackets & Outerwear', 'Sets', 'Footwear'];
+const CATS = ['Tops', 'Bottoms', 'Jackets & Outerwear', 'Sets', 'Footwear', 'Accessories'];
 const SORTS = { curated: 'Curated selection', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low' };
 
 document.getElementById('shop-title').textContent = c.shop.title;
@@ -181,3 +181,7 @@ document.getElementById('closing-quote').textContent = '“' + c.shop.closingQuo
 onBagChange(render);
 paintDensity();
 render();
+
+// Enhance only after initialization succeeds; native filtering stays usable on script failure.
+document.querySelector('.basic-filters')?.setAttribute('hidden','');
+document.querySelector('.filters').hidden=false;

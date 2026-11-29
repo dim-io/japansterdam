@@ -1,18 +1,25 @@
 import { track } from './statistics.js?v=visitor-insights-3';
-// Shopping bag: array of product slugs in localStorage ("jp_bag"). Every piece is one-of-a-kind, so quantity is 1.
+// Shared bag cookie bridges native HTML and interactive shopping. No prices or personal data.
 const KEY = 'jp_bag';
 let memory = [];
 
 export function getBag() {
   try {
-    const a = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return Array.isArray(a) ? a : [];
+    const cookie=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('jp_bag='));
+    const a=JSON.parse(cookie?decodeURIComponent(cookie.slice(7)):localStorage.getItem(KEY)||'[]');
+    const items=clean(a);
+    if(!cookie)writeCookie(items);
+    return items;
   } catch {
     return memory;
   }
 }
+const clean=a=>Array.isArray(a)?[...new Set(a.filter(s=>typeof s==='string'&&/^[\w-]{1,250}$/.test(s)))].slice(0,10):[];
+function writeCookie(a){document.cookie='jp_bag='+encodeURIComponent(JSON.stringify(a))+'; Path=/; Max-Age=2592000; Secure; SameSite=Lax';}
 function save(a) {
+  a=clean(a);
   memory = a;
+  writeCookie(a);
   try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {}
   window.dispatchEvent(new CustomEvent('jp:bag', { detail: a }));
 }

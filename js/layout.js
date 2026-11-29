@@ -79,7 +79,7 @@ export function openBag() { renderDrawer(); openLayer(drawer, '[data-close-bag]'
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-open-bag],[data-close-bag],[data-open-menu],[data-close-menu],[data-overlay],.menu__links a,[data-remove]');
   if (!t) return;
-  if (t.matches('[data-open-bag]')) openBag();
+  if (t.matches('[data-open-bag]')) { e.preventDefault(); openBag(); }
   else if (t.matches('[data-close-bag],[data-overlay]')) closeLayer();
   else if (t.matches('[data-open-menu]')) { t.setAttribute('aria-expanded', 'true'); openLayer(menu, '[data-close-menu]'); }
   else if (t.matches('[data-close-menu]')) closeLayer();

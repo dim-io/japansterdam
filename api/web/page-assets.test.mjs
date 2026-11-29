@@ -20,7 +20,7 @@ test('responsive images offer four resolutions and leave external or signed URLs
 import {shopCategoryHTML} from './render.mjs';
 test('initial shop filters include real category counts before client hydration',()=>{
  const html=shopCategoryHTML([{category:'Tops'},{category:'Bottoms'},{category:'Tops',active:false}]);
- assert.equal((html.match(/class="chip"/g)||[]).length,6);
+ assert.equal((html.match(/class="chip"/g)||[]).length,7);
  assert.ok(html.includes('All <span class="chip__n">2</span>'));
  assert.ok(html.includes('Tops <span class="chip__n">1</span>'));
  assert.ok(html.includes('data-cat="Footwear"'));

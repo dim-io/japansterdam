@@ -9,6 +9,7 @@ import { BRAND_PAGES } from '../../js/brand-pages.js';
 import { sitemapXML } from '../src/sitemap.mjs';
 import { clientSnapshot } from './client-snapshot.mjs';
 import { ORIGIN,productMeta,productSchema,withMeta,productHTML,brandCards,shopCategoryHTML,esc,jsonScript } from './render.mjs';
+import {basicRoute,nativeNavigation,serverShop,csrfToken,csrfCookie,addForm} from './basic-shop.mjs';
 const API='https://japansterdam-api.sam-jesse.workers.dev';
 async function catalog(env){
  const source=env.SOURCE_FETCH||(env.API_BACKEND?env.API_BACKEND.fetch.bind(env.API_BACKEND):fetch);
@@ -17,16 +18,17 @@ async function catalog(env){
   if(!r.ok)throw Error('Catalogue unavailable');return r.json();
  }));
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
- return [results[0].filter(p=>p.active!==false),{...results[1],site:{...results[1].site,business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}}];
+ return [results[0].filter(p=>p.active!==false),{...results[1],site:{...results[1].site,business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
 }
 function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop.html">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
 export default {async fetch(request,env){
  const u=new URL(request.url);
- if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  if(['japansterdam.com','www.japansterdam.com'].includes(u.hostname)&&(u.protocol!=='https:'||u.hostname==='www.japansterdam.com'||u.pathname==='/index.html')){
   u.protocol='https:';u.hostname='japansterdam.com';if(u.pathname==='/index.html')u.pathname='/';
   return Response.redirect(u.href,301);
  }
+ const basic=await basicRoute(request,env,catalog);if(basic)return request.method==='HEAD'?new Response(null,basic):basic;
+ if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  // Browsers and crawlers also request the conventional icon URL.
  if(u.pathname==='/favicon.ico')return new Response(null,{status:302,headers:{Location:new URL('/assets/icons/favicon.ico',u.origin).href,'Cache-Control':'public, max-age=3600'}});
  // Missing build variants (for example a new CMS upload) use the original.
@@ -55,6 +57,7 @@ export default {async fetch(request,env){
  }else if(u.pathname==='/product.html'||brand||home||shop||journal||pages[u.pathname]){
   try{
    const [products,content]=await catalog(env);
+   const token=csrfToken(request);
    const asset=await env.ASSETS.fetch(new Request(u.origin+u.pathname));
    if(!asset.ok)throw Error('Template unavailable');
    let html=await asset.text();
@@ -66,7 +69,8 @@ export default {async fetch(request,env){
     html=withMeta(html,page.meta,page.schema);
     html=html.replace(/<div id="journal-root">[\s\S]*?<\/div>/,()=>'<div id="journal-root" data-server-rendered>'+page.html+'</div>');
    }else if(home||shop){
-    const id=home?'collection-grid':'shop-grid',cards=brandCards(products,null,home?4:Infinity,home?0:2);
+    const id=home?'collection-grid':'shop-grid',cards=home?brandCards(products,null,4,0):serverShop(products,u.searchParams);
+    if(shop)html=html.replace('<div class="filters"',()=>cards.form+'<div hidden class="filters"');
     html=html.replace('<div class="grid" id="'+id+'"></div>',()=>'<div class="grid" id="'+id+'">'+cards.html+'</div>');
     if(shop)html=html.replace('<div class="chips" id="f-chips" role="group" aria-label="Category"></div>',()=>'<div class="chips" id="f-chips" role="group" aria-label="Category">'+shopCategoryHTML(products)+'</div>');
     if(shop)html=html.replace(/(<p[^>]*id="shop-count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+cards.count+' pieces</p>');
@@ -89,15 +93,18 @@ export default {async fetch(request,env){
     const friendly=new URL(canonical).searchParams.get('p');
     if(u.searchParams.get('p')!==friendly){const redirect=new URL(u);redirect.searchParams.set('p',friendly);return Response.redirect(redirect.href,301);}
     html=withMeta(html,productMeta(p,canonical),[productSchema(p,canonical,content.site.commerce),productBreadcrumb(p,canonical)]);
-    html=html.replace('<div id="pdp-root"></div>',()=>'<div id="pdp-root" data-server-rendered>'+productHTML(p,products,content)+'</div>');
+    html=html.replace('<div id="pdp-root"></div>',()=>'<div id="pdp-root" data-server-rendered>'+productHTML(p,products,content).replace('<button class="btn btn--primary btn--block" disabled>Loading bag…</button>',()=>addForm(p.slug,token))+'</div>');
    }
    html=html.replace(/(<footer\b[^>]*id="site-footer"[^>]*>)[\s\S]*?<\/footer>/,(_,open)=>open+renderChrome(u.pathname.split('/').pop()||'index.html',content.site).footerHTML()+'</footer>');
    html=html.replace('</body>',()=>'<script type="application/json" id="jp-page-data">'+jsonScript(clientSnapshot(content,products,u))+'</script></body>');
    html=html.replace(/<link rel="preload" href="https:\/\/japansterdam-api\.sam-jesse\.workers\.dev\/public\/(?:content|products)"[^>]*>/g,'');
-   html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,'<noscript><p style="padding:24px">Enable JavaScript for interactive filters, the bag and measurement units.</p></noscript>');
-   response=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+   html=nativeNavigation(html);
+   response=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Set-Cookie':csrfCookie(token)}});
   }catch{return errorPage(503);}
- }else response=await env.ASSETS.fetch(request);
+ }else {
+  response=await env.ASSETS.fetch(request);
+  if(u.pathname==='/checkout.html'&&response.ok){let html=nativeNavigation(await response.text());html=html.replace('<div class="wrap page" id="checkout-root"></div>','<div class="wrap page" id="checkout-root"><h1 class="page-title">Checkout</h1><p><a class="btn btn--primary" href="/bag.html">Continue with your bag</a></p></div>');response=new Response(html,{headers:response.headers,status:response.status});}
+ }
  const out=new Response(request.method==='HEAD'?null:response.body,response);
  if(u.pathname.startsWith('/assets/bundles/')&&response.ok)out.headers.set('Cache-Control','public, max-age=31536000, immutable');
  if(u.pathname==='/checkout.html'){
