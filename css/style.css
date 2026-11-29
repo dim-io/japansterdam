@@ -629,3 +629,7 @@ img[data-fade]{opacity:1}
 .newsletter-fallback summary::-webkit-details-marker{display:none}
 .newsletter-fallback summary:focus-visible{outline:2px solid #e74843;outline-offset:3px}
 .newsletter-fallback[open] .newsletter-embed{margin-top:12px}
+#newsletter .newsletter-signup input::placeholder{color:#aaa!important;opacity:1!important}
+#newsletter .newsletter-signup .csw-container>div:first-child{width:auto!important;flex:1 1 0%!important}
+#newsletter .newsletter-signup .csw-container>div:last-child{width:auto!important;flex:0 0 auto!important}
+@media(max-width:420px){#newsletter .newsletter-signup .csw-container>div:first-child,#newsletter .newsletter-signup .csw-container>div:last-child{width:100%!important;flex:initial!important}}
