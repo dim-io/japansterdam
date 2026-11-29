@@ -12,11 +12,18 @@ export function continuousPolicy(policy, operation, now=Date.now()) {
   if(operation.freePlanConfirmation?.plan==='free'&&policy.visionAccountConfirmation?.plan==='free'&&policy.visionAccountConfirmation.accountId===policy.deploymentAccountId){
     const confirmedAt=operation.freePlanConfirmation.confirmedAt;
     result.visionAccountConfirmation={...policy.visionAccountConfirmation,source:'owner_confirmation',confirmedAt,authorizedAt:confirmedAt,validUntil:result.endsAt};
+    const permission=operation.freePlanConfirmation;
+    if(permission.scope==='continuous'&&permission.aiAuthorization==='free-tier-only'&&Number.isFinite(Date.parse(permission.authorizedAt))&&Date.parse(permission.authorizedAt)<=now){
+      result.continuous.aiAuthorization='free-tier-only';
+      result.visionAccountConfirmation={...result.visionAccountConfirmation,scope:'continuous',authorizedAt:permission.authorizedAt,validUntil:null};
+    }
   }
   return result;
 }
 export async function initializeContinuousDay(query,policy) {
   if(!policy.continuous)return;
+  // Repair an existing day too; INSERT OR IGNORE must never reset AI usage or readiness.
+  await query('INSERT OR IGNORE INTO radar_vision_control (id) VALUES (?)',[policy.id]);
   if((await query('SELECT id FROM radar_control WHERE id=?',[policy.id])).length)return;
   if(!(await query('SELECT id FROM radar_control WHERE id=?',[policy.continuous.previousPilotId])).length)throw Error('Previous radar history missing');
   // Include yesterday's research queue. Seen IDs are already deduplicated globally.

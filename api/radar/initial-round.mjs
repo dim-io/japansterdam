@@ -12,7 +12,7 @@ export async function initialRound(env,{query,now=Date.now(),run=wake,testPolicy
   const control=(await query('SELECT attempts FROM radar_control WHERE id=?',[testPolicy.id]))[0];
   if(!control)throw Error('Trial is niet geïnitialiseerd');
   if(control.attempts>0)return {initialRound:'already_started'};
-  const free=freePlanDecision({},testPolicy,now).allowed;
+  const free=env.VISION_FREE_CONFIRMED!=='false'&&freePlanDecision({},testPolicy,now).allowed;
   if(!free&&!testPolicy.continuous)throw Error('Gratis account niet bevestigd');
   const result=await run({...env,VISION_FREE_CONFIRMED:String(free),SHOP_CATALOG_URL:'https://japansterdam-api.sam-jesse.workers.dev/public/products',RADAR_DB:databaseAdapter(query),AI:aiAdapter(env.CLOUDFLARE_API_TOKEN)},{now,clock:Date.now,policy:testPolicy});
   // Public output contains only aggregate operational results, never listings.

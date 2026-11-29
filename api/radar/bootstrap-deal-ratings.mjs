@@ -11,7 +11,7 @@ import { privateRuntime } from './private-runtime.mjs';
 export async function bootstrapRatings(env,{query,fetcher=fetch,now=Date.now(),testPolicy=privateRuntime(env).policy}={}){
  const config=privateRuntime(env).config;
  if(!testPolicy.dealScoring?.enabled||!testPolicy.enabled||now<Date.parse(testPolicy.startsAt)||now>=Date.parse(testPolicy.endsAt))return {state:'inactive'};
- if(!freePlanDecision({},testPolicy,now).allowed)return {state:'free_plan_not_confirmed'};
+ if(env.VISION_FREE_CONFIRMED==='false'||!freePlanDecision({},testPolicy,now).allowed)return {state:'free_plan_not_confirmed'};
  const runtime={RADAR_DB:databaseAdapter(query),AI:aiAdapter(env.CLOUDFLARE_API_TOKEN,fetcher),VISION_FREE_CONFIRMED:'true',SHOP_CATALOG_URL:'https://japansterdam-api.sam-jesse.workers.dev/public/products'};
  const get=async path=>{
   const r=await fetcher('https://api.apify.com/v2'+path,{headers:{Authorization:'Bearer '+env.APIFY_TOKEN},redirect:'error',signal:AbortSignal.timeout(20000)});

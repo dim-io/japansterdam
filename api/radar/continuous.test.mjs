@@ -28,17 +28,25 @@ test('continuous private runtime replaces expired trial windows and stale brand 
 });
 test('daily initialization preserves counters, previous research and deduplication history across repeated deploys',async()=>{
  const db=new DatabaseSync(':memory:');
- for(const name of ['0002_radar.sql','0003_radar_transport_retry.sql','0006_radar_research.sql'])db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+ for(const name of ['0002_radar.sql','0003_radar_transport_retry.sql','0004_radar_vision.sql','0006_radar_research.sql'])db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
  db.prepare('INSERT INTO radar_control (id,attempts) VALUES (?,288)').run(old.id);
  db.prepare('INSERT INTO radar_seen VALUES (?,?,?,?)').run(old.id,'42',30,now-86400000);
  db.prepare("INSERT INTO radar_research (pilot_id,item_id,data,priority,state,first_seen,last_seen) VALUES (?,?,?,7,'notified',?,?)").run(old.id,'42','{}',now-86400000,now-86400000);
  const query=async(q,args=[])=>{const s=db.prepare(q);return s.columns().length?s.all(...args):(s.run(...args),[]);};
  const p=continuousPolicy(old,operation,now);await initializeContinuousDay(query,p);
+ assert.equal(db.prepare('SELECT smoke_ok FROM radar_vision_control WHERE id=?').get(p.id).smoke_ok,0);
+ db.prepare('UPDATE radar_vision_control SET attempts=2,smoke_ok=1 WHERE id=?').run(p.id);
  db.prepare('UPDATE radar_control SET attempts=288 WHERE id=?').run(p.id);
  await initializeContinuousDay(query,p);
  assert.equal(db.prepare('SELECT attempts FROM radar_control WHERE id=?').get(p.id).attempts,288);
+ assert.deepEqual({...db.prepare('SELECT attempts,smoke_ok FROM radar_vision_control WHERE id=?').get(p.id)},{attempts:2,smoke_ok:1});
+ db.prepare('DELETE FROM radar_vision_control WHERE id=?').run(p.id);
+ await initializeContinuousDay(query,p);
+ assert.equal(db.prepare('SELECT smoke_ok FROM radar_vision_control WHERE id=?').get(p.id).smoke_ok,0);
+ assert.equal(db.prepare('SELECT attempts FROM radar_control WHERE id=?').get(p.id).attempts,288);
  const tomorrow=continuousPolicy(old,operation,now+86400000);await initializeContinuousDay(query,tomorrow);
  assert.equal(db.prepare('SELECT attempts FROM radar_control WHERE id=?').get(tomorrow.id).attempts,0);
+ assert.equal(db.prepare('SELECT attempts FROM radar_vision_control WHERE id=?').get(tomorrow.id).attempts,0);
  assert.equal(db.prepare('SELECT state FROM radar_research WHERE pilot_id=?').get(tomorrow.id).state,'notified');
  assert.equal(db.prepare('SELECT COUNT(*) n FROM radar_seen').get().n,1);
  assert.equal(db.prepare('SELECT attempts FROM radar_control WHERE id=?').get(old.id).attempts,288);db.close();

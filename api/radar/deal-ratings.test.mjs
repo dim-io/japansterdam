@@ -6,6 +6,12 @@ import {databaseAdapter} from './owner-readiness.mjs';
 import {ratingInput,ratingKey,queueDealRatings,scoreDealBatch,readDealRatings,parseRating,RATING_DAILY_LIMIT,RATING_INPUT_BYTES,RATING_OUTPUT_TOKENS} from './deal-ratings.mjs';
 import {reviewResults} from './review-results.mjs';
 import {bootstrapRatings} from './bootstrap-deal-ratings.mjs';
+
+test('deployment plan rejection stops backfill before source reads or inference',async()=>{
+ const time=Date.now();
+ const result=await bootstrapRatings({VISION_FREE_CONFIRMED:'false'},{now:time,testPolicy:{enabled:true,dealScoring:{enabled:true},startsAt:new Date(time-1000).toISOString(),endsAt:new Date(time+10000).toISOString()},query:()=>{throw Error('unexpected query');},fetcher:()=>{throw Error('unexpected fetch');}});
+ assert.equal(result.state,'free_plan_not_confirmed');
+});
 import productionPolicy from '../../tools/deal-radar/pilot-v4.json' with {type:'json'};
 import {ACCOUNT_ID} from './free-plan.mjs';
 import config from '../../tools/deal-radar/config.json' with {type:'json'};

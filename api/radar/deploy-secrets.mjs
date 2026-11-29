@@ -1,5 +1,6 @@
 import {privateConfigBindings} from './private-config-bindings.mjs';
 import { spawnSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { requirePrivateRuntime } from './private-runtime.mjs';
 import { freePlanDecision } from './free-plan.mjs';
 const keys = ['APIFY_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID','RADAR_PRIVATE_CONFIG'];
@@ -25,3 +26,5 @@ const result = spawnSync('node_modules/.bin/wrangler', ['secret', 'bulk', '--con
   input, stdio: ['pipe', 'inherit', 'inherit'], env: process.env,
 });
 if (result.status !== 0) throw new Error('Radar-secrets niet gepubliceerd');
+// Downstream readiness/backfill must honor a detected paid plan too.
+if(process.env.GITHUB_ENV)appendFileSync(process.env.GITHUB_ENV,`VISION_FREE_CONFIRMED=${decision.allowed}\n`);

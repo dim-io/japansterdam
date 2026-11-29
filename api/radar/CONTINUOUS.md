@@ -20,9 +20,16 @@ Alias searches share each group’s source allowance; normalization caps each br
 at 20. The provider ceiling is $0.03 per run. The monthly included-credit limit,
 monitor memories, scan reservations and AI budgets stay unchanged. Backend dataset
 reads include all 60 potential rows rather than silently stopping at 30. Global daily AI limits remain 240 deal
-ratings and three image calls. Expired Free-plan attestations are not renewed by
-changing the scan window; deployment rechecks account subscriptions. Without Free
-confirmation, scanning continues with automatic AI disabled.
+ratings and three image calls. The owner's 29 November instruction authorizes
+continuous Free-tier AI on the same privately confirmed account. This explicit
+scope survives daily scan windows without inventing a new plan-confirmation date.
+Temporary trial confirmations still expire. Deployment rechecks subscriptions;
+an explicitly detected paid Workers plan disables AI, including deployment backfill.
+Without a matching account confirmation or continuous authorization, scanning
+continues with automatic AI disabled. No plan upgrade or paid overage is authorized.
+Daily initialization creates (or repairs) the photo-control row without resetting
+existing usage or smoke-test results. Public status separates configured deal
+scoring from actual inference availability and reports the plan-confirmation state.
 
 Public /status reports runMode=continuous, endsAt=null and nextDailyResetAt,
 plus scan counters, errors, all brands and the actual last completed scan.
