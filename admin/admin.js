@@ -2,6 +2,7 @@ import { statisticsView } from './statistics.js?v=visitor-insights-3';
 import { radarView } from './radar.js?v=placement-time-1';
 import { accountingView } from './accounting.js?v=private-books-2';
 import { commerceView } from './commerce.js?v=stripe-1';
+import { customersView } from './customers.js';
 import { FIT_SIZES, productFitsLike, suggestedFitsLike } from '../js/sizing.js?v=footwear-filter-1';
 import { imageFrameStyle } from '../js/image-frames.js';
 import { API_BASE } from '../js/config.js';
@@ -207,6 +208,10 @@ async function route(keepDirty = false) {
       setTitle('Administratie');
       await loadProducts(true);
       await accountingView({root:el,h,api,toast,products,setDirty});
+    }
+    else if (view === 'customers') {
+      setTitle('Klanten');
+      await customersView({root:el,h,api,toast});
     }
     else if (view === 'orders' || view === 'checkout') {
       setTitle(view === 'orders' ? 'Orders' : 'Checkout settings');

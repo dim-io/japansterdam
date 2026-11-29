@@ -384,6 +384,10 @@ async function handle(request, env, ctx) {
     }
 
     if (seg[0] === 'admin') {
+      if (path === '/admin/customers' || path.startsWith('/admin/customers/')) {
+        const { customersRoute } = await import('./customers.mjs');
+        return customersRoute(request, env);
+      }
       if (path === '/admin/statistics' && method === 'GET') {
         const { report } = await import('./statistics.mjs');
         return report(request, env);
