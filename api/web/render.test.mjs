@@ -80,7 +80,7 @@ test('home and shop expose current product links in their initial HTML',async()=
   '/shop.html':await readFile(new URL('../../shop.html',import.meta.url),'utf8')
  };
  for(const path of Object.keys(templates)){
-  const e=env();e.ASSETS.fetch=async req=>new Response(templates[new URL(req.url).pathname]);
+  const e=env();e.ASSETS.fetch=async req=>new Response(templates[new URL(req.url).pathname.replace('/index.html','/')]);
   const r=await worker.fetch(new Request('https://japansterdam.com'+path),e),html=await r.text();
   assert.equal(r.status,200);assert.ok(html.includes('href="product.html?p=needles-archive-shirt"'));
   assert.ok(!html.includes('private-garment'));assert.ok(!html.includes('Daan V.'));assert.ok(html.includes('id="jp-page-data"'));
@@ -191,4 +191,20 @@ test('size guide retires universal conversion tables and renders CMS measuring a
  // A stale fallback cannot reintroduce the misleading size conversions or claims.
  const old=renderSizeGuide({title:'Size Guide',intro:'Japanese brands tend to run smaller.',tables:guide.tables});
  assert.doesNotMatch(old,/tend to run smaller|XS \(0–2\)|<table/);
+});
+
+test('shortened URLs return to the server-rendered canonical page without dropping filters or article IDs',async()=>{
+ const e={ASSETS:{fetch:async()=>{throw Error('Should redirect before assets');}}};
+ for(const [path,target] of [['/shop?brand=Needles','/shop.html?brand=Needles'],['/journal/?story=one','/journal.html?story=one'],['/checkout','/checkout.html'],['/needles','/needles.html'],['/admin','/admin/']]){
+  const r=await worker.fetch(new Request('https://japansterdam.com'+path),e);
+  assert.equal(r.status,301);assert.equal(r.headers.get('Location'),'https://japansterdam.com'+target);
+ }
+});
+test('explicit assets keep the home, admin and checkout functional without host HTML redirects',async()=>{
+ const config=await readFile(new URL('./wrangler.toml',import.meta.url),'utf8');assert.match(config,/html_handling = "none"/);
+ const checkout=await readFile(new URL('../../checkout.html',import.meta.url),'utf8');
+ const paths=[];const e=env();e.ASSETS.fetch=async req=>{const path=new URL(req.url).pathname;paths.push(path);return new Response(path==='/checkout.html'?checkout:template);};
+ let r=await worker.fetch(new Request('https://japansterdam.com/checkout.html'),e);assert.equal(r.status,200);let html=await r.text();assert.match(html,/Continue with your bag/);assert(!html.includes('Please enable JavaScript'));
+ await worker.fetch(new Request('https://japansterdam.com/'),e);await worker.fetch(new Request('https://japansterdam.com/admin/'),e);
+ assert.deepEqual(paths,['/checkout.html','/index.html','/admin/index.html']);
 });

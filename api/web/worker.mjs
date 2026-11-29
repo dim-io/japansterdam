@@ -27,6 +27,13 @@ export default {async fetch(request,env){
   u.protocol='https:';u.hostname='japansterdam.com';if(u.pathname==='/index.html')u.pathname='/';
   return Response.redirect(u.href,301);
  }
+ // Recover shortened URLs previously emitted by the asset host, preserving filters and story IDs.
+ const canonicalPages=['shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
+ const shortPath=u.pathname.replace(/^\//,'').replace(/\/$/,'');
+ if(canonicalPages.includes(shortPath)&&u.pathname!=='/'+shortPath+'.html'){
+  const target=new URL(u);target.pathname='/'+shortPath+'.html';return Response.redirect(target.href,301);
+ }
+ if(u.pathname==='/admin'){const target=new URL(u);target.pathname='/admin/';return Response.redirect(target.href,301);}
  const basic=await basicRoute(request,env,catalog);if(basic)return request.method==='HEAD'?new Response(null,basic):basic;
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  // Browsers and crawlers also request the conventional icon URL.
@@ -58,7 +65,7 @@ export default {async fetch(request,env){
   try{
    const [products,content]=await catalog(env);
    const token=csrfToken(request);
-   const asset=await env.ASSETS.fetch(new Request(u.origin+u.pathname));
+   const asset=await env.ASSETS.fetch(new Request(u.origin+(home?'/index.html':u.pathname)));
    if(!asset.ok)throw Error('Template unavailable');
    let html=await asset.text();
    if(pages[u.pathname]){
@@ -102,7 +109,7 @@ export default {async fetch(request,env){
    response=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Set-Cookie':csrfCookie(token)}});
   }catch{return errorPage(503);}
  }else {
-  response=await env.ASSETS.fetch(request);
+  response=await env.ASSETS.fetch(u.pathname==='/admin/'?new Request(new URL('/admin/index.html',u),request):request);
   if(u.pathname==='/checkout.html'&&response.ok){let html=nativeNavigation(await response.text());html=html.replace('<div class="wrap page" id="checkout-root"></div>','<div class="wrap page" id="checkout-root"><h1 class="page-title">Checkout</h1><p><a class="btn btn--primary" href="/bag.html">Continue with your bag</a></p></div>');response=new Response(html,{headers:response.headers,status:response.status});}
  }
  const out=new Response(request.method==='HEAD'?null:response.body,response);
