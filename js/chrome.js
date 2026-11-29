@@ -57,8 +57,7 @@ function footerHTML() {
   </div>
   <div class="ft__news">
     <div class="ft__news-copy">
-      <h2><span>Get the latest deep dives into</span> <span>Japanese clothing, craft &amp; culture.</span></h2>
-      <p>Stories behind the garments, notes from Amsterdam, and new pieces worth discovering.</p>
+      <h2><span>Get the latest stories on</span> <span>Japanese clothing, craft &amp; culture.</span> <span class="ft__news-arrivals">And new arrivals worth discovering.</span></h2>
     </div>
     <div class="ft__news-action">
       <a class="btn btn--light" href="${esc(site.substack)}" data-site="substack" target="_blank" rel="noopener">Sign up for the newsletter ↗</a>
