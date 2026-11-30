@@ -477,7 +477,7 @@ img[data-fade]{opacity:1}
 .about-close{background:var(--cream);margin-top:96px;padding:80px 0}
 .about-close .insta{margin-top:0;padding-top:0;border-top:0}
 @media(min-width:900px){
-  .page--about{padding-top:clamp(24px,4svh,40px)}
+  .page--about{padding-top:clamp(24px,4vh,40px);padding-top:clamp(24px,4svh,40px)}
   .about{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"portrait intro" "portrait body";grid-template-rows:auto 1fr;gap:24px clamp(40px,6vw,80px);align-items:start}
   .about__intro .eyebrow{margin-bottom:18px}
   .about__headline{font-size:clamp(26px,2.5vw,36px);line-height:1.08;max-width:28ch}
@@ -485,7 +485,7 @@ img[data-fade]{opacity:1}
   .about__body>p:last-of-type{margin-bottom:0}
   .about__signature{margin-top:18px}
   .about__img{position:sticky;top:calc(var(--header-h) + 24px)}
-  .about__img img{aspect-ratio:3/4;max-height:calc(100svh - var(--header-h) - 48px)}
+  .about__img img{aspect-ratio:3/4;max-height:calc(100vh - var(--header-h) - 48px);max-height:calc(100svh - var(--header-h) - 48px)}
   .about-pair{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,80px);margin-top:120px}
   .about-pair__label{width:100%;margin-top:72px}
   .about-pair__atelier{width:100%}
@@ -504,7 +504,7 @@ img[data-fade]{opacity:1}
 }
 
 /* contact */
-.contact{display:grid;min-height:calc(100svh - var(--header-h))}
+.contact{display:grid;min-height:calc(100vh - var(--header-h));min-height:calc(100svh - var(--header-h))}
 .contact__text{padding:56px var(--pad);display:flex;flex-direction:column;justify-content:center;gap:28px}
 .contact__text p.intro{max-width:44ch;font-size:17px}
 .contact__label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -642,3 +642,6 @@ img[data-fade]{opacity:1}
 #newsletter .newsletter-signup .csw-container>div:first-child{width:auto!important;flex:1 1 0%!important}
 #newsletter .newsletter-signup .csw-container>div:last-child{width:auto!important;flex:0 0 auto!important}
 @media(max-width:420px){#newsletter .newsletter-signup .csw-container>div:first-child,#newsletter .newsletter-signup .csw-container>div:last-child{width:100%!important;flex:initial!important}}
+
+/* Rotated lightbox photos use dynamic height only when the browser understands it. */
+@supports(height:100dvh){.lb{--lb-viewport-height:100dvh}}

@@ -55,7 +55,13 @@ for(const name of (process.env.PLAYWRIGHT_BROWSERS||'chromium,firefox,webkit').s
   await page.getByRole('combobox',{name:'Shoe size',exact:true}).selectOption('EU 36');await page.locator('#shop-grid .card').click();await page.waitForLoadState('networkidle');
   await page.getByRole('button',{name:'Enlarge photo 1 of 2',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();
   await page.locator('#add-btn').click();await page.getByRole('dialog',{name:'Your bag',exact:true}).waitFor();assert.equal(await page.locator('.drawer__body .line-item').count(),1);
-  await page.getByRole('button',{name:'Remove Moonstar Test Piece',exact:true}).click();await page.getByText('Your bag is empty.',{exact:true}).waitFor();await page.getByRole('button',{name:'Close bag',exact:true}).click();
+  await page.goto(base+'/checkout.html',{waitUntil:'networkidle'});
+  await page.getByText('Online checkout is not available yet. Please check back soon.',{exact:true}).waitFor();
+  await page.addInitScript(()=>Object.defineProperty(AbortSignal,'timeout',{value:undefined,configurable:true}));
+  await page.reload({waitUntil:'networkidle'});
+  await page.getByText('Online checkout is not available yet. Please check back soon.',{exact:true}).waitFor();
+  await page.locator('[data-open-bag]').first().click();
+  await page.getByRole('dialog',{name:'Your bag',exact:true}).getByRole('button',{name:'Remove Moonstar Test Piece',exact:true}).click();await page.getByText('Your bag is empty.',{exact:true}).waitFor();await page.getByRole('button',{name:'Close bag',exact:true}).click();
   await page.goto(base+'/journal.html',{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
   const desktop=await page.locator('.journal-index .story-card__read').evaluateAll(nodes=>nodes.slice(0,2).map(el=>el.getBoundingClientRect().bottom));
   assert(desktop.every(bottom=>bottom<768),'Desktop Journal links fit first viewport');assert(Math.abs(desktop[0]-desktop[1])<1,'Read links share baseline');

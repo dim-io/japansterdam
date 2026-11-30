@@ -1,4 +1,5 @@
 import { initNewsletter } from './newsletter.js';
+import { withRequestTimeout } from './request-timeout.js';
 import { publicBusiness } from './business-details.js';
 import { API_BASE } from './config.js';
 import './statistics.js?v=visitor-insights-3';
@@ -104,8 +105,11 @@ onScroll();
 getContent().then(async (c) => {
   const s = c.site || {};
   if (!s.business && API_BASE) {
-    const response = await fetch(API_BASE + '/checkout/config', {signal:AbortSignal.timeout(4000)}).catch(() => null);
-    if (response?.ok) s.business = publicBusiness(await response.json());
+    const business = await withRequestTimeout(4000, async signal => {
+      const response = await fetch(API_BASE + '/checkout/config', {signal});
+      return response.ok ? response.json() : null;
+    }).catch(() => null);
+    if (business) s.business = publicBusiness(business);
   }
   if (footer) {
     // Preserve a mounted form (and any typed address) while refreshing CMS footer details.

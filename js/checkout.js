@@ -1,4 +1,5 @@
 import { createQuoteState } from './checkout-quote.js';
+import { withRequestTimeout } from './request-timeout.js';
 import { checkoutFormHTML } from './checkout-form.js';
 import { businessDetailsHTML } from './business-details.js';
 import { API_BASE } from './config.js';
@@ -8,7 +9,7 @@ import { getContent, getProducts, esc, productUrl } from './data.js?v=visitor-in
 import { getBag, setBag, onBagChange } from './bag.js?v=visitor-insights-3';
 
 const formatPrice=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(n));
-const [c, all, paymentConfig] = await Promise.all([getContent(), getProducts(), fetch(API_BASE + '/checkout/config', {signal:AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).catch(() => null)]);
+const [c, all, paymentConfig] = await Promise.all([getContent(), getProducts(), withRequestTimeout(8000, signal => fetch(API_BASE + '/checkout/config', {signal}).then(r => r.ok ? r.json() : null)).catch(() => null)]);
 const root = document.getElementById('checkout-root');
 const email = c.site.email;
 // The notice shares the editable Shipping & Returns copy in both checkout modes.
@@ -87,7 +88,18 @@ onBagChange(()=>{if(!location.hash.startsWith('#order='))render();});
 
 
 const euro=cents=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(cents/100);
-async function request(path,data){const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)}).catch(e=>{throw Error(['TimeoutError','AbortError'].includes(e.name)?'Checkout took too long to respond. Please try again; your existing payment request will be reused.':'Could not reach checkout. Please check your connection and try again.');});const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.error||'Could not reach checkout. Please try again.');return b;}
+async function request(path,data){
+ return withRequestTimeout(25000,async signal=>{
+  const r=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal});
+  const b=await r.json().catch(error=>{if(signal.aborted)throw error;return {};});
+  if(!r.ok)throw Error(b.error||'Could not reach checkout. Please try again.');
+  return b;
+ }).catch(error=>{
+  if(['TimeoutError','AbortError'].includes(error.name))throw Error('Checkout took too long to respond. Please try again; your existing payment request will be reused.');
+  if(error instanceof TypeError)throw Error('Could not reach checkout. Please check your connection and try again.');
+  throw error;
+ });
+}
 const quoteState=createQuoteState(
  (slugs,country)=>request('/checkout/quote',{slugs,country}),
  ({status,quote,error})=>{

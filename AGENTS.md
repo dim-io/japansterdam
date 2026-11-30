@@ -15,3 +15,11 @@ Dimitri en Sam werken allebei in dit project, elk met een eigen assistent. Zodat
 - De backend (map `api/`) draait op Cloudflare. **Je hoeft niet zelf te deployen**: bij elke push die iets in `api/` verandert, zet GitHub Actions de backend automatisch live (`.github/workflows/deploy-api.yml`). Nieuwe databasemigraties in `api/migrations/` (genummerd, bijvoorbeeld `0002_...sql`) worden daarbij eerst uitgevoerd. Controleer na zo'n push met `gh run list --workflow deploy-api.yml -L 1` of het gelukt is.
 - Wijzig nooit een migratie die al bestaat; maak altijd een nieuwe.
 - Zet nooit wachtwoorden, tokens of `.dev.vars` in de repo.
+
+## Browsercompatibiliteit
+
+- Raadpleeg bij frontendwijzigingen [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) en de actuele browserondersteuning. Gebruik Baseline Widely available als standaard; voeg voor nieuwere functies feature detection en een passende terugval toe als de basiswerking ervan afhangt.
+- Test met `node --test api/web/*.test.mjs scripts/checkout-form.test.mjs` en `node --test scripts/browser-compat.test.mjs`. Installeer indien nodig de engines via `cd api && npx playwright install --with-deps chromium firefox webkit`.
+- De browsertests draaien voor uitrol in Chromium, Firefox en WebKit. Dit is engine-dekking, geen garantie voor iedere oude browserversie of elk Windows-/Apple-apparaat.
+- Houd essentieel lezen, navigeren en bestellen beschikbaar via de bestaande HTML/serverroutes. Voeg geen browserdetectie op user-agent toe wanneer feature detection volstaat.
+- Gebruik `withRequestTimeout` voor begrensde netwerkverzoeken; de termijn omvat ook het lezen van de responsebody. Houd `vh`-fallbacks vóór `svh`/`dvh`-declaraties en bescherm optionele selectors met forgiving selector lists of `@supports`.

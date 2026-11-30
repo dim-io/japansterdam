@@ -1,4 +1,5 @@
 import { responsiveAttrs } from './responsive-images.js';
+import { withRequestTimeout } from './request-timeout.js';
 import { brandPage } from './brand-pages.js?v=complete-list-2';
 // Data loading, caching and shared helpers.
 import { imageFrameStyle } from './image-frames.js';
@@ -11,15 +12,12 @@ let _content, _products;
 let productRoutes;
 
 async function fetchJson(url, timeoutMs) {
-  const ctl = new AbortController();
-  const t = timeoutMs ? setTimeout(() => ctl.abort(), timeoutMs) : null;
-  try {
-    const r = await fetch(url, { signal: ctl.signal });
+  const read = async signal => {
+    const r = await fetch(url, { signal });
     if (!r.ok) throw new Error(url + ' ' + r.status);
     return await r.json();
-  } finally {
-    if (t) clearTimeout(t);
-  }
+  };
+  return timeoutMs ? withRequestTimeout(timeoutMs, read) : read();
 }
 // With an API configured: try it first (4s limit), fall back to the static files.
 async function load(apiPath, staticUrl) {

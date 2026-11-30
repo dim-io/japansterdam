@@ -157,7 +157,7 @@ ${p.sold ? '' : `<div class="buybar" id="buybar"><div class="buybar__info"><span
     lbImg.src = p.images[cur];
     lbImg.alt = altFor(p, cur);
     const rotation = imageRotation(p, p.images[cur]);
-    lbImg.style.cssText = rotation ? `transform:rotate(${rotation}deg)` + (rotation % 180 ? ';max-width:calc(100dvh - 112px);max-height:calc(100vw - var(--lb-horizontal-inset, 0px))' : '') : '';
+    lbImg.style.cssText = rotation ? `transform:rotate(${rotation}deg)` + (rotation % 180 ? ';max-width:calc(var(--lb-viewport-height, 100vh) - 112px);max-height:calc(100vw - var(--lb-horizontal-inset, 0px))' : '') : '';
     lbCount.textContent = `${cur + 1} / ${n}`;
   };
   const open = (i, from) => {
