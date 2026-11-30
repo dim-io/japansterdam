@@ -1,3 +1,7 @@
+@font-face{font-family:"Arimo";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/arimo-latin-400.woff2") format("woff2")}
+@font-face{font-family:"Arimo";font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/arimo-latin-500.woff2") format("woff2")}
+@font-face{font-family:"Arimo";font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/arimo-latin-600.woff2") format("woff2")}
+@font-face{font-family:"Arimo";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/arimo-latin-700.woff2") format("woff2")}
 @font-face{font-family:"Archivo";font-style:normal;font-weight:800;font-stretch:125%;font-display:swap;src:url("../assets/fonts/archivo-latin-expanded-800.woff2") format("woff2")}
 @font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/instrument-serif-latin.woff2") format("woff2")}
 @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("../assets/fonts/instrument-serif-latin-italic.woff2") format("woff2")}
@@ -6,7 +10,7 @@
   --ink:#111;--paper:#fff;--cream:#f3efe6;--olive:#73725f;--stone:#efede8;--muted:#6b6b6b;--line:#e2e0da;--red:#c8202a;
   --pad:24px;--header-h:56px;--max:1440px;
   --display:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --body:"Arimo","Helvetica Neue",Helvetica,Arial,sans-serif;
   --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
 }
 @media(min-width:900px){:root{--pad:40px;--header-h:68px}}
@@ -169,20 +173,25 @@ img[data-fade]{opacity:1}
 }
 
 /* marquee */
-.marquee{background:#000;color:#fff;overflow:hidden;white-space:nowrap;padding:18px 0;font-size:clamp(16px,2vw,26px)}
+.marquee{position:relative;background:#000;color:#fff;overflow:hidden;white-space:nowrap;padding:18px 0;font-size:clamp(16px,2vw,26px)}
 .marquee__track{display:flex;width:max-content;animation:marquee var(--marquee-d,120s) linear infinite}
-.marquee:hover .marquee__track{animation-play-state:paused}
+.marquee.is-paused .marquee__track{animation-play-state:paused}
+.marquee__toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;padding:8px;border:1px solid #777;background:#111;color:#fff;cursor:pointer;z-index:1}
+.marquee__toggle svg{width:14px;height:14px}
+.marquee__toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .marquee__group{display:flex;align-items:center;flex-shrink:0}
 .marquee__seq{display:flex;align-items:center;flex-shrink:0}
 .marquee__x{width:.85em;height:.85em;flex:none;color:var(--red);margin-right:1.1em}
 .marquee__item{font-family:var(--display);font-stretch:125%;font-variation-settings:'wdth' 125;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.2;margin-right:1.1em}
 @keyframes marquee{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){
-  .marquee{white-space:normal;padding:20px var(--pad);text-align:center}
-  .marquee__track{animation:none;width:auto;display:block}
-  .marquee__group + .marquee__group,.marquee__seq + .marquee__seq{display:none}
-  .marquee__group,.marquee__seq{flex-wrap:wrap;justify-content:center;row-gap:6px}
-  .marquee__seq > :last-child{display:none}
+  .marquee:not(.marquee--playing){white-space:normal;padding:20px var(--pad);text-align:center}
+  .marquee:not(.marquee--playing) .marquee__track{animation:none;width:auto;display:block}
+  .marquee.marquee--playing .marquee__track{animation:marquee var(--marquee-d,120s) linear infinite!important}
+  .marquee.marquee--playing.is-paused .marquee__track{animation-play-state:paused!important}
+  .marquee:not(.marquee--playing) .marquee__group + .marquee__group,.marquee:not(.marquee--playing) .marquee__seq + .marquee__seq{display:none}
+  .marquee:not(.marquee--playing) .marquee__group,.marquee:not(.marquee--playing) .marquee__seq{flex-wrap:wrap;justify-content:center;row-gap:6px}
+  .marquee:not(.marquee--playing) .marquee__seq > :last-child{display:none}
 }
 
 /* home sections */

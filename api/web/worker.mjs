@@ -1,3 +1,4 @@
+import { marqueeHTML } from '../../js/marquee.js';
 import { publicCommerce, productBreadcrumb } from '../../js/seo-metadata.js';
 import { publicBusiness } from '../../js/business-details.js';
 import { renderChrome } from '../../js/chrome.js';
@@ -82,6 +83,7 @@ export default {async fetch(request,env){
     if(shop)html=html.replace('<div class="chips" id="f-chips" role="group" aria-label="Category"></div>',()=>'<div class="chips" id="f-chips" role="group" aria-label="Category">'+shopCategoryHTML(products)+'</div>');
     if(shop)html=html.replace(/(<p[^>]*id="shop-count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+cards.count+' pieces</p>');
     if(home){
+     html=html.replace(/(<div\b[^>]*id="marquee"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+marqueeHTML(content.home?.marquee)+'</div>');
      html=html.replace(/(<blockquote id="quote-text">)[\s\S]*?<\/blockquote>/,(_,open)=>open+'“'+esc(content.home?.quote||'')+'”</blockquote>');
      html=html.replace(/(<cite id="quote-by">)[\s\S]*?<\/cite>/,(_,open)=>open+esc(content.home?.quoteBy||'')+'</cite>');
      html=html.replace(/(<a[^>]*id="collection-cta"[^>]*>)[\s\S]*?<\/a>/,(_,open)=>open+esc(content.home?.collectionCta||'Shop all')+'</a>');

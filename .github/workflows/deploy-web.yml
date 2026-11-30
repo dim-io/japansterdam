@@ -2,7 +2,7 @@ name: Website on Sam's Cloudflare account
 on:
   push:
     branches: [main]
-    paths: ['api/web/**', 'api/package.json', 'api/package-lock.json', 'scripts/prepare-images.py', 'scripts/checkout-form.test.mjs', 'js/**', 'css/**', 'admin/**', '*.html', 'assets/**', '.github/workflows/deploy-web.yml']
+    paths: ['api/web/**', 'api/package.json', 'api/package-lock.json', 'scripts/prepare-images.py', 'scripts/checkout-form.test.mjs', 'scripts/browser-compat.test.mjs', 'js/**', 'css/**', 'admin/**', '*.html', 'assets/**', '.github/workflows/deploy-web.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency: deploy-web-preview
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.RADAR_CLOUDFLARE_API_TOKEN }}
     steps:
@@ -21,6 +21,9 @@ jobs:
       - run: npm ci
         working-directory: api
       - run: node --test api/web/*.test.mjs scripts/checkout-form.test.mjs
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: api
+      - run: node --test scripts/browser-compat.test.mjs
       - run: python3 -m pip install Pillow==12.0.0
       - run: node api/web/build.mjs
       - run: npx wrangler deploy --config web/wrangler.toml

@@ -3,7 +3,7 @@ import { imageFrameStyle } from './image-frames.js';
 import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-piece-first-1';
 import './layout.js?v=visitor-insights-3';
 import { initHomeMotion } from './home-motion.js';
-import { imageVariant } from './responsive-images.js';
+import { initMarquee } from './marquee.js';
 import { getContent, getProducts, byNewest, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
 
 // Cover the pictured CTA with an opaque HTML button so the original border
@@ -52,22 +52,8 @@ if (hp && cap) {
 
 // Yield between sections so slower phones can paint and respond to input.
 await new Promise(resolve=>setTimeout(resolve,0));
-// marquee: "Now online:" first, then the brands separated by a red cross. Two identical groups, translated by -50%.
-const marquee = document.getElementById('marquee');
-// Reuse the actual embroidered first cross from the wordmark. The SVG viewport
-// isolates it without altering the logo asset or loading an imitation texture.
-const marqueeLogo=document.getElementById('jp-page-data')?imageVariant('assets/img/site/header-logo.png',320):'assets/img/site/header-logo.png';
-const X = `<svg class="marquee__x" viewBox="518 26 58 58" overflow="hidden" aria-hidden="true" focusable="false"><image href="${marqueeLogo}" width="702" height="104"/></svg>`;
-const lead = 'Now online:';
-const raw = h.marquee.startsWith(lead) ? h.marquee.slice(lead.length) : h.marquee;
-const names = raw.split(',').map((s) => s.trim()).filter(Boolean);
-const seq = () => `<span class="marquee__seq"><span class="marquee__item">${lead}</span>${names.map((n) => `<span class="marquee__item">${esc(n)}</span>${X}`).join('')}</span>`;
-const group = (hidden) => `<div class="marquee__group"${hidden ? ' aria-hidden="true"' : ''}>${seq()}${seq()}</div>`;
-marquee.innerHTML = `<div class="marquee__track">${group(false)}${group(true)}</div>`;
-requestAnimationFrame(() => {
-  const g = marquee.querySelector('.marquee__group');
-  if (g) marquee.style.setProperty('--marquee-d', Math.max(40, Math.round(g.offsetWidth / 70)) + 's');
-});
+// Initialize the ticker independently of browser fonts and operating-system motion settings.
+initMarquee(document.getElementById('marquee'), h.marquee);
 
 // collection
 await new Promise(resolve=>setTimeout(resolve,0));

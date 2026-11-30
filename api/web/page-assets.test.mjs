@@ -6,9 +6,21 @@ test('public head uses a local font and responsive logo without delaying the pri
  const result=optimizePageAssets('<head><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo"></head><img src="assets/img/site/header-logo.png"><img src="assets/img/site/hero-logo-panel.jpg" fetchpriority="high"><img src="assets/img/site/hero-model-needles-accurate.jpg" fetchpriority="high">');
  assert.ok(!result.includes('fonts.googleapis'));assert.ok(!result.includes('fonts.gstatic'));
  assert.ok(result.includes('as="font" type="font/woff2" crossorigin'));
+ assert.ok(result.includes('/assets/fonts/arimo-latin-400.woff2'));
  assert.match(result,/hero-logo-panel.jpg" fetchpriority="high"/);
  assert.match(result,/hero-model-needles-accurate.jpg" fetchpriority="auto" loading="lazy"/);
  assert.ok(result.includes('header-logo.png-320.webp 320w'));
+});
+
+import {marqueeHTML} from '../../js/marquee.js';
+test('ticker includes accessible initial content and escapes CMS brand text',()=>{
+ const html=marqueeHTML('Now online: Needles, A&B, <script>');
+ assert.ok(html.includes('Now online:'));
+ assert.ok(html.includes('A&amp;B'));
+ assert.ok(html.includes('&lt;script&gt;'));
+ assert.equal((html.match(/class="marquee__group"/g)||[]).length,2);
+ assert.ok(html.includes('aria-label="Pause ticker" hidden'));
+ for(const empty of [null,undefined,'',{},'Now online:'])assert.equal(marqueeHTML(empty),'');
 });
 test('responsive images offer four resolutions and leave external or signed URLs untouched',()=>{
  const attrs=responsiveAttrs('assets/img/site/sam-quote.jpg');
