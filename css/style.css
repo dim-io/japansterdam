@@ -621,6 +621,7 @@ img[data-fade]{opacity:1}
 
 /* Custom newsletter stays in the footer's typography; vendor owns submission and confirmation. */
 .newsletter-signup{width:100%;min-width:0}
+.newsletter-loading input,.newsletter-loading button{opacity:1!important;cursor:wait!important;-webkit-text-fill-color:currentColor}
 .newsletter-signup [data-supascribe-subscribe]{width:100%;color:#fff;font-family:var(--body,Arial,sans-serif)}
 .newsletter-signup .custom-substack-widget{width:100%!important;max-width:none!important;border:1px solid #aaa!important;border-radius:0!important;background:#000!important;font-family:inherit!important}
 .newsletter-signup .csw-container{display:flex!important;width:100%!important}

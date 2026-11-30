@@ -9,6 +9,7 @@ import {chromium,firefox,webkit} from '../api/node_modules/playwright/index.mjs'
 import worker from '../api/web/worker.mjs';
 import {optimizePageAssets} from '../api/web/page-assets.mjs';
 import {syncChromeHTML} from '../js/chrome.js';
+import {NEWSLETTER_LOADER} from '../js/newsletter.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const content=JSON.parse(await readFile(new URL('../data/content.json',import.meta.url)));
 content.journal={...content.journal,articles:[
@@ -67,7 +68,31 @@ for(const name of (process.env.PLAYWRIGHT_BROWSERS||'chromium,firefox,webkit').s
   assert(desktop.every(bottom=>bottom<768),'Desktop Journal links fit first viewport');assert(Math.abs(desktop[0]-desktop[1])<1,'Read links share baseline');
   await page.setViewportSize({width:390,height:667});const mobileRead=await page.locator('.journal-index .story-card__read').first().boundingBox();assert(mobileRead.y+mobileRead.height<=667,'Mobile first read link is fully visible');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal overflow');assert.deepEqual(errors,[]);
+  // Hold the external renderer: the former signup CTA must never flash while it loads.
+  const gate={};gate.promise=new Promise(resolve=>gate.release=resolve);
+  await context.route(NEWSLETTER_LOADER,async route=>{
+   await gate.promise;
+   await route.fulfill({contentType:'text/javascript',body:`document.querySelector('[data-supascribe-subscribe]').innerHTML='<form class="custom-substack-widget"><div class="csw-container"><div><input type="email" placeholder="Your email address" aria-label="Email"></div><div><button type="submit">Subscribe</button></div></div></form>';`});
+  });
+  const signupPage=await context.newPage();signupPage.on('pageerror',error=>errors.push(error.message));
+  await signupPage.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await signupPage.locator('#newsletter').scrollIntoViewIfNeeded();
+  await signupPage.locator('[data-newsletter-signup][data-initialized]').waitFor();
+  assert(await signupPage.locator('[data-newsletter-loading]').isVisible(),'Styled form placeholder is visible during loading');
+  assert.equal(await signupPage.getByText('Sign up for the newsletter',{exact:true}).count(),0,'Old signup CTA never appears');
+  assert.equal(await signupPage.locator('.newsletter-fallback').isVisible(),false,'Fallback stays hidden during loading');
+  const before=await signupPage.locator('[data-newsletter-signup]').boundingBox();
+  gate.release();await signupPage.locator('[data-newsletter-signup].is-ready').waitFor();
+  const after=await signupPage.locator('[data-newsletter-signup]').boundingBox();
+  assert(Math.abs(before.height-after.height)<2,'Mounted form preserves the reserved height');
+  assert.equal(await signupPage.locator('[data-newsletter-loading]').isVisible(),false);
+  await signupPage.close();
+  await context.unroute(NEWSLETTER_LOADER);
+  const failed=await context.newPage();await failed.goto(base+'/',{waitUntil:'networkidle'});await failed.locator('#newsletter').scrollIntoViewIfNeeded();
+  await failed.locator('.newsletter-fallback:not([hidden])').waitFor();
+  assert.equal(await failed.locator('[data-newsletter-loading]').isVisible(),false,'Blocked renderer exposes a working alternative');
+  await failed.close();assert.deepEqual(errors,[]);
   const noJS=await browser.newContext({javaScriptEnabled:false});await noJS.route('https://**/*',route=>route.abort());const plain=await noJS.newPage();await plain.goto(base+'/');
-  assert((await plain.locator('.marquee__seq').first().textContent()).includes('Now online:'),'Ticker content is present without JavaScript');assert.equal(await plain.getByRole('button',{name:'Pause ticker',exact:true}).count(),0,'Inactive ticker control stays hidden without JavaScript');await noJS.close();
+  assert((await plain.locator('.marquee__seq').first().textContent()).includes('Now online:'),'Ticker content is present without JavaScript');assert.equal(await plain.getByRole('button',{name:'Pause ticker',exact:true}).count(),0,'Inactive ticker control stays hidden without JavaScript');assert.equal(await plain.locator('[data-newsletter-loading]').isVisible(),false,'No loading placeholder without JavaScript');assert.equal(await plain.locator('noscript iframe.newsletter-embed').count(),1,'Official signup is available without JavaScript');await noJS.close();
  }finally{await browser.close();}
 });

@@ -11,7 +11,7 @@ test('Journal signup stays on the current page and shares the one footer form',(
  const page=journalHTML({site:{substack:'https://japansterdam.substack.com/'},journal:{articles:[]}},[]);
  const footer=renderChrome('journal.html',{substack:'https://japansterdam.substack.com/'}).footerHTML();
  assert.match(page.html,/href="#newsletter"/);assert.match(footer,/id="newsletter"/);
- assert.equal((footer.match(/<iframe\b/g)||[]).length,1);assert.match(footer,/loading="lazy"/);
+ assert.equal((footer.match(/<iframe\b/g)||[]).length,2);assert.match(footer,/loading="lazy"/);
  assert.match(footer,/sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
  assert(!footer.includes('allow-top-navigation'));assert(!footer.includes('<form'));
 });
@@ -19,6 +19,10 @@ test('custom newsletter has the published embed and retains an official form for
  const custom=renderChrome('shop.html').footerHTML();
  assert.match(custom,/data-supascribe-embed-id="932458690987"/);
  assert.match(custom,/class="newsletter-fallback"/);
+ assert.match(custom,/class="newsletter-fallback" hidden/);
+ assert.match(custom,/data-newsletter-loading/);
+ assert.match(custom,/<noscript>[\s\S]*<iframe/);
+ assert(!custom.includes('Sign up for the newsletter'));
  assert.match(custom,/https:\/\/japansterdam.substack.com\/embed/);
  const checkout=renderChrome('checkout.html').footerHTML();
  assert(!checkout.includes('data-supascribe'));
