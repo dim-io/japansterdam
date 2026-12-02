@@ -1,3 +1,4 @@
+import {createProductImageRoutes} from '../../js/product-images.js';
 import { BRAND_PAGES } from '../../js/brand-pages.js';
 import { createProductRoutes } from '../../js/product-urls.js';
 
@@ -9,13 +10,23 @@ const xml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 export function sitemapXML(products, content) {
   // Use the same route builder and visibility rules as the public shop. Sold
   // archive pages remain valid; inactive products and draft stories stay out.
-  const active = products.filter(p => p.active !== false);
+  const active = createProductImageRoutes(products).products;
   const routes = createProductRoutes(active);
-  const paths = [...staticPaths, ...active.map(p => routes.urlFor(p.slug)),
-    ...(content.journal?.articles || []).filter(a => a.published === true && a.slug && a.title)
-      .map(a => 'journal.html?story=' + encodeURIComponent(a.slug))];
-  const urls = [...new Set(paths.map(path => new URL(path, origin).href))];
+  const entries = new Map(staticPaths.map(path => [new URL(path, origin).href, []]));
+  const imageURL = value => {
+    try {
+      const u = new URL(value, origin);
+      return ['https:','http:'].includes(u.protocol) && !u.username && !u.password ? u.href : null;
+    } catch { return null; }
+  };
+  for (const p of active) entries.set(new URL(routes.urlFor(p.slug), origin).href,
+    [...new Set((p.images || []).map(imageURL).filter(Boolean))].slice(0,1000));
+  for (const a of content.journal?.articles || []) if (a.published === true && a.slug && a.title) {
+    entries.set(new URL('journal.html?story=' + encodeURIComponent(a.slug), origin).href,
+      a.cover && imageURL(a.cover) ? [imageURL(a.cover)] : []);
+  }
   // No invented lastmod timestamps: a fetch isn't a content edit.
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map(url => '  <url><loc>' + xml(url) + '</loc></url>').join('\n') + '\n</urlset>\n';
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+    [...entries].map(([url,images]) => '  <url><loc>' + xml(url) + '</loc>' +
+      images.map(image => '<image:image><image:loc>' + xml(image) + '</image:loc></image:image>').join('') + '</url>').join('\n') + '\n</urlset>\n';
 }

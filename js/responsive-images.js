@@ -1,3 +1,4 @@
+import {productImageVariant} from './product-images.js';
 // Original files remain available for zooming. Cloudflare serves small, built
 // variants; new uploads fall back to their original until the next deployment.
 const editorialHosts=new Set(['substackcdn.com','images.squarespace-cdn.com','images.metmuseum.org','world-fn.com','image-cdn.hypb.st','www.couvertureandthegarbstore.com','nepenthes.co.jp','media.gqjapan.jp','cdn.shopify.com','go.wool.com','old.mu.nl']);
@@ -10,6 +11,8 @@ export function editorialKey(src){
   return hash.toString(16).padStart(16,'0');
 }
 export function imageVariant(src, width) {
+  const publicVariant = productImageVariant(src, width);
+  if (publicVariant) return publicVariant;
   try {
     const u = new URL(src, 'https://japansterdam.com/');
     const external=editorialSource(src);

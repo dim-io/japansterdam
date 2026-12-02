@@ -1,3 +1,4 @@
+import {createProductImageRoutes, productImageAlt} from './product-images.js';
 import { responsiveAttrs } from './responsive-images.js';
 import { withRequestTimeout } from './request-timeout.js';
 import { brandPage } from './brand-pages.js?v=complete-list-2';
@@ -33,7 +34,8 @@ async function load(apiPath, staticUrl) {
 export const getContent = () => (_content ??= (snapshot?.content ? Promise.resolve(snapshot.content) : load('/public/content', 'data/content.json')));
 // Do not resurrect hidden products from an outdated static catalogue during an outage.
 export const getProducts = () => (_products ??= (Array.isArray(snapshot?.products) ? Promise.resolve(snapshot.products) : API_BASE ? fetchJson(API_BASE.replace(/\/+$/, '') + '/public/products', 4000).catch(() => []) : fetchJson('data/products.json')).then((items) => {
-  const list = items.filter((p) => p.active !== false);
+  const visible = items.filter((p) => p.active !== false);
+  const list = typeof location !== 'undefined' && ['japansterdam.com','www.japansterdam.com'].includes(location.hostname) ? createProductImageRoutes(visible).products : visible;
   productRoutes = createProductRoutes(list);
   return numberProducts(list);
 }));
@@ -65,7 +67,7 @@ export const byNewest = (a, b) => b.addedOn - a.addedOn;
 export const byAvailability = (a, b) => Number(a.sold) - Number(b.sold);
 
 export function altFor(p, i) {
-  return p.name + (i === 0 ? ' front' : i === 1 ? ' detail' : ' detail ' + i);
+  return productImageAlt(p, i);
 }
 
 export function cardHTML(p, options = {}) {

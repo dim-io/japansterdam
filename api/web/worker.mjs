@@ -1,3 +1,5 @@
+import {createProductImageRoutes} from '../../js/product-images.js';
+import {serveProductImage} from './product-images.mjs';
 import { marqueeHTML } from '../../js/marquee.js';
 import { publicCommerce, productBreadcrumb } from '../../js/seo-metadata.js';
 import { publicBusiness } from '../../js/business-details.js';
@@ -19,7 +21,7 @@ async function catalog(env){
   if(!r.ok)throw Error('Catalogue unavailable');return r.json();
  }));
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
- return [results[0].filter(p=>p.active!==false),{...results[1],site:{...results[1].site,business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
+ return [createProductImageRoutes(results[0]).products,{...results[1],site:{...results[1].site,business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
 }
 function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop.html">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
 export default {async fetch(request,env){
@@ -39,6 +41,7 @@ export default {async fetch(request,env){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  // Browsers and crawlers also request the conventional icon URL.
  if(u.pathname==='/favicon.ico')return new Response(null,{status:302,headers:{Location:new URL('/assets/icons/favicon.ico',u.origin).href,'Cache-Control':'public, max-age=3600'}});
+ if(u.pathname.startsWith('/images/products/')) return serveProductImage(request,env);
  // Missing build variants (for example a new CMS upload) use the original.
  if(u.pathname.startsWith('/assets/optimized/')){
   const asset=await env.ASSETS.fetch(request);if(asset.status!==404)return asset;
@@ -116,6 +119,7 @@ export default {async fetch(request,env){
  }
  const out=new Response(request.method==='HEAD'?null:response.body,response);
  if(u.pathname.startsWith('/assets/bundles/')&&response.ok)out.headers.set('Cache-Control','public, max-age=31536000, immutable');
+ if(out.ok && out.headers.get('Content-Type')?.includes('text/html')) out.headers.set('X-Robots-Tag','max-image-preview:large');
  if(u.pathname==='/checkout.html'){
   out.headers.set('Cache-Control','no-store');
   out.headers.set('Referrer-Policy','no-referrer');

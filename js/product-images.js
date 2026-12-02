@@ -1,0 +1,63 @@
+// Descriptive public image URLs are a presentation layer. CMS keys and original
+// files stay intact, including admin photo frames and older external links.
+const ORIGIN = 'https://japansterdam.com';
+const API = 'https://japansterdam-api.sam-jesse.workers.dev';
+export const IMAGE_WIDTHS = [320, 480, 768, 960];
+const namePart = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function imageID(value) {
+  let hash = 14695981039346656037n;
+  for (const byte of new TextEncoder().encode(value)) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 1099511628211n);
+  return hash.toString(16).padStart(16, '0');
+}
+export function productImageSource(src) {
+  try {
+    const u = new URL(src, ORIGIN + '/');
+    if (u.search || u.hash || u.username || u.password) return null;
+    if (!/\.(?:jpe?g|png|webp)$/i.test(u.pathname) || u.pathname.includes('..')) return null;
+    if (u.origin === API && /^\/img\/products\/[\w.-]+$/.test(u.pathname)) return u;
+    if (u.origin === ORIGIN && /^\/assets\/img\/[\w./-]+$/.test(u.pathname)) return u;
+  } catch {}
+  return null;
+}
+export function parseProductImageURL(src) {
+  try {
+    const u = new URL(src, ORIGIN + '/');
+    if (u.origin !== ORIGIN || u.search || u.hash) return null;
+    const m = u.pathname.match(/^\/images\/products\/[a-z0-9-]+-photo-([a-f0-9]{16})(?:-(320|480|768|960))?\.(jpg|jpeg|png|webp)$/);
+    if (!m || (m[2] && m[3] !== 'webp')) return null;
+    return {path: u.pathname, id: m[1], width: m[2] ? Number(m[2]) : null};
+  } catch { return null; }
+}
+export function productImageVariant(src, width) {
+  const parsed = parseProductImageURL(src);
+  return parsed && !parsed.width && IMAGE_WIDTHS.includes(width) ? parsed.path.replace(/\.[^.]+$/, '-' + width + '.webp') : null;
+}
+export function createProductImageRoutes(products) {
+  const byID = new Map();
+  const items = products.filter(p => p.active !== false).map(p => {
+    const aliases = new Map();
+    const images = (p.images || []).map(src => {
+      const source = productImageSource(src);
+      if (!source) return src;
+      const brand = namePart(p.brand), name = namePart(p.name);
+      const full = brand && name !== brand && !name.startsWith(brand + '-') ? brand + '-' + name : name;
+      const stem = (full || 'japanese-garment').slice(0, 90).replace(/-+$/, '');
+      // A stable source ID preserves links after reordering or renaming a piece.
+      const id = imageID(String(p.slug || '') + '|' + source.href);
+      const path = '/images/products/' + stem + '-photo-' + id + source.pathname.match(/\.[^.]+$/)[0].toLowerCase();
+      aliases.set(src, path);
+      byID.set(id, {id, path, source: source.href});
+      return path;
+    });
+    return {...p, images, ...(Array.isArray(p.imageFrames) ? {imageFrames: p.imageFrames.map(f => ({...f, url: aliases.get(f.url) || f.url}))} : {})};
+  });
+  return {products: items, byID};
+}
+export function productImageAlt(p, index) {
+  const name = String(p.name || p.brand || 'Japanese garment');
+  const brand = String(p.brand || '');
+  const subject = brand && !name.toLowerCase().includes(brand.toLowerCase()) ? brand + ' ' + name : name;
+  // Image order is editable: do not claim a hanger, model or detail view without evidence.
+  return subject + ' — photo ' + (index + 1);
+}
