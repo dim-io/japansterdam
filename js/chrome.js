@@ -27,7 +27,7 @@ function headerHTML() {
     <button class="icon-btn hdr__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open-menu>${ICON_MENU}</button>
     <nav class="hdr__nav" aria-label="Primary">${navLinks()}</nav>
   </div>
-  <a class="hdr__logo" href="index.html" aria-label="Japansterdam — pre-owned &amp; archive pieces, home"><img src="assets/img/site/header-logo.png" alt="Japansterdam" width="702" height="104"><span class="hdr__tagline">pre-owned &amp; archive pieces</span></a>
+  <a class="hdr__logo" href="./" aria-label="Japansterdam — pre-owned &amp; archive pieces, home"><img src="assets/img/site/header-logo.png" alt="Japansterdam" width="702" height="104"><span class="hdr__tagline">pre-owned &amp; archive pieces</span></a>
   <div class="hdr__tools">
     <a class="icon-btn hdr__insta" href="${esc(site.instagram)}" data-site="instagram" target="_blank" rel="noopener" aria-label="Instagram">${ICON_INSTA}</a>
     <a class="icon-btn hdr__grailed" href="${esc(site.grailed)}" data-site="grailed" target="_blank" rel="noopener" aria-label="Shop Japansterdam on Grailed" title="Shop Japansterdam on Grailed"><img src="assets/icons/grailed.png" width="22" height="22" alt=""></a>
@@ -40,7 +40,7 @@ function footerHTML() {
   const ext = (key, label) => `<a class="ft-link" href="${esc(site[key])}" data-site="${key}" target="_blank" rel="noopener">${label}</a>`;
   return `<div class="ft">
   <div class="ft__top">
-    <div class="ft__brand"><a href="index.html" aria-label="Japansterdam, home"><img src="assets/img/site/footer-logo.jpg"${responsiveAttrs('assets/img/site/footer-logo.jpg','260px')} alt="Japansterdam" width="1535" height="1024" loading="lazy"></a></div>
+    <div class="ft__brand"><a href="./" aria-label="Japansterdam, home"><img src="assets/img/site/footer-logo.jpg"${responsiveAttrs('assets/img/site/footer-logo.jpg','260px')} alt="Japansterdam" width="1535" height="1024" loading="lazy"></a></div>
     <div class="ft__col"><h2>Help</h2><ul>
       <li><a class="ft-link" href="shipping-returns.html">Shipping &amp; Returns</a></li>
       <li><a class="ft-link" href="returns.html">Withdraw from an order</a></li>
