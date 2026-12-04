@@ -2,11 +2,12 @@ import { productBrands } from './brands.js?v=individual-labels-2';
 import { imageFrameStyle } from './image-frames.js';
 import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-piece-first-1';
 import './layout.js?v=visitor-insights-3';
-import { initHomeMotion } from './home-motion.js?v=resize-frame-1';
+import { initHomeMotion } from './home-motion.js';
 import { initMarquee } from './marquee.js';
 import { getContent, getProducts, byNewest, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
 
-// Position the CTA alongside the model within the uncropped photograph.
+// Cover the pictured CTA with an opaque HTML button so the original border
+// cannot double up with its hover state. Account for object-fit: cover cropping.
 const heroLink = document.getElementById('hero-collection-link');
 const heroImage = document.querySelector('.hero__model > img');
 if (heroLink && heroImage) {
@@ -14,29 +15,21 @@ if (heroLink && heroImage) {
     const w = heroImage.clientWidth, h = heroImage.clientHeight;
     const iw = heroImage.naturalWidth || Number(heroImage.getAttribute('width'));
     const ih = heroImage.naturalHeight || Number(heroImage.getAttribute('height'));
-    if (!w || !h || !iw || !ih) return;
-    const scale = Math.min(w / iw, h / ih);
+    const scale = Math.max(w / iw, h / ih);
     const width = iw * scale, height = ih * scale;
-    const buttonWidth = Math.min(w - 32, Math.max(210, width * .295));
-    const buttonHeight = Math.max(44, height * .043);
-    const centerX = (w - width) / 2 + width * .82;
-    heroLink.style.left = Math.min(w - 16 - buttonWidth / 2, Math.max(16 + buttonWidth / 2, centerX)) + 'px';
-    heroLink.style.top = ((h - height) / 2 + height * .535) + 'px';
-    heroLink.style.width = buttonWidth + 'px';
-    heroLink.style.height = buttonHeight + 'px';
-    heroLink.style.setProperty('--hero-cta-width', buttonWidth + 'px');
-    heroLink.style.setProperty('--hero-cta-height', buttonHeight + 'px');
-    heroLink.style.setProperty('--hero-cta-font', Math.max(11, width * .016) + 'px');
-  };
-  let resizeFrame = 0;
-  const scheduleHeroLink = () => {
-    if (resizeFrame) return;
-    resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; positionHeroLink(); });
+    heroLink.style.left = ((w - width) / 2 + width * .82) + 'px';
+    // The model image is top-aligned to preserve the space above his head.
+    heroLink.style.top = (height * .535) + 'px';
+    heroLink.style.width = (width * .295) + 'px';
+    heroLink.style.height = (height * .043) + 'px';
+    heroLink.style.setProperty('--hero-cta-width', (width * .295 + 2) + 'px');
+    heroLink.style.setProperty('--hero-cta-height', (height * .043 + 2) + 'px');
+    heroLink.style.setProperty('--hero-cta-font', (width * .016) + 'px');
   };
   positionHeroLink();
-  heroImage.addEventListener('load', scheduleHeroLink);
-  if ('ResizeObserver' in window) new ResizeObserver(scheduleHeroLink).observe(heroImage);
-  else window.addEventListener('resize', scheduleHeroLink);
+  heroImage.addEventListener('load', positionHeroLink);
+  if ('ResizeObserver' in window) new ResizeObserver(positionHeroLink).observe(heroImage);
+  else window.addEventListener('resize', positionHeroLink);
 }
 
 const [c, products] = await Promise.all([getContent(), getProducts()]);

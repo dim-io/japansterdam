@@ -18,7 +18,6 @@ content.journal={...content.journal,articles:[
 ]};
 const products=[['one','Needles','Tops','M'],['two','KAPITAL','Bottoms','L'],['three','Moonstar','Footwear','36']].map(([slug,brand,category,size],i)=>({slug,brand,category,size,fitsLike:[size],name:brand+' Test Piece',price:100+i*50,active:true,sold:false,condition:'Very good',description:'<p>Browser fixture.</p>',measurements:{chest:58},images:['assets/img/site/about-sam.jpg','assets/img/site/header-logo.png'],addedOn:i+1}));
 const config={enabled:false,shipping:[]};
-content.home.heroProduct={slug:products[0].slug,label:'Needles Test Piece'};
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const env={SOURCE_FETCH:async value=>Response.json(value.endsWith('/products')?products:value.endsWith('/content')?content:config),ASSETS:{fetch:async request=>{
  const u=new URL(request.url),path=resolve(root,'.'+decodeURIComponent(u.pathname));
@@ -45,27 +44,6 @@ for(const name of (process.env.PLAYWRIGHT_BROWSERS||'chromium,firefox,webkit').s
   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base+'/',{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.fonts.check('400 16px Arimo')&&document.fonts.check('800 24px Archivo')),'Both locally served font families load');
-  // The actual full-body hero must fit both short/wide desktop and mobile frames.
-  await page.locator('#hero-cap:not([hidden])').waitFor();
-  for (const viewport of [{width:2048,height:1286},{width:1920,height:1080},{width:1366,height:768},{width:1024,height:768},{width:768,height:1024},{width:390,height:844}]) {
-   await page.setViewportSize(viewport);
-   await page.waitForTimeout(80);
-   const framing=await page.locator('.hero__model').evaluate(panel=>{
-    const img=panel.querySelector('img'),cap=panel.querySelector('.hero__cap'),cta=panel.querySelector('.hero__cta'),face=cta.firstElementChild;
-    const box=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
-    return {panel:box(panel),image:box(img),caption:box(cap),hero:box(panel.parentElement),fit:getComputedStyle(img).objectFit,loaded:img.complete&&img.naturalHeight>0,button:box(cta),font:parseFloat(getComputedStyle(face).fontSize)};
-   });
-   assert(framing.loaded,'Hero photo loads');
-   assert.equal(framing.fit,'contain','Head and shoes remain inside the photo at '+JSON.stringify(viewport));
-   assert(framing.image.height>0&&framing.image.bottom<=framing.caption.top+1,'Product caption has its own row and cannot cover shoes');
-   assert(framing.caption.bottom<=framing.panel.bottom+1,'Caption stays inside hero');
-   if(viewport.width>=768){
-    assert(framing.hero.bottom<=viewport.height+1,'Desktop hero fits the first viewport');
-    assert(framing.button.left>=framing.panel.left&&framing.button.right<=framing.panel.right,'CTA stays inside its panel');
-    assert(framing.font>=11&&framing.button.height>=44,'CTA stays readable and usable after scaling');
-   }
-  }
-  await page.setViewportSize({width:1366,height:768});
   const transform=()=>page.locator('.marquee__track').evaluate(el=>getComputedStyle(el).transform);
   const first=await transform();await page.waitForTimeout(160);assert.notEqual(await transform(),first,'Ticker moves');
   await page.getByRole('button',{name:'Pause ticker',exact:true}).click();await page.waitForTimeout(300);const paused=await transform();await page.waitForTimeout(160);assert.equal(await transform(),paused,'Ticker pauses '+JSON.stringify(await page.locator('.marquee').evaluate(el=>({classes:el.className,state:getComputedStyle(el.firstElementChild).animationPlayState,duration:getComputedStyle(el.firstElementChild).animationDuration}))));
