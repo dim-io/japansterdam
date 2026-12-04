@@ -498,6 +498,10 @@ async function handle(request, env, ctx) {
         try { u = new URL(String(b?.url)); } catch { throw new HttpError(400, 'Invalid url'); }
         const m = /^\/img\/(products\/[0-9a-f-]+\.(?:jpg|png|webp))$/.exec(u.pathname);
         if (u.origin !== url.origin || !m) throw new HttpError(400, 'Not one of our images');
+        // Galleries can share a photo. Removing it from one product must not
+        // break another product (including inactive products kept in standby).
+        const inUse = await env.DB.prepare("SELECT 1 FROM products, json_each(products.data, '$.images') AS image WHERE image.value = ? LIMIT 1").bind(u.href).first();
+        if (inUse) return json({ ok: true, retained: true });
         await env.IMAGES.delete(m[1]);
         await audit(env, user.id, 'image.delete', m[1]);
         return json({ ok: true });

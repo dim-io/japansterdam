@@ -5,6 +5,7 @@ import { commerceView } from './commerce.js?v=stripe-1';
 import { customersView } from './customers.js';
 import { FIT_SIZES, productFitsLike, suggestedFitsLike } from '../js/sizing.js?v=footwear-filter-1';
 import { imageFrameStyle } from '../js/image-frames.js';
+import { copyProductPhotos, reorderProductPhotos } from './product-photos.js';
 import { API_BASE } from '../js/config.js';
 import { createProductRoutes } from '../js/product-urls.js';
 import { TOP_MEASUREMENT_FIELDS, BOTTOM_MEASUREMENT_FIELDS, measurementGroups, formatMeasurement, measurementsBlock } from '../js/measurements.js?v=ready-measurements-1';
@@ -559,7 +560,10 @@ async function viewEditor(slugParam) {
   const fileInput = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, hidden: true });
   let dragIdx = null;
   const pending = []; // in-progress/failed tiles
+  const photoOrder = h('textarea', { id: 'photo-order', name: 'photo-order', rows: 3, spellcheck: 'false', 'aria-describedby': 'photo-order-help' });
   function drawImages() {
+    photoOrder.value = d.images.map((_, i) => i + 1).join(', ');
+    photoOrder.setCustomValidity('');
     grid.replaceChildren(
       ...d.images.map((u, i) => {
         const t = h('div', { class: 'img', draggable: 'true' },
@@ -613,6 +617,34 @@ async function viewEditor(slugParam) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
   grid.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   grid.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
+  const copySource = h('select', { id: 'photo-copy-source', name: 'photo-copy-source' },
+    h('option', { value: '' }, 'Choose a product…'),
+    products.filter((p) => p.slug !== slug && p.images?.length).map((p) =>
+      h('option', { value: p.slug }, p.name + (p.active === false ? ' (inactive)' : ''))));
+  const photoTools = h('details', { style: 'margin-top:20px' },
+    h('summary', {}, 'Copy / reorder photos'),
+    h('label', { class: 'field', for: 'photo-copy-source' }, h('span', {}, 'Copy photos from product'), copySource),
+    h('button', { type: 'button', class: 'btn btn--sm', onclick: () => {
+      if (uploading) { toast('Wait for the uploads to finish.', true); return; }
+      const source = products.find((p) => p.slug === copySource.value);
+      if (!source) { toast('Choose a product to copy photos from.', true); copySource.focus(); return; }
+      const copied = copyProductPhotos(d, source);
+      if (!copied.added) { toast('All of these photos are already in this gallery.'); return; }
+      d.images = copied.images; d.imageFrames = copied.imageFrames;
+      drawImages(); mark(); toast(`${copied.added} photos added. Save the product to publish.`);
+    } }, 'Copy product photos'),
+    h('p', { class: 'hint' }, 'Keeps the source product and current cover. Existing photos are skipped; crop and rotation are copied.'),
+    h('label', { class: 'field', for: 'photo-order' }, h('span', {}, 'Photo order'), photoOrder),
+    h('p', { id: 'photo-order-help', class: 'hint' }, 'Enter all current photo numbers once, in the desired order. The first number becomes the cover. Save afterwards.'),
+    h('button', { type: 'button', class: 'btn btn--sm', onclick: () => {
+      if (uploading) { toast('Wait for the uploads to finish.', true); return; }
+      try {
+        d.images = reorderProductPhotos(d.images, photoOrder.value);
+        drawImages(); mark(); toast('Photo order applied. Save the product to publish.');
+      } catch (e) { photoOrder.setCustomValidity(e.message); photoOrder.reportValidity(); }
+    } }, 'Apply photo order'));
+  photoOrder.addEventListener('input', () => photoOrder.setCustomValidity(''));
 
   /* save / delete */
   const saveBtn = h('button', { type: 'button', class: 'btn btn--primary' }, 'Save');
@@ -694,7 +726,7 @@ async function viewEditor(slugParam) {
         h('section', { class: 'panel' }, h('h2', {}, 'Measurements'),
           h('p', { class: 'measurement-help' }, 'Fields follow the selected category. Enter centimeters only; inches are calculated automatically. Measure widths flat, not doubled. For sets, enter the top and bottoms separately. Leave unavailable measurements blank.'),
           measurementEditor),
-        h('section', { class: 'panel' }, h('h2', {}, 'Photos'), h('p', { class: 'hint', style: 'margin:10px 0' }, 'Choose Frame on any photo to adjust its crop. Remember to save the product.'), grid, drop)),
+        h('section', { class: 'panel' }, h('h2', {}, 'Photos'), h('p', { class: 'hint', style: 'margin:10px 0' }, 'Choose Frame on any photo to adjust its crop. Remember to save the product.'), grid, drop, photoTools)),
       h('div', { class: 'preview-wrap' }, h('div', { class: 'preview' }, h('p', { class: 'label' }, 'Preview in shop'), previewHost))),
     h('div', { class: 'savebar' }, saveBtn, h('span', { class: 'dirty' }, 'Unsaved changes'), h('span', { class: 'grow' }), viewLink, delBtn));
   refreshPreview(); drawImages();
