@@ -12,10 +12,10 @@ export const BRAND_PAGES = [
   {
     "slug": "kapital",
     "brand": "KAPITAL",
-    "title": "Pre-Owned Kapital & Kountry Clothing",
-    "description": "Explore pre-owned Kapital and Kapital Kountry clothing at Japansterdam. Discover distinctive Japanese garments, selected in Amsterdam.",
-    "intro": "Texture, playful construction and distinctive silhouettes define our Kapital selection. From characterful trousers to substantial knitwear and Kountry pieces, every garment is selected individually rather than as part of a seasonal collection.",
-    "detail": "Looking for pre-owned Kapital knitwear, trousers or a Kountry piece? Start with the fabric and silhouette: the weight of a knit, the volume through a trouser leg and the way a garment layers can matter more than the size on its label. Our selection spans different cuts and seasons, so two Kapital pieces in the same tagged size may fit quite differently. Each listing identifies the individual garment, its condition and the measurements available. Compare those flat measurements with something you already wear before choosing. Pieces are curated one at a time in Amsterdam; availability follows the actual collection."
+    "title": "Pre-Owned KAPITAL & KOUNTRY Clothing",
+    "description": "Explore pre-owned KAPITAL and KAPITAL KOUNTRY clothing at Japansterdam. Discover distinctive Japanese garments, selected in Amsterdam.",
+    "intro": "Texture, playful construction and distinctive silhouettes define our KAPITAL selection. From characterful trousers to substantial knitwear and KOUNTRY pieces, every garment is selected individually rather than as part of a seasonal collection.",
+    "detail": "Looking for pre-owned KAPITAL knitwear, trousers or a KOUNTRY piece? Start with the fabric and silhouette: the weight of a knit, the volume through a trouser leg and the way a garment layers can matter more than the size on its label. Our selection spans different cuts and seasons, so two KAPITAL pieces in the same tagged size may fit quite differently. Each listing identifies the individual garment, its condition and the measurements available. Compare those flat measurements with something you already wear before choosing. Pieces are curated one at a time in Amsterdam; availability follows the actual collection."
   },
   {
     "slug": "wacko-maria",

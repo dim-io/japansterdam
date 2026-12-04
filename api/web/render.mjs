@@ -1,3 +1,4 @@
+import { cardName } from '../../js/brand-spelling.js';
 import {productImageAlt} from '../../js/product-images.js';
 import { productSEOTitle, offerPolicy } from '../../js/seo-metadata.js';
 import { responsiveAttrs } from '../../js/responsive-images.js';
@@ -49,7 +50,7 @@ export function brandCards(products,brand,limit=Infinity,eagerCount=0,includeSol
  const routes=createProductRoutes(active);
  const pieces=active.filter(p=>(includeSold||!p.sold)&&(!brand||matchesBrand(p,brand)));
  const selected=pieces.slice(0,limit);
- const html=selected.length?selected.map((p,i)=>`<a class="card" href="${esc(routes.urlFor(p.slug))}"><div class="card__media"><img style="${imageFrameStyle(p,p.images[0])}" src="${esc(p.images[0])}"${responsiveAttrs(p.images[0])} alt="${esc(productImageAlt(p,0))}" width="960" height="1200" loading="${i<eagerCount?'eager':'lazy'}"${i===0&&eagerCount?' fetchpriority="high"':''} decoding="async"></div><div class="card__body"><div class="card__top"><p class="card__brand">${esc(p.brand)}</p></div><h3 class="card__name">${esc(p.name)}</h3>${p.sold?'<span class="pill">Sold</span>':''}<p class="card__meta">Size ${esc(p.size)} · ${money(p.price)}</p></div></a>`).join(''):'<p class="brand-empty">No pieces are currently available. Explore the full collection or check back for new arrivals.</p>';
+ const html=selected.length?selected.map((p,i)=>`<a class="card" href="${esc(routes.urlFor(p.slug))}"><div class="card__media"><img style="${imageFrameStyle(p,p.images[0])}" src="${esc(p.images[0])}"${responsiveAttrs(p.images[0])} alt="${esc(productImageAlt(p,0))}" width="960" height="1200" loading="${i<eagerCount?'eager':'lazy'}"${i===0&&eagerCount?' fetchpriority="high"':''} decoding="async"></div><div class="card__body"><div class="card__top"><p class="card__brand">${esc(p.brand)}</p></div><h3 class="card__name">${esc(cardName(p))}</h3>${p.sold?'<span class="pill">Sold</span>':''}<p class="card__meta">Size ${esc(p.size)} · ${money(p.price)}</p></div></a>`).join(''):'<p class="brand-empty">No pieces are currently available. Explore the full collection or check back for new arrivals.</p>';
  return {html,count:pieces.length};
 }
 

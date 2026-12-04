@@ -1,3 +1,4 @@
+import { storefrontCopy } from '../../js/brand-spelling.js';
 import {createProductImageRoutes} from '../../js/product-images.js';
 import {serveProductImage} from './product-images.mjs';
 import { marqueeHTML } from '../../js/marquee.js';
@@ -21,7 +22,7 @@ async function catalog(env){
   if(!r.ok)throw Error('Catalogue unavailable');return r.json();
  }));
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
- return [createProductImageRoutes(results[0]).products,{...results[1],site:{...results[1].site,business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
+ return [createProductImageRoutes(storefrontCopy(results[0])).products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
 }
 function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop.html">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
 export default {async fetch(request,env){
