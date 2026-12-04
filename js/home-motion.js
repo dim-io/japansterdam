@@ -61,7 +61,9 @@ export function initHomeMotion() {
       paint();
     };
     desktop.addEventListener('change', layout);
-    if ('ResizeObserver' in window) new ResizeObserver(paint).observe(grid);
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }).observe(grid);
     layout();
   }
 
@@ -107,7 +109,16 @@ export function initHomeMotion() {
     };
     splitLines();
     document.fonts?.ready.then(splitLines);
-    const resize = () => { if (Math.abs(quote.clientWidth - lastWidth) > 1) splitLines(); };
+    // Rebuilding lines changes the observed height. Write on the next animation
+    // frame, outside observer delivery, to avoid WebKit resize notification loops.
+    let resizeFrame = 0;
+    const resize = () => {
+      if (resizeFrame || Math.abs(quote.clientWidth - lastWidth) <= 1) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (Math.abs(quote.clientWidth - lastWidth) > 1) splitLines();
+      });
+    };
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(quote);
     else window.addEventListener('resize', resize);
   }

@@ -2,7 +2,7 @@ import { productBrands } from './brands.js?v=individual-labels-2';
 import { imageFrameStyle } from './image-frames.js';
 import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-piece-first-1';
 import './layout.js?v=visitor-insights-3';
-import { initHomeMotion } from './home-motion.js';
+import { initHomeMotion } from './home-motion.js?v=resize-frame-1';
 import { initMarquee } from './marquee.js';
 import { getContent, getProducts, byNewest, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
 
@@ -28,10 +28,15 @@ if (heroLink && heroImage) {
     heroLink.style.setProperty('--hero-cta-height', buttonHeight + 'px');
     heroLink.style.setProperty('--hero-cta-font', Math.max(11, width * .016) + 'px');
   };
+  let resizeFrame = 0;
+  const scheduleHeroLink = () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; positionHeroLink(); });
+  };
   positionHeroLink();
-  heroImage.addEventListener('load', positionHeroLink);
-  if ('ResizeObserver' in window) new ResizeObserver(positionHeroLink).observe(heroImage);
-  else window.addEventListener('resize', positionHeroLink);
+  heroImage.addEventListener('load', scheduleHeroLink);
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleHeroLink).observe(heroImage);
+  else window.addEventListener('resize', scheduleHeroLink);
 }
 
 const [c, products] = await Promise.all([getContent(), getProducts()]);
