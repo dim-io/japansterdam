@@ -1,3 +1,4 @@
+import { searchFormHTML, searchStyles } from './product-search.js';
 import { newsletterEmbedHTML } from './newsletter.js';
 import { businessFooterHTML } from './business-details.js';
 import { responsiveAttrs } from './responsive-images.js';
@@ -22,7 +23,7 @@ const current = (href) => (page === href || (page === 'product.html' && href ===
 const navLinks = (cls = '') => NAV.map(([l, h]) => `<a href="${h}"${current(h)}>${l}</a>`).join('');
 
 function headerHTML() {
-  return `<div class="hdr">
+  return searchStyles + `<div class="hdr">
   <div class="hdr__left">
     <button class="icon-btn hdr__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open-menu>${ICON_MENU}</button>
     <nav class="hdr__nav" aria-label="Primary">${navLinks()}</nav>
@@ -31,6 +32,7 @@ function headerHTML() {
   <div class="hdr__tools">
     <a class="icon-btn hdr__insta" href="${esc(site.instagram)}" data-site="instagram" target="_blank" rel="noopener" aria-label="Instagram">${ICON_INSTA}</a>
     <a class="icon-btn hdr__grailed" href="${esc(site.grailed)}" data-site="grailed" target="_blank" rel="noopener" aria-label="Shop Japansterdam on Grailed" title="Shop Japansterdam on Grailed"><img src="assets/icons/grailed.png" width="22" height="22" alt=""></a>
+    <details class="hdr-search"><summary class="icon-btn" aria-label="Search the collection" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></summary>${searchFormHTML('', 'header-search')}</details>
     <a class="icon-btn" href="/bag.html" aria-label="Open bag" data-open-bag>${ICON_BAG}<span class="bag-count" data-bag-count hidden>0</span></a>
   </div>
 </div>`;

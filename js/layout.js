@@ -167,3 +167,20 @@ function updateCount() {
 }
 onBagChange(() => { updateCount(); if (active === drawer) renderDrawer(); });
 updateCount();
+
+
+const searchPanel = document.querySelector('.hdr-search');
+if (searchPanel) {
+  searchPanel.addEventListener('toggle', () => {
+    if (searchPanel.open) searchPanel.querySelector('input').focus();
+  });
+  document.addEventListener('click', event => {
+    if (!searchPanel.contains(event.target)) searchPanel.open = false;
+  });
+  searchPanel.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      searchPanel.open = false;
+      searchPanel.querySelector('summary').focus();
+    }
+  });
+}

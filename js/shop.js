@@ -1,3 +1,4 @@
+import { matchesProductSearch, searchFormHTML } from './product-search.js';
 import { visibleShopCategories } from './shop-categories.js';
 import { brandOptions, brandCounts, matchesBrand, shortBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
 import { filterSizes, matchesFit } from './sizing.js?v=footwear-filter-1';
@@ -54,6 +55,16 @@ mqWide.addEventListener('change', paintDensity);
 mqMid.addEventListener('change', paintDensity);
 
 const state = readState();
+const searchContainer = document.createElement('div');
+searchContainer.innerHTML = searchFormHTML(state.query);
+document.querySelector('.filters').before(searchContainer);
+searchContainer.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  state.query = searchContainer.querySelector('input').value.trim().slice(0, 200);
+  writeUrl();
+  render();
+});
+
 const brandFilter = document.getElementById('brand-filter');
 const brandToggle = document.getElementById('brand-toggle');
 const brandPanel = document.getElementById('brand-panel');
@@ -108,6 +119,7 @@ function readState() {
   const size = q.get('size') || '';
   const sort = q.get('sort') || 'curated';
   return {
+    query: (q.get('q') || '').trim().slice(0, 200),
     category: CATS.includes(cat) ? cat : '',
     brand: brands.includes(shortBrand(brand)) ? shortBrand(brand) : products.some(p=>p.brand===brand) ? brand : '',
     size: sizes.includes(size) ? size : '',
@@ -116,6 +128,7 @@ function readState() {
 }
 function writeUrl() {
   const q = new URLSearchParams();
+  if (state.query) q.set('q', state.query);
   if (state.category) q.set('category', state.category);
   if (state.brand) q.set('brand', state.brand);
   if (state.size) q.set('size', state.size);
@@ -136,11 +149,11 @@ function render() {
   paintBrands();
   sizeSel.value = state.size;
   sortSel.value = state.sort;
-  const other = (p) => (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size));
+  const other = (p) => matchesProductSearch(p, state.query) && (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size));
   const counts = { '': products.filter(other).length };
   for (const cat of CATS) counts[cat] = products.filter((p) => other(p) && p.category === cat).length;
   chipsEl.querySelectorAll('.chip').forEach((b) => { b.querySelector('.chip__n').textContent = counts[b.dataset.cat]; });
-  let list = products.filter((p) => (!state.category || p.category === state.category) && (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size)));
+  let list = products.filter((p) => matchesProductSearch(p, state.query) && (!state.category || p.category === state.category) && (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size)));
   // Filtering keeps the CMS order. Stable sorting only moves sold pieces down
   // unless the visitor explicitly chooses a date or price order.
   const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : () => 0;
@@ -169,7 +182,8 @@ for (const [el, key] of [[brandSel, 'brand'], [sizeSel, 'size'], [sortSel, 'sort
 }
 grid.addEventListener('click', (e) => {
   if (!e.target.closest('[data-reset]')) return;
-  state.category = state.brand = state.size = '';
+  state.category = state.brand = state.size = state.query = '';
+  searchContainer.querySelector('input').value = '';
   writeUrl();
   paintDensity();
   render();
@@ -184,5 +198,6 @@ paintDensity();
 render();
 
 // Enhance only after initialization succeeds; native filtering stays usable on script failure.
+document.querySelector('.basic-shop-search')?.setAttribute('hidden','');
 document.querySelector('.basic-filters')?.setAttribute('hidden','');
 document.querySelector('.filters').hidden=false;

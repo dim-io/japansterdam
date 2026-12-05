@@ -1,3 +1,4 @@
+import { matchesProductSearch, searchFormHTML } from '../../js/product-search.js';
 import { visibleShopCategories } from '../../js/shop-categories.js';
 // Native HTML shopping. Reuse the payment API; never trust cookie prices or browser totals.
 import {esc,brandCards} from './render.mjs';
@@ -23,17 +24,18 @@ export function nativeNavigation(html){
  return html.replace(/<noscript><p\b[\s\S]*?<\/noscript>/g,'').replace('</head>','<noscript><style>.filters,.density,.hdr__burger{display:none!important}.basic-navigation{padding:12px var(--pad);display:flex;flex-wrap:wrap;gap:18px;font-size:13px;border-bottom:1px solid #ddd}@media(min-width:900px){.basic-navigation{display:none}}</style></noscript></head>').replace('</header>','</header><noscript><nav class="basic-navigation" aria-label="Navigation"><a href="/shop.html">Shop</a><a href="/journal.html">Journal</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/bag.html">Your bag</a></nav></noscript>');
 }
 export function serverShop(products,params){
+ const query=(params.get('q')||'').trim().slice(0,200);
  const CATS=visibleShopCategories(products);
  const brands=brandOptions(products),category=CATS.includes(params.get('category'))?params.get('category'):'';
  const rawBrand=params.get('brand')||'',brand=brands.includes(shortBrand(rawBrand))?shortBrand(rawBrand):products.some(p=>p.brand===rawBrand)?rawBrand:'';
  const sizes=filterSizes(products,category),size=sizes.includes(params.get('size'))?params.get('size'):'';
  const sort=Object.hasOwn(SORTS,params.get('sort'))?params.get('sort'):'curated';
- const list=products.filter(p=>p.active!==false&&(!category||p.category===category)&&(!brand||matchesBrand(p,brand))&&matchesFit(p,size));
+ const list=products.filter(p=>p.active!==false&&matchesProductSearch(p,query)&&(!category||p.category===category)&&(!brand||matchesBrand(p,brand))&&matchesFit(p,size));
  list.sort((a,b)=>Number(!!a.sold)-Number(!!b.sold)||(sort==='newest'?Number(b.addedOn||0)-Number(a.addedOn||0):sort==='price-asc'?a.price-b.price:sort==='price-desc'?b.price-a.price:0));
  const select=(name,label,choices,value)=>`<div class="field-sel"><label for="basic-${name}">${label}</label><select class="sel" id="basic-${name}" name="${name}">${choices.map(([v,l])=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
  const options=values=>values.map(v=>[v,v]);
  const form=`<form class="basic-filters" action="/shop.html" method="get" aria-label="Filter products"><div class="selects">${select('category','Category',[['','All categories'],...options(CATS)],category)}${select('brand','Brand',[['','All brands'],...options(brands)],brand)}${select('size',category==='Footwear'?'Shoe size':'Size / fit',[['','All sizes'],...options(sizes)],size)}${select('sort','Sort',Object.entries(SORTS),sort)}</div><p style="margin:16px 0 24px"><button class="btn btn--primary" type="submit">Apply filters</button> <a class="btn" href="/shop.html">Clear filters</a></p></form>`;
- return {...brandCards(list,null,Infinity,2,true),form};
+ return {...brandCards(list,null,Infinity,2,true),form: '<div class="basic-shop-search">'+searchFormHTML(query)+'</div>'+form.replace('<div class="selects">',hidden('q',query)+'<div class="selects">')};
 }
 async function callAPI(env,path,body,request){
  const source=env.SOURCE_FETCH||(env.API_BACKEND?env.API_BACKEND.fetch.bind(env.API_BACKEND):fetch);
