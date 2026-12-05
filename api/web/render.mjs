@@ -1,3 +1,4 @@
+import { visibleShopCategories } from '../../js/shop-categories.js';
 import { cardName } from '../../js/brand-spelling.js';
 import {productImageAlt} from '../../js/product-images.js';
 import { productSEOTitle, offerPolicy } from '../../js/seo-metadata.js';
@@ -57,5 +58,5 @@ export function brandCards(products,brand,limit=Infinity,eagerCount=0,includeSol
 // Render the initial category controls before JS to reserve their real wrapped height.
 export function shopCategoryHTML(products) {
  const active=products.filter(p=>p.active!==false);
- return ['', 'Tops', 'Bottoms', 'Jackets & Outerwear', 'Sets', 'Footwear', 'Accessories'].map(cat=>`<button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${!cat}">${cat||'All'} <span class="chip__n">${active.filter(p=>!cat||p.category===cat).length}</span></button>`).join('');
+ return ['', ...visibleShopCategories(active)].map(cat=>`<button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${!cat}">${cat||'All'} <span class="chip__n">${active.filter(p=>!cat||p.category===cat).length}</span></button>`).join('');
 }

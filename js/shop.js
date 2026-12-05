@@ -1,3 +1,4 @@
+import { visibleShopCategories } from './shop-categories.js';
 import { brandOptions, brandCounts, matchesBrand, shortBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
 import { filterSizes, matchesFit } from './sizing.js?v=footwear-filter-1';
 import './layout.js?v=visitor-insights-3';
@@ -5,7 +6,7 @@ import { getContent, getProducts, byNewest, byAvailability, cardHTML, esc } from
 import { onBagChange } from './bag.js?v=visitor-insights-3';
 
 const [c, products] = await Promise.all([getContent(), getProducts()]);
-const CATS = ['Tops', 'Bottoms', 'Jackets & Outerwear', 'Sets', 'Footwear', 'Accessories'];
+const CATS = visibleShopCategories(products);
 const SORTS = { curated: 'Curated selection', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low' };
 
 document.getElementById('shop-title').textContent = c.shop.title;

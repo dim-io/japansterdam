@@ -32,8 +32,13 @@ test('responsive images offer four resolutions and leave external or signed URLs
 import {shopCategoryHTML} from './render.mjs';
 test('initial shop filters include real category counts before client hydration',()=>{
  const html=shopCategoryHTML([{category:'Tops'},{category:'Bottoms'},{category:'Tops',active:false}]);
- assert.equal((html.match(/class="chip"/g)||[]).length,7);
+ assert.equal((html.match(/class="chip"/g)||[]).length,5);
  assert.ok(html.includes('All <span class="chip__n">2</span>'));
  assert.ok(html.includes('Tops <span class="chip__n">1</span>'));
- assert.ok(html.includes('data-cat="Footwear"'));
+ for(const category of ['Footwear','Accessories']) {
+   const chip='data-cat="'+category+'"';
+   assert.ok(!html.includes(chip));
+   assert.ok(!shopCategoryHTML([{category,sold:true},{category,active:false}]).includes(chip));
+   assert.ok(shopCategoryHTML([{category,active:true,sold:false}]).includes(chip));
+ }
 });

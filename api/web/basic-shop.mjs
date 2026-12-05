@@ -1,3 +1,4 @@
+import { visibleShopCategories } from '../../js/shop-categories.js';
 // Native HTML shopping. Reuse the payment API; never trust cookie prices or browser totals.
 import {esc,brandCards} from './render.mjs';
 import {renderChrome} from '../../js/chrome.js';
@@ -6,7 +7,6 @@ import {filterSizes,matchesFit} from '../../js/sizing.js';
 import {checkoutFormHTML} from '../../js/checkout-form.js';
 import {businessDetailsHTML} from '../../js/business-details.js';
 const API='https://japansterdam-api.sam-jesse.workers.dev';
-const CATS=['Tops','Bottoms','Jackets & Outerwear','Sets','Footwear','Accessories'];
 const SORTS={curated:'Curated selection',newest:'Newest','price-asc':'Price: low to high','price-desc':'Price: high to low'};
 const hex=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const euro=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n/100);
@@ -23,6 +23,7 @@ export function nativeNavigation(html){
  return html.replace(/<noscript><p\b[\s\S]*?<\/noscript>/g,'').replace('</head>','<noscript><style>.filters,.density,.hdr__burger{display:none!important}.basic-navigation{padding:12px var(--pad);display:flex;flex-wrap:wrap;gap:18px;font-size:13px;border-bottom:1px solid #ddd}@media(min-width:900px){.basic-navigation{display:none}}</style></noscript></head>').replace('</header>','</header><noscript><nav class="basic-navigation" aria-label="Navigation"><a href="/shop.html">Shop</a><a href="/journal.html">Journal</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/bag.html">Your bag</a></nav></noscript>');
 }
 export function serverShop(products,params){
+ const CATS=visibleShopCategories(products);
  const brands=brandOptions(products),category=CATS.includes(params.get('category'))?params.get('category'):'';
  const rawBrand=params.get('brand')||'',brand=brands.includes(shortBrand(rawBrand))?shortBrand(rawBrand):products.some(p=>p.brand===rawBrand)?rawBrand:'';
  const sizes=filterSizes(products,category),size=sizes.includes(params.get('size'))?params.get('size'):'';
