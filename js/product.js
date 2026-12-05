@@ -1,7 +1,7 @@
 import { productSEOTitle, productBreadcrumb, offerPolicy } from './seo-metadata.js';
 import { track } from './statistics.js?v=visitor-insights-3';
 import { responsiveAttrs } from './responsive-images.js';
-import { productFitsLike } from './sizing.js?v=footwear-filter-1';
+import { productFitsLike, productSizeUrl } from './sizing.js?v=footwear-filter-1';
 import { productStoriesHTML } from './journal-shared.js?v=journal-love-piece-first-1';
 import { imageFrameStyle, imageRotation } from './image-frames.js';
 import './layout.js?v=visitor-insights-3';
@@ -89,12 +89,12 @@ if (!p) {
   <div class="pdp__info">
     <div class="pdp__top"><a class="brand" href="${brandUrl(p.brand)}">${esc(p.brand)}</a><p class="catno">${catNo(p)}</p></div>
     <h1 class="h-block pdp__name">${esc(p.name)}</h1>
-    <div class="pdp__row"><span class="pill">Size ${esc(p.size)}</span><span class="pdp__price">${formatPrice(p.price)}</span></div>
+    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>
     <dl class="facts">
-      <div><dt>Brand</dt><dd>${esc(p.brand)}</dd></div>
-      <div><dt>Category</dt><dd>${esc(p.category)}</dd></div>
-      <div><dt>Label size</dt><dd>${esc(p.size)}</dd></div>
-      ${productFitsLike(p).length ? `<div><dt>Fits like</dt><dd>${esc(productFitsLike(p).join(' / '))}</dd></div>` : ''}
+      <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
+      <div><dt>Category</dt><dd><a class="u" href="${esc('shop.html?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
+      <div><dt>Label size</dt><dd><a class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
+      ${productFitsLike(p).length ? `<div><dt>Fits like</dt><dd>${productFitsLike(p).map(size => `<a class="u" href="${esc(productSizeUrl(p, size))}">${esc(size)}</a>`).join(' / ')}</dd></div>` : ''}
       <div class="facts__condition"><dt>Condition</dt><dd>${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}</dd></div>
       <div><dt>Ref</dt><dd class="tnum">${catNo(p)}</dd></div>
     </dl>

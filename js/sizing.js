@@ -34,3 +34,11 @@ export function filterSizes(products, category = '') {
   return [...FIT_SIZES.filter(s => found.has(s)), ...[...found].filter(s => !FIT_SIZES.includes(s)).sort((a,b) => a.localeCompare(b,'en',{numeric:true}))];
 }
 export const matchesFit = (product, size) => !size || productFilterSizes(product).includes(size);
+
+
+export function productSizeUrl(product, size = productFilterSizes(product)[0]) {
+  const params = new URLSearchParams();
+  if (product.category) params.set('category', product.category);
+  if (size) params.set('size', size);
+  return 'shop.html?' + params.toString();
+}
