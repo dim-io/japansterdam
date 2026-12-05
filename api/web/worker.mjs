@@ -85,7 +85,7 @@ export default {async fetch(request,env){
     if(shop)html=html.replace('<div class="filters"',()=>cards.form+'<div hidden class="filters"');
     html=html.replace('<div class="grid" id="'+id+'"></div>',()=>'<div class="grid" id="'+id+'">'+cards.html+'</div>');
     if(shop)html=html.replace('<div class="chips" id="f-chips" role="group" aria-label="Category"></div>',()=>'<div class="chips" id="f-chips" role="group" aria-label="Category">'+shopCategoryHTML(products)+'</div>');
-    if(shop)html=html.replace(/(<p[^>]*id="shop-count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+cards.count+' pieces</p>');
+    if(shop)html=html.replace(/(<p[^>]*id="shop-count"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+cards.summary+'</p>');
     if(home){
      html=html.replace(/(<div\b[^>]*id="marquee"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+marqueeHTML(content.home?.marquee)+'</div>');
      html=html.replace(/(<blockquote id="quote-text">)[\s\S]*?<\/blockquote>/,(_,open)=>open+'“'+esc(content.home?.quote||'')+'”</blockquote>');

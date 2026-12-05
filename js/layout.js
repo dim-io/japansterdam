@@ -171,6 +171,7 @@ updateCount();
 
 const searchPanel = document.querySelector('.hdr-search');
 if (searchPanel) {
+  searchPanel.querySelector('input').value = new URLSearchParams(location.search).get('q') || '';
   searchPanel.addEventListener('toggle', () => {
     if (searchPanel.open) searchPanel.querySelector('input').focus();
   });

@@ -1,4 +1,4 @@
-import { matchesProductSearch, searchFormHTML } from '../../js/product-search.js';
+import { matchesProductSearch, searchSummaryHTML } from '../../js/product-search.js';
 import { visibleShopCategories } from '../../js/shop-categories.js';
 // Native HTML shopping. Reuse the payment API; never trust cookie prices or browser totals.
 import {esc,brandCards} from './render.mjs';
@@ -35,7 +35,7 @@ export function serverShop(products,params){
  const select=(name,label,choices,value)=>`<div class="field-sel"><label for="basic-${name}">${label}</label><select class="sel" id="basic-${name}" name="${name}">${choices.map(([v,l])=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
  const options=values=>values.map(v=>[v,v]);
  const form=`<form class="basic-filters" action="/shop.html" method="get" aria-label="Filter products"><div class="selects">${select('category','Category',[['','All categories'],...options(CATS)],category)}${select('brand','Brand',[['','All brands'],...options(brands)],brand)}${select('size',category==='Footwear'?'Shoe size':'Size / fit',[['','All sizes'],...options(sizes)],size)}${select('sort','Sort',Object.entries(SORTS),sort)}</div><p style="margin:16px 0 24px"><button class="btn btn--primary" type="submit">Apply filters</button> <a class="btn" href="/shop.html">Clear filters</a></p></form>`;
- return {...brandCards(list,null,Infinity,2,true),form: '<div class="basic-shop-search">'+searchFormHTML(query)+'</div>'+form.replace('<div class="selects">',hidden('q',query)+'<div class="selects">')};
+ return {...brandCards(list,null,Infinity,2,true),summary:searchSummaryHTML(list.length,query,params),form: form.replace('<div class="selects">',hidden('q',query)+'<div class="selects">')};
 }
 async function callAPI(env,path,body,request){
  const source=env.SOURCE_FETCH||(env.API_BACKEND?env.API_BACKEND.fetch.bind(env.API_BACKEND):fetch);

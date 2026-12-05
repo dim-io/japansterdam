@@ -1,4 +1,4 @@
-import { matchesProductSearch, searchFormHTML } from './product-search.js';
+import { matchesProductSearch, searchSummaryHTML } from './product-search.js';
 import { visibleShopCategories } from './shop-categories.js';
 import { brandOptions, brandCounts, matchesBrand, shortBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
 import { filterSizes, matchesFit } from './sizing.js?v=footwear-filter-1';
@@ -55,16 +55,6 @@ mqWide.addEventListener('change', paintDensity);
 mqMid.addEventListener('change', paintDensity);
 
 const state = readState();
-const searchContainer = document.createElement('div');
-searchContainer.innerHTML = searchFormHTML(state.query);
-document.querySelector('.filters').before(searchContainer);
-searchContainer.querySelector('form').addEventListener('submit', event => {
-  event.preventDefault();
-  state.query = searchContainer.querySelector('input').value.trim().slice(0, 200);
-  writeUrl();
-  render();
-});
-
 const brandFilter = document.getElementById('brand-filter');
 const brandToggle = document.getElementById('brand-toggle');
 const brandPanel = document.getElementById('brand-panel');
@@ -158,7 +148,7 @@ function render() {
   // unless the visitor explicitly chooses a date or price order.
   const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : () => 0;
   list.sort((a, b) => byAvailability(a, b) || cmp(a, b));
-  countEl.textContent = list.length + (list.length === 1 ? ' piece' : ' pieces');
+  countEl.innerHTML = searchSummaryHTML(list.length, state.query, new URLSearchParams(location.search));
   grid.innerHTML = list.length
     ? list.map((p, i) => cardHTML(p, {eager: i < (density === 'large' ? (mqMid.matches ? 2 : 1) : mqWide.matches ? 4 : mqMid.matches ? 3 : 2), priority: i === 0})).join('')
     : `<div class="empty-state"><p>${esc(c.shop.empty || 'Nothing here right now.')}</p><button class="btn" type="button" data-reset>${esc(c.shop.clear || 'Clear filters')}</button></div>`;
@@ -183,7 +173,6 @@ for (const [el, key] of [[brandSel, 'brand'], [sizeSel, 'size'], [sortSel, 'sort
 grid.addEventListener('click', (e) => {
   if (!e.target.closest('[data-reset]')) return;
   state.category = state.brand = state.size = state.query = '';
-  searchContainer.querySelector('input').value = '';
   writeUrl();
   paintDensity();
   render();
@@ -198,6 +187,5 @@ paintDensity();
 render();
 
 // Enhance only after initialization succeeds; native filtering stays usable on script failure.
-document.querySelector('.basic-shop-search')?.setAttribute('hidden','');
 document.querySelector('.basic-filters')?.setAttribute('hidden','');
 document.querySelector('.filters').hidden=false;
