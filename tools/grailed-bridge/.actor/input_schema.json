@@ -1,11 +1,39 @@
 {
- "title":"Japansterdam Grailed Bridge",
- "type":"object","schemaVersion":1,
- "properties":{
-  "bridgeToken":{"title":"Private Japansterdam worker token","type":"string","editor":"textfield","isSecret":true},
-  "storageState":{"title":"Grailed browser session (Playwright storage state JSON)","description":"An authenticated session for your own Japansterdam Grailed account. Stored encrypted. Never add it to Git or share it in chat.","type":"string","editor":"textarea","isSecret":true},
-  "maxJobs":{"title":"Maximum jobs per run","type":"integer","minimum":1,"maximum":30,"default":12},
-  "readOnly":{"title":"Status checks only","description":"When enabled, removal and draft jobs are blocked for review. Disable only after verifying the authenticated session belongs to Japansterdam.","type":"boolean","default":true}
- },
- "required":["bridgeToken","storageState"]
+  "title": "Japansterdam Grailed Bridge",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "bridgeToken": {
+      "title": "Private Japansterdam worker token",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Private token generated in Japansterdam Admin Grailed bridge. Stored encrypted."
+    },
+    "storageState": {
+      "title": "Grailed browser session (Playwright storage state JSON)",
+      "description": "An authenticated session for your own Japansterdam Grailed account. Stored encrypted. Never add it to Git or share it in chat.",
+      "type": "string",
+      "editor": "textarea",
+      "isSecret": true
+    },
+    "maxJobs": {
+      "title": "Maximum jobs per run",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 12,
+      "description": "Bound the work and runtime of each execution."
+    },
+    "readOnly": {
+      "title": "Status checks only",
+      "description": "When enabled, removal and draft jobs are blocked for review. Disable only after verifying the authenticated session belongs to Japansterdam.",
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "bridgeToken",
+    "storageState"
+  ]
 }
