@@ -6,7 +6,7 @@ import {staticPaths} from '../api/src/sitemap.mjs';
 import worker from '../api/web/worker.mjs';
 
 test('all listed brands have crawlable pages with live, isolated collections',async()=>{
- assert.equal(BRAND_PAGES.length,28);
+ assert.equal(BRAND_PAGES.length,31);
  const sitemap=await readFile(new URL('../sitemap.xml',import.meta.url),'utf8');
  for(const b of BRAND_PAGES){
   const path=b.slug+'.html',html=await readFile(new URL('../'+path,import.meta.url),'utf8');

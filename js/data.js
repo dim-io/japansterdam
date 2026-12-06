@@ -2,7 +2,7 @@ import { cardName, storefrontCopy } from './brand-spelling.js';
 import {createProductImageRoutes, productImageAlt} from './product-images.js';
 import { responsiveAttrs } from './responsive-images.js';
 import { withRequestTimeout } from './request-timeout.js';
-import { brandPage } from './brand-pages.js?v=complete-list-2';
+import { brandPage } from './brand-pages.js?v=brand-backgrounds-3';
 // Data loading, caching and shared helpers.
 import { imageFrameStyle } from './image-frames.js';
 import { inBag } from './bag.js?v=visitor-insights-3';

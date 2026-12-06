@@ -29,9 +29,19 @@ export const BRAND_PAGES = [
     "slug": "nanamica",
     "brand": "Nanamica",
     "title": "Pre-Owned Nanamica Clothing",
-    "description": "Discover pre-owned Nanamica clothing at Japansterdam. Explore considered everyday layers, knitwear and individual garments curated in Amsterdam.",
-    "intro": "Quiet details, considered fabrics and an easy approach to everyday dressing. Our Nanamica selection focuses on garments that invite a closer look: texture, construction and a balance of utility and comfort.",
-    "detail": "Explore the current selection above. Each piece has its own condition notes and original label size, with a fit assessment and garment measurements where supplied. Compare these details with a garment you already own before ordering."
+    "description": "Discover pre-owned Nanamica clothing, Eiichiro Homma’s approach to everyday utility, and distinctive knitwear selected by Japansterdam in Amsterdam.",
+    "intro": "Everyday clothing with an outdoor designer’s eye for comfort. Nanamica brings utility, sportswear and a quiet coastal sensibility into familiar wardrobe shapes, with the fabric often doing the most interesting work.",
+    "detail": "Founded in 2003, nanamica is led by Eiichiro Homma. Its name means “house of the seven seas”: the ocean is a recurring reference, alongside the idea of making clothing that can move between different places and ways of life. The label combines sportswear knowledge with designs intended to outlast a single season.\n\nThat approach is visible in the materials. Cotton GORE-TEX raincoats, for example, put weather protection inside a familiar-looking outer layer. Homma’s work with THE NORTH FACE Purple Label belongs to the same wider design story, although the two labels have their own identities. The useful question when looking at nanamica is often what the cloth adds to an otherwise straightforward shape.\n\nOur <a class=\"u\" href=\"product.html?p=nanamica-paper-knit-cardigan\">Paper Knit Cardigan</a> offers another route into that thinking. Its paper, polyester and hemp blend gives a familiar V-neck cardigan an unusual surface and structure; the sleeve stripe adds a restrained sportswear reference. It is a knitwear piece, so the performance specifications of the label’s raincoats should not be assumed to apply to it.\n\nFor a pre-owned piece, start with the actual fabric, condition and intended layering. Compare the available flat measurements with a cardigan or jacket you already wear, rather than relying on a universal Japanese-to-European size conversion.",
+    "sources": [
+      [
+        "Nanamica — brand and materials",
+        "https://us.nanamica.com/pages/about"
+      ],
+      [
+        "Nanamica — twenty years, by Eiichiro Homma",
+        "https://us.nanamica.com/blogs/journal/nanamica-2023-fall-and-winter"
+      ]
+    ]
   },
   {
     "slug": "engineered-garments",
@@ -76,10 +86,16 @@ export const BRAND_PAGES = [
   {
     "slug": "wtaps",
     "brand": "WTAPS",
-    "title": "Pre-Owned WTAPS Clothing",
-    "description": "Shop pre-owned WTAPS clothing at Japansterdam. Explore utility-inspired garments and individual pieces, curated in Amsterdam.",
-    "intro": "Utility shapes, considered proportions and details with purpose. Our WTAPS selection brings together garments chosen for their construction and the character they add to an everyday wardrobe.",
-    "detail": "Explore the current selection above. Each piece has its own condition notes and original label size, with a fit assessment and garment measurements where supplied. Compare these details with a garment you already own before ordering."
+    "title": "Pre-Owned WTAPS Clothing & Archive Pieces",
+    "description": "Explore pre-owned WTAPS at Japansterdam: Tetsu Nishiyama’s Tokyo label, military references, denim and distinctive archive shirts.",
+    "intro": "Military references filtered through Tokyo street culture. WTAPS makes familiar uniform shapes distinctive through proportion, fabric, pocket placement and the way individual pieces work together.",
+    "detail": "Tetsu Nishiyama started WTAPS in 1996. In the label’s own retrospective interview, he places its beginnings within the personal relationships and creative communities of 1990s Harajuku. That background is useful context for clothing that draws on uniforms without reading simply as reproduction military kit.\n\nLook at the decisions within the garment: the balance between body and sleeve, the scale of a pocket, the finish of the cloth and the contrast between a practical shape and an unexpected surface. Those details give different WTAPS seasons their own character. A field-coat reference, a patterned shirt and a pair of denim trousers can belong to the same wardrobe without behaving like a matching uniform.\n\nIn our selection, the <a class=\"u\" href=\"product.html?p=wtaps-thompson-denim-parka\">Thompson Denim Parka</a> brings denim into a military-derived outerwear shape, while the <a class=\"u\" href=\"product.html?p=wtaps-teddy-l-s-leopard-panel-shirt\">Teddy L/S Leopard Panel Shirt</a> puts the emphasis on contrast panels and pattern. The individual listings show which construction details, labels and condition notes belong to each piece.\n\nDo not assume that a WTAPS letter or numbered size guarantees a particular European fit. Cuts vary between models and periods; use the stated fit assessment and garment measurements, allowing enough room for the layers you intend to wear underneath.",
+    "sources": [
+      [
+        "WTAPS — Back in the Day, with Tetsu Nishiyama",
+        "https://wtaps.com/en/blogs/feature/39"
+      ]
+    ]
   },
   {
     "slug": "beams-plus",
@@ -148,11 +164,21 @@ export const BRAND_PAGES = [
   },
   {
     "slug": "nulabel",
-    "brand": "Nulabel",
-    "title": "Pre-Owned Nulabel Clothing",
-    "description": "Explore pre-owned Nulabel clothing at Japansterdam. Discover the current selection, individually curated in Amsterdam, with product-specific condition and sizing details.",
-    "intro": "A focus on construction, function and an individual silhouette. Our Nulabel selection brings together pieces chosen for details that become more interesting the closer you look.",
-    "detail": "Read the individual condition notes, original label size and measurements where supplied before ordering. Our collection changes as pieces find new owners; the available garments above update with the shop."
+    "brand": "NULABEL",
+    "title": "Pre-Owned NULABEL Clothing & Reflector Tweed",
+    "description": "Discover Hiroaki Hamada’s NULABEL, formerly PORTVEL, and shop pre-owned pieces including the Reflector Tweed Officer Set at Japansterdam.",
+    "intro": "Traditional cloth, contemporary function and construction you can read. Hiroaki Hamada’s NULABEL approaches clothing through materials and purposeful detail, with references that reach into architecture and furniture.",
+    "detail": "The Tokyo label began as <a class=\"u\" href=\"portvel.html\">PORTVEL</a> in 2015 and took the name NULABEL in 2020. Its stated direction, “HERITAGE & NEWAGE”, brings inherited techniques into contact with new ideas. The brand describes careful material selection and Japanese production as central to that approach. In 2019, Hamada received the Tokyo Governor’s Award in the professional category of the Tokyo New Designer Fashion Grand Prix.\n\nIn a 2019 interview, Hamada explained that materials, details and techniques generally came before the design drawing. He also discussed looking to buildings and furniture for ideas, with function and comfort remaining important. Read against a garment, that becomes a useful way to notice its structure: where a pocket creates volume, how a seam divides a surface and what a particular fabric makes possible.\n\nThe <a class=\"u\" href=\"product.html?p=nulabel-reflector-tweed-officer-set-overshirt-and-pants\">Reflector Tweed Officer Set</a> in our collection makes that relationship especially visible. Its wool-blend cloth has a restrained dark appearance in ordinary light, while direct light reveals the reflective pattern. The overshirt and trousers can be worn separately, but together they let the material continue across the whole silhouette.\n\nRead <a class=\"u\" href=\"journal.html?story=nulabel-built-for-the-city-found-in-two-parts\">NULABEL: In a Different Light</a> for the designer’s background, the fabric and how this set was brought together. Check the top and trousers separately for tagged size, fit and measurements before choosing a complete set.",
+    "sources": [
+      [
+        "NULABEL — official brand history",
+        "https://the-nulabel.com/about-us/"
+      ],
+      [
+        "World Fashion News Asia — interview with Hiroaki Hamada",
+        "https://world-fn.com/portverl-fashiongp-interview/"
+      ]
+    ]
   },
   {
     "slug": "ordinary-fits",
@@ -164,11 +190,21 @@ export const BRAND_PAGES = [
   },
   {
     "slug": "portvel",
-    "brand": "Portvel",
-    "title": "Pre-Owned Portvel Clothing",
-    "description": "Explore pre-owned Portvel clothing at Japansterdam. Discover the current selection, individually curated in Amsterdam, with product-specific condition and sizing details.",
-    "intro": "Considered shapes and details with a practical purpose. Our Portvel selection focuses on individual pieces that combine everyday wearability with a distinctive approach to cut and construction.",
-    "detail": "Read the individual condition notes, original label size and measurements where supplied before ordering. Our collection changes as pieces find new owners; the available garments above update with the shop."
+    "brand": "PORTVEL",
+    "title": "Pre-Owned PORTVEL Clothing — Before NULABEL",
+    "description": "Explore pre-owned PORTVEL, Hiroaki Hamada’s label before NULABEL. Discover its design background and archive shirts at Japansterdam.",
+    "intro": "The earlier chapter of Hiroaki Hamada’s design story. PORTVEL pieces offer a look at the label before its change of name to NULABEL, with function, comfort and material-led construction already in focus.",
+    "detail": "Hiroaki Hamada launched PORTVEL for spring/summer 2015. The label later became <a class=\"u\" href=\"nulabel.html\">NULABEL</a> in 2020. Keeping those names separate helps identify the period of a piece, while recognising that they belong to the same continuing design history. A PORTVEL label is a useful starting point for research, rather than proof of a particular season on its own.\n\nIn his 2019 interview with World Fashion News Asia, Hamada described function and comfort as priorities from the beginning. His process often started with materials, details and techniques before a drawing. Architecture and furniture supplied further references: objects whose shape has a purpose, and whose joins and surfaces are part of their character.\n\nThe <a class=\"u\" href=\"product.html?p=portvel-s-s-utilitarian-boxy-shirt-pre-nulabel-era\">short-sleeve utilitarian shirt</a> in our selection gives those ideas an everyday scale. Its boxy body, stepped hem and zipped chest pockets offer specific things to look at beyond the name on the label. Compare its body width and length with a shirt you already own; a generous cut can matter more than the nominal size.\n\nFor the later chapter, explore our NULABEL selection and <a class=\"u\" href=\"journal.html?story=nulabel-built-for-the-city-found-in-two-parts\">the Journal story about Hamada’s reflective tweed</a>. Each product listing remains the reference for that garment’s fabric, condition and fit.",
+    "sources": [
+      [
+        "World Fashion News Asia — PORTVEL designer interview, 2019",
+        "https://world-fn.com/portverl-fashiongp-interview/"
+      ],
+      [
+        "NULABEL — official history of the name change",
+        "https://the-nulabel.com/about-us/"
+      ]
+    ]
   },
   {
     "slug": "remi-relief",
@@ -225,6 +261,60 @@ export const BRAND_PAGES = [
     "description": "Discover pre-owned Shoes Like Pottery sneakers at Japansterdam. Japanese vulcanized footwear, individually selected in Amsterdam.",
     "intro": "Shoes Like Pottery is made in Kurume by Moonstar using a traditional vulcanizing process. The result is a clean, everyday canvas sneaker with a distinctive blue sole and a story rooted in Japanese shoemaking.",
     "detail": "Explore the pairs above and check each listing for condition and original label size. Read our <a class=\"u\" href=\"journal.html?story=out-of-the-kiln-into-the-everyday\">story on Shoes Like Pottery and the craft behind its kiln-fired sole</a>."
+  },
+  {
+    "slug": "vanquish",
+    "brand": "Vanquish",
+    "title": "Pre-Owned Vanquish Clothing & Souvenir Jackets",
+    "description": "Shop pre-owned Vanquish at Japansterdam. Discover Ryo Ishikawa’s Shibuya roots and the Hachikō reversible souvenir bomber jacket.",
+    "intro": "Shibuya identity, worn on the outside. Vanquish brings a different Tokyo reference into our selection: expressive city clothing, with pieces that turn a neighbourhood and its symbols into something you can wear.",
+    "detail": "Ryo Ishikawa founded VANQUISH in 2004. Speaking about its beginnings, he described making clothes for the young men around Shibuya at the time. The label’s appearance on the Tokyo Fashion Week calendar placed that local fashion culture on a wider stage. Its archive is worth approaching through that specific setting, rather than expecting the quiet utility of every other Japanese label.\n\nOur <a class=\"u\" href=\"product.html?p=vanquish-hachiko-reversible-ma-1-souvenir-bomber-jacket\">Hachikō Reversible MA-1 Souvenir Bomber Jacket</a> is an especially direct expression of place. Embroidered Hachikō portraits and a map of Shibuya make the decorative side a wearable city reference. Turn it over and the black MA-1 side offers a quieter way to wear the same jacket. The appeal lies in that contrast as much as in the embroidery.\n\nThe <a class=\"u\" href=\"journal.html?story=meet-me-at-hachiko\">Meet Me at Hachikō Journal story</a> explores the dog, the meeting place and the jacket’s connection to Shibuya. For another part of the wider archive, see <a class=\"u\" href=\"denim-by-vanquish-fragment.html\">Denim by Vanquish &amp; Fragment</a>; that joint label has its own selection and page here.\n\nOn a pre-owned reversible piece, inspect both sides, the embroidery, ribbing and fastening. Use the individual listing’s photographs, condition notes and measurements to judge the actual garment, including the room needed for layers.",
+    "sources": [
+      [
+        "Rakuten Fashion Week Tokyo — VANQUISH",
+        "https://rakutenfashionweektokyo.com/en/brands/detail/vanquish/"
+      ],
+      [
+        "CyberAgent — Ryo Ishikawa on founding VANQUISH",
+        "https://www.cyberagent-adagency.com/event/874/"
+      ]
+    ]
+  },
+  {
+    "slug": "comme-des-garcons",
+    "brand": "Comme des Garçons",
+    "title": "Pre-Owned Comme des Garçons & GANRYU Clothing",
+    "description": "Explore pre-owned Comme des Garçons and GANRYU at Japansterdam, with context on Rei Kawakubo’s house and Fumito Ganryu’s earlier label.",
+    "intro": "A fashion house built around questioning familiar forms. Our Comme des Garçons selection is identified by its actual line and designer, including GANRYU pieces from Fumito Ganryu’s time within the house.",
+    "detail": "Rei Kawakubo founded Comme des Garçons in 1969. Her work challenges assumptions about shape, beauty and what clothing can be, a subject explored by The Metropolitan Museum of Art in its 2017 exhibition. That experimental outlook is important context, but the Comme des Garçons name also covers distinct lines and designers. Knowing which one made a garment matters.\n\nGANRYU was Fumito Ganryu’s line within Comme des Garçons. He joined the company in 2004 as a patternmaker for Junya Watanabe, before beginning his own line there. It should be distinguished from the later independent <a class=\"u\" href=\"fumito-ganryu.html\">FUMITO GANRYU label</a>. A GANRYU piece is not automatically a Rei Kawakubo-designed mainline garment.\n\nThe <a class=\"u\" href=\"product.html?p=comme-des-garcons-ganryu-comme-des-garcons-cotton-zip-jacket\">GANRYU cotton zip jacket</a> in our collection provides an approachable example: a familiar collared jacket whose boxy body, substantial patch pockets and gathered edges deserve attention. Its appeal can sit in proportion and construction rather than a conspicuous logo.\n\nWhen choosing from the wider Comme des Garçons archive, start with the garment label and model details. Then assess its material, condition and actual measurements. Different lines and seasons can have very different fits, so the name alone is not a useful size guide.",
+    "sources": [
+      [
+        "The Metropolitan Museum of Art — Rei Kawakubo / Comme des Garçons",
+        "https://www.metmuseum.org/exhibitions/listings/2017/rei-kawakubo"
+      ],
+      [
+        "Rakuten Fashion Week Tokyo — Fumito Ganryu’s profile",
+        "https://rakutenfashionweektokyo.com/en/brands/detail/fumito-ganryu/"
+      ]
+    ]
+  },
+  {
+    "slug": "thee-hysteric-xxx",
+    "brand": "Thee Hysteric XXX",
+    "title": "Pre-Owned Thee Hysteric XXX Clothing",
+    "description": "Discover pre-owned Thee Hysteric XXX at Japansterdam: Nobuhiko Kitamura’s refined menswear line and a houndstooth wool contrast jacket.",
+    "intro": "Rock references expressed through cloth, cut and construction. Thee Hysteric XXX brings a more refined menswear approach to Nobuhiko Kitamura’s Hysteric Glamour world, with an eye for the clothes behind the music.",
+    "detail": "Hysteric Glamour’s official brand history identifies THEE HYSTERIC XXX as its men’s line dating from 2003, within the world of designer Nobuhiko Kitamura. Kitamura launched Hysteric Glamour in 1984, drawing on the rock music and popular culture that had shaped his interests since his teens.\n\nIn a 2015 interview, he explained the XXX direction through a desire to make clothing that could carry itself through material, silhouette and construction. His references included Bob Dylan in the mid-1960s and Johnny Thunders in the 1970s. That makes the line interesting beyond graphic T-shirts: the relationship to music can live in a jacket’s shape and surface as well as an image printed across it.\n\nOur <a class=\"u\" href=\"product.html?p=thee-hysteric-xxx-houndstooth-and-wool-contrast-jacket\">Houndstooth &amp; Wool Contrast Jacket</a> is a useful way into that quieter expression. The fine checked front is set against dark brown wool sleeves and collar; buttoned pocket flaps, cuff details and the quilted lining add further points of interest. The contrast is visible without relying on a large exterior logo.\n\nLook closely at the label, fabric and finishing when assessing an archive piece, and check the individual condition photographs. This jacket is tagged Japanese S; use the listed fit assessment and measurements to decide whether its tailored proportions work for you.",
+    "sources": [
+      [
+        "Hysteric Glamour — official brands and designer profile",
+        "https://www.hystericglamour.jp/brand/"
+      ],
+      [
+        "OPENERS — interview with Nobuhiko Kitamura, 2015",
+        "https://openers.jp/en/fashion/5275"
+      ]
+    ]
   }
 ];
 export const brandPage = brand => BRAND_PAGES.find(p=>shortBrand(p.brand).toLowerCase()===shortBrand(brand).toLowerCase());
