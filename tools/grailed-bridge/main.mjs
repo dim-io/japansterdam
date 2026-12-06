@@ -10,7 +10,7 @@ try {
  const input=await Actor.getInput();
  diagnosticOnly=input?.selfTest===true;
  if(diagnosticOnly){
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,executablePath:process.env.APIFY_CHROME_EXECUTABLE_PATH});
   const probe=await browser.newPage();
   await probe.setContent('<title>Japansterdam bridge test</title>');
   if(await probe.title()!=='Japansterdam bridge test')throw new Error('Browser self-test failed.');
@@ -23,7 +23,7 @@ try {
  const state=JSON.parse(input.storageState);
  if(!Array.isArray(state.cookies)||!state.cookies.length||state.cookies.some(c=>!/^\.?([\w-]+\.)*grailed\.com$/i.test(c.domain)))throw new Error('Provide storage state containing Grailed cookies only.');
  if(state.origins?.some(o=>new URL(o.origin).hostname!=='www.grailed.com'))throw new Error('Only the Grailed origin is allowed in browser session data.');
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,executablePath:process.env.APIFY_CHROME_EXECUTABLE_PATH});
  const context=await browser.newContext({storageState:state});
  const page=await context.newPage();
  page.setDefaultTimeout(15000);
