@@ -8,6 +8,7 @@ await Actor.init();
 let browser;
 let diagnosticOnly=false;
 let authenticating=false;
+let phase='input';
 try {
  const input=await Actor.getInput();
  if(input?.connectionTest===true){
@@ -31,6 +32,7 @@ try {
 
  if(!input?.bridgeToken)throw new Error('Configure the private bridge token before running.');
  authenticating=input.authenticateOnly===true;
+ phase='session_store';
  const sessionStore=await Actor.openKeyValueStore('japansterdam-grailed-auth-v1');
  // A fresh login explicitly replaces an expired session; normal runs never log in with a password.
  let state;
@@ -38,6 +40,7 @@ try {
   const record=await sessionStore.getValue('SESSION');
   state=record?openSession(record,input.bridgeToken):grailedState(JSON.parse(input.storageState||'null'));
  }
+ phase='browser_launch';
  browser=await chromium.launch({headless:true,executablePath:process.env.APIFY_CHROME_EXECUTABLE_PATH});
  const context=await browser.newContext(state?{storageState:state}:{});
  const page=await context.newPage();
@@ -49,8 +52,9 @@ try {
   return res.json();
  }
  if(authenticating){
+  phase='backend_health';
   await call('/health'); // Check backend credentials without enabling stock actions.
-  await loginWithEmail(page,input.grailedEmail,input.grailedPassword);
+  await loginWithEmail(page,input.grailedEmail,input.grailedPassword,value=>{phase=value;});
  }
  async function ownedIds(path,heading) {
   await page.goto(GRAILED+path,{waitUntil:'domcontentloaded',timeout:45000});
@@ -69,12 +73,15 @@ try {
   return ids;
  }
  async function statuses() {
+  phase='verify_sold_overview';
   saleIds=await ownedIds('/sell/sold','Sold');
+  phase='verify_active_overview';
   activeIds=await ownedIds('/sell/for-sale','For Sale');
  }
  await statuses(); // Fail before claiming work if the cloud browser is not authenticated.
  // Do not persist unrelated third-party browsing data or plaintext session tokens.
  const captured=await context.storageState();
+ phase='save_encrypted_session';
  const cleanState=grailedState({cookies:captured.cookies.filter(c=>/^\.?([\w-]+\.)*grailed\.com$/i.test(c.domain)),origins:captured.origins.filter(o=>o.origin===GRAILED)});
  await sessionStore.setValue('SESSION',sealSession(cleanState,input.bridgeToken));
  if(authenticating){
@@ -153,7 +160,7 @@ try {
 }catch(error){
  if(diagnosticOnly)console.error('Browser self-test: '+error.message);
  if(browser)await browser.close();
- if(authenticating)await Actor.pushData({authentication:'not_verified',inventoryActions:false,message:'Login could not be verified. Check credentials in encrypted Apify input; extra Grailed verification or a changed login form may require manual attention.'});
+ if(authenticating)await Actor.pushData({authentication:'not_verified',phase,inventoryActions:false,errorType:['Error','TypeError','TimeoutError','ApifyApiError'].includes(error?.constructor?.name)?error.constructor.name:'Error',httpStatus:Number(error?.statusCode)||null,message:'Login could not be verified. Check the reported phase. No credentials or raw error details are logged.'});
  await Actor.fail('Bridge could not start or complete. Check the encrypted login, worker token and Japansterdam status. No run input is logged.');
 }
 if(browser)await browser.close();

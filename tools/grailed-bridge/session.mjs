@@ -40,13 +40,17 @@ function requireGrailed(page) {
 }
 
 // One deliberate login attempt, only in authentication mode. No automatic retries.
-export async function loginWithEmail(page, email, password) {
+export async function loginWithEmail(page, email, password, progress=()=>{}) {
+ progress('login_credentials');
  if (!email || !password) throw new Error('Enter Grailed email and password in the encrypted Apify input fields.');
+ progress('login_navigation');
  await page.goto('https://www.grailed.com', { waitUntil: 'domcontentloaded', timeout: 45000 });
+ progress('login_open_form');
  const login = page.getByRole('button', { name: /^log in$/i }).or(page.getByRole('link', { name: /^log in$/i }));
  await login.click();
  const emailChoice = page.getByRole('button', { name: /^log in with email$/i });
  if (await emailChoice.isVisible()) await emailChoice.click();
+ progress('login_email_field');
  const emailField = page.locator('input[type="email"]');
  await emailField.waitFor();
  requireGrailed(page);
@@ -57,9 +61,12 @@ export async function loginWithEmail(page, email, password) {
  }
  await passwordField.waitFor();
  requireGrailed(page);
+ progress('login_password_field');
  await passwordField.fill(password);
  requireGrailed(page);
+ progress('login_submit');
  await page.getByRole('button', { name: /^(log in|sign in)$/i }).click();
  // Credentials must be accepted before navigation to seller pages is attempted.
+ progress('login_result');
  await passwordField.waitFor({ state: 'hidden', timeout: 30000 });
 }
