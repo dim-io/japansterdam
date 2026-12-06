@@ -305,10 +305,18 @@ async function handle(request, env, ctx) {
     return collect(request, env);
   }
 
+  if (path.startsWith('/grailed/worker/')) {
+    const { grailedWorker } = await import('./grailed.mjs');
+    return grailedWorker(request, env);
+  }
+
   if (path.startsWith('/checkout/')) {
     const { commerceRoute } = await import('./checkout.mjs');
     const result = await commerceRoute(request, env, ctx);
-    if (result) return result;
+    if (result) {
+      ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(e=>console.error('Grailed dispatch pending')));
+      return result;
+    }
   }
 
   // public
@@ -384,6 +392,12 @@ async function handle(request, env, ctx) {
     }
 
     if (seg[0] === 'admin') {
+      if (path === '/admin/grailed' || path.startsWith('/admin/grailed/')) {
+        const { grailedAdmin } = await import('./grailed.mjs');
+        const result = await grailedAdmin(request, env);
+        if (result) { if (method !== 'GET') { await audit(env, user.id, 'grailed.update', path); ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(()=>console.error('Grailed dispatch pending'))); } return result; }
+      }
+
       if (path === '/admin/customers' || path.startsWith('/admin/customers/')) {
         const { customersRoute } = await import('./customers.mjs');
         return customersRoute(request, env);
@@ -454,6 +468,7 @@ async function handle(request, env, ctx) {
           const product = cleanProduct(input, slug, old.addedOn || Date.now());
           await env.DB.prepare('UPDATE products SET data = ?, updated_at = ? WHERE slug = ?').bind(JSON.stringify(product), Date.now(), slug).run();
           await audit(env, user.id, 'product.update', slug);
+          ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(()=>console.error('Grailed dispatch pending')));
           return json(product);
         }
         if (method === 'DELETE') {
@@ -462,6 +477,7 @@ async function handle(request, env, ctx) {
           const r = await env.DB.prepare('DELETE FROM products WHERE slug = ?').bind(slug).run();
           if (!r.meta.changes) throw new HttpError(404, 'Product not found');
           await audit(env, user.id, 'product.delete', slug);
+          ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(()=>console.error('Grailed dispatch pending')));
           return json({ ok: true });
         }
       }
@@ -516,6 +532,7 @@ export default {
   async scheduled(controller, env, ctx) {
     const { reconcile } = await import('./checkout.mjs');
     ctx.waitUntil(reconcile(env));
+    ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(()=>console.error('Grailed dispatch pending')));
     if (Math.floor(controller.scheduledTime / 60000) % 1440 < 5) {
       const { cleanupStatistics } = await import('./statistics.mjs');
       ctx.waitUntil(cleanupStatistics(env));
@@ -528,7 +545,8 @@ export default {
     try {
       res = await handle(request, env, ctx);
     } catch (e) {
-      if (e instanceof HttpError || ['CheckoutError','AccountingError','StatisticsError'].includes(e?.name)) res = json({ error: e.message }, e.status);
+      if (e instanceof HttpError || ['CheckoutError','AccountingError','StatisticsError','GrailedError'].includes(e?.name)) res = json({ error: e.message }, e.status);
+      else if (String(e.message).includes('grailed_removal_running')) res = json({ error: 'Grailed removal is running. Wait for its confirmed result before making this piece available.' }, 409);
       else { console.error(e); res = json({ error: 'Something went wrong' }, 500); }
     }
     const out = new Response(res.body, res);

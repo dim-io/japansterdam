@@ -35,9 +35,18 @@ jobs:
           path: tools/deal-radar/.state/pilot.json
           key: radar-transfer-${{ github.run_id }}
           restore-keys: radar-pilot-
+      - name: Controleer Grailed-koppeling
+        run: node --test web/grailed-bridge.test.mjs
       - name: Databasemigraties uitvoeren
         run: npx wrangler d1 migrations apply japansterdam --remote
       - name: Worker live zetten
         run: npx wrangler deploy
+      - name: Apify-koppeling instellen
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -n "$APIFY_TOKEN" ]; then
+            printf '%s' "$APIFY_TOKEN" | npx wrangler secret put APIFY_TOKEN
+          fi
       - name: Bestaande scan- en meldingsstatus overzetten
         run: node radar/import-state.mjs

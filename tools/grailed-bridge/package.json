@@ -1,0 +1,1 @@
+{"name":"japansterdam-grailed-bridge","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node main.mjs"},"dependencies":{"apify":"3.7.2","playwright":"1.62.1"}}

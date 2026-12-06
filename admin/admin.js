@@ -1,3 +1,4 @@
+import { grailedView } from './grailed.js';
 import { statisticsView } from './statistics.js?v=visitor-insights-3';
 import { radarView } from './radar.js?v=placement-time-1';
 import { accountingView } from './accounting.js?v=private-books-2';
@@ -199,6 +200,11 @@ async function route(keepDirty = false) {
         if(!response.ok)throw new Error(data.error||'Radar niet bereikbaar');
         return data;
       }});
+    }
+    else if (view === 'grailed') {
+      setTitle('Grailed bridge');
+      await loadProducts(true);
+      await grailedView({root:el,h,api,toast,products});
     }
     else if (view === 'statistics') {
       setTitle('Statistics');
