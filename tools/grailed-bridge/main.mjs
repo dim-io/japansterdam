@@ -5,9 +5,11 @@ const API='https://japansterdam-api.sam-jesse.workers.dev/grailed/worker';
 const GRAILED='https://www.grailed.com';
 await Actor.init();
 let browser;
+let diagnosticOnly=false;
 try {
  const input=await Actor.getInput();
- if(input?.selfTest===true){
+ diagnosticOnly=input?.selfTest===true;
+ if(diagnosticOnly){
   browser=await chromium.launch({headless:true});
   const probe=await browser.newPage();
   await probe.setContent('<title>Japansterdam bridge test</title>');
@@ -120,7 +122,8 @@ try {
   await call('/complete',{id:job.id,lease:job.lease,...result});
   await Actor.pushData({jobId:job.id,slug:job.slug,kind:job.kind,status:result.status});
  }
-}catch{
+}catch(error){
+ if(diagnosticOnly)console.error('Browser self-test: '+error.message);
  if(browser)await browser.close();
  await Actor.fail('Bridge could not start or complete. Check the encrypted login, worker token and Japansterdam status. No run input is logged.');
 }
