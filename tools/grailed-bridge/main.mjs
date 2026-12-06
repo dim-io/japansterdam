@@ -7,6 +7,16 @@ await Actor.init();
 let browser;
 try {
  const input=await Actor.getInput();
+ if(input?.selfTest===true){
+  browser=await chromium.launch({headless:true});
+  const probe=await browser.newPage();
+  await probe.setContent('<title>Japansterdam bridge test</title>');
+  if(await probe.title()!=='Japansterdam bridge test')throw new Error('Browser self-test failed.');
+  await Actor.pushData({selfTest:'browser-ready',version:browser.version()});
+  await browser.close();
+  await Actor.exit();
+ }
+
  if(!input?.bridgeToken||!input?.storageState)throw new Error('Configure the private bridge token and Grailed session before running.');
  const state=JSON.parse(input.storageState);
  if(!Array.isArray(state.cookies)||!state.cookies.length||state.cookies.some(c=>!/^\.?([\w-]+\.)*grailed\.com$/i.test(c.domain)))throw new Error('Provide storage state containing Grailed cookies only.');

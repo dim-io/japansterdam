@@ -30,6 +30,12 @@
       "description": "When enabled, removal and draft jobs are blocked for review. Disable only after verifying the authenticated session belongs to Japansterdam.",
       "type": "boolean",
       "default": true
+    },
+    "selfTest": {
+      "title": "Browser self-test only",
+      "description": "Launch the cloud browser without connecting to Grailed or Japansterdam. Use placeholder values for required secret fields.",
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [
