@@ -160,7 +160,7 @@ try {
 }catch(error){
  if(diagnosticOnly)console.error('Browser self-test: '+error.message);
  if(browser)await browser.close();
- if(authenticating)await Actor.pushData({authentication:'not_verified',phase,inventoryActions:false,errorType:['Error','TypeError','TimeoutError','ApifyApiError'].includes(error?.constructor?.name)?error.constructor.name:'Error',httpStatus:Number(error?.statusCode)||null,message:'Login could not be verified. Check the reported phase. No credentials or raw error details are logged.'});
+ if(authenticating)await Actor.pushData({authentication:'not_verified',phase,inventoryActions:false,errorType:['Error','TypeError','TimeoutError','ApifyApiError'].includes(error?.constructor?.name)?error.constructor.name:'Error',httpStatus:Number(error?.statusCode)||null,...(phase==='login_open_form'&&error.publicLoginDiagnostic?{publicLoginDiagnostic:error.publicLoginDiagnostic}:{}),message:'Login could not be verified. Check the reported phase. No credentials or raw error details are logged.'});
  await Actor.fail('Bridge could not start or complete. Check the encrypted login, worker token and Japansterdam status. No run input is logged.');
 }
 if(browser)await browser.close();

@@ -44,10 +44,19 @@ export async function loginWithEmail(page, email, password, progress=()=>{}) {
  progress('login_credentials');
  if (!email || !password) throw new Error('Enter Grailed email and password in the encrypted Apify input fields.');
  progress('login_navigation');
- await page.goto('https://www.grailed.com', { waitUntil: 'domcontentloaded', timeout: 45000 });
+ const response=await page.goto('https://www.grailed.com', { waitUntil: 'domcontentloaded', timeout: 45000 });
+ const status=response?.status();
+ if(status===403||status===429) { progress('grailed_access_restricted'); throw new Error('Grailed requires manual attention.'); }
  progress('login_open_form');
  const login = page.getByRole('button', { name: /^log in$/i }).or(page.getByRole('link', { name: /^log in$/i }));
- await login.click();
+ try { await login.click(); } catch {
+  // This is the anonymous public page, before any credentials have been entered.
+  // Emit only bounded UI labels to diagnose changed controls, never page HTML or input values.
+  const labels=(await page.locator('h1,h2,button').allTextContents()).map(s=>s.trim().slice(0,100)).filter(Boolean).slice(0,30);
+  const error=new Error('The public login control could not be opened.');
+  error.publicLoginDiagnostic={title:(await page.title()).slice(0,120),httpStatus:status||null,labels};
+  throw error;
+ }
  const emailChoice = page.getByRole('button', { name: /^log in with email$/i });
  if (await emailChoice.isVisible()) await emailChoice.click();
  progress('login_email_field');
