@@ -14,5 +14,5 @@ export function storefrontCopy(value, field = '') {
 }
 
 export function cardName(product) {
-  return product.brand === 'KAPITAL' ? product.name.replace(/^KAPITAL\s+/i,'') : product.name;
+  return product.name;
 }
