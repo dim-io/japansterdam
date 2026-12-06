@@ -12,10 +12,30 @@
     },
     "storageState": {
       "title": "Grailed browser session (Playwright storage state JSON)",
-      "description": "An authenticated session for your own Japansterdam Grailed account. Stored encrypted. Never add it to Git or share it in chat.",
+      "description": "Optional existing Grailed-only Playwright session. Normally leave empty: a successful authentication run saves an encrypted session for future runs. Never share session data in chat.",
       "type": "string",
       "editor": "textarea",
       "isSecret": true
+    },
+    "grailedEmail": {
+      "title": "Grailed login email",
+      "description": "Enter directly in this encrypted field, never in chat. Used only when Authenticate Grailed only is enabled.",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "grailedPassword": {
+      "title": "Grailed login password",
+      "description": "Enter directly in this encrypted field, never in chat. After a successful login, clear this field from saved input; subsequent runs use the encrypted session.",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "authenticateOnly": {
+      "title": "Authenticate Grailed only",
+      "description": "Log into Grailed with the encrypted credentials, verify the Japansterdam seller account, and save an encrypted session. No jobs are claimed and no listings or stock are changed. Stops if additional verification is required.",
+      "type": "boolean",
+      "default": false
     },
     "maxJobs": {
       "title": "Maximum jobs per run",
@@ -45,7 +65,6 @@
     }
   },
   "required": [
-    "bridgeToken",
-    "storageState"
+    "bridgeToken"
   ]
 }

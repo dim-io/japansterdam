@@ -1,11 +1,13 @@
 import { Actor } from 'apify';
 import { chromium } from 'playwright';
+import { grailedState, openSession, sealSession, loginWithEmail } from './session.mjs';
 
 const API='https://japansterdam-api.sam-jesse.workers.dev/grailed/worker';
 const GRAILED='https://www.grailed.com';
 await Actor.init();
 let browser;
 let diagnosticOnly=false;
+let authenticating=false;
 try {
  const input=await Actor.getInput();
  if(input?.connectionTest===true){
@@ -27,12 +29,17 @@ try {
   await Actor.exit();
  }
 
- if(!input?.bridgeToken||!input?.storageState)throw new Error('Configure the private bridge token and Grailed session before running.');
- const state=JSON.parse(input.storageState);
- if(!Array.isArray(state.cookies)||!state.cookies.length||state.cookies.some(c=>!/^\.?([\w-]+\.)*grailed\.com$/i.test(c.domain)))throw new Error('Provide storage state containing Grailed cookies only.');
- if(state.origins?.some(o=>new URL(o.origin).hostname!=='www.grailed.com'))throw new Error('Only the Grailed origin is allowed in browser session data.');
+ if(!input?.bridgeToken)throw new Error('Configure the private bridge token before running.');
+ authenticating=input.authenticateOnly===true;
+ const sessionStore=await Actor.openKeyValueStore('japansterdam-grailed-auth-v1');
+ // A fresh login explicitly replaces an expired session; normal runs never log in with a password.
+ let state;
+ if(!authenticating){
+  const record=await sessionStore.getValue('SESSION');
+  state=record?openSession(record,input.bridgeToken):grailedState(JSON.parse(input.storageState||'null'));
+ }
  browser=await chromium.launch({headless:true,executablePath:process.env.APIFY_CHROME_EXECUTABLE_PATH});
- const context=await browser.newContext({storageState:state});
+ const context=await browser.newContext(state?{storageState:state}:{});
  const page=await context.newPage();
  page.setDefaultTimeout(15000);
  let saleIds,activeIds;
@@ -40,6 +47,10 @@ try {
   const res=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+input.bridgeToken,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
   if(!res.ok)throw new Error('Bridge request failed ('+res.status+'). Check the bridge status in Japansterdam.');
   return res.json();
+ }
+ if(authenticating){
+  await call('/health'); // Check backend credentials without enabling stock actions.
+  await loginWithEmail(page,input.grailedEmail,input.grailedPassword);
  }
  async function ownedIds(path,heading) {
   await page.goto(GRAILED+path,{waitUntil:'domcontentloaded',timeout:45000});
@@ -62,6 +73,15 @@ try {
   activeIds=await ownedIds('/sell/for-sale','For Sale');
  }
  await statuses(); // Fail before claiming work if the cloud browser is not authenticated.
+ // Do not persist unrelated third-party browsing data or plaintext session tokens.
+ const captured=await context.storageState();
+ const cleanState=grailedState({cookies:captured.cookies.filter(c=>/^\.?([\w-]+\.)*grailed\.com$/i.test(c.domain)),origins:captured.origins.filter(o=>o.origin===GRAILED)});
+ await sessionStore.setValue('SESSION',sealSession(cleanState,input.bridgeToken));
+ if(authenticating){
+  await Actor.pushData({authentication:'authenticated',account:'Japansterdam',activeListings:activeIds.size,soldListings:saleIds.size,inventoryActions:false});
+  await browser.close();browser=undefined;
+  await Actor.exit();
+ }
  for(let i=0;i<Math.min(Number(input.maxJobs)||12,30);i++){
   const {job}=await call('/claim');if(!job)break;
   let result;
@@ -133,6 +153,7 @@ try {
 }catch(error){
  if(diagnosticOnly)console.error('Browser self-test: '+error.message);
  if(browser)await browser.close();
+ if(authenticating)await Actor.pushData({authentication:'not_verified',inventoryActions:false,message:'Login could not be verified. Check credentials in encrypted Apify input; extra Grailed verification or a changed login form may require manual attention.'});
  await Actor.fail('Bridge could not start or complete. Check the encrypted login, worker token and Japansterdam status. No run input is logged.');
 }
 if(browser)await browser.close();

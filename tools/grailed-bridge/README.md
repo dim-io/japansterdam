@@ -5,8 +5,25 @@ https://github.com/dim-io/japansterdam#main:tools/grailed-bridge
 
 The backend is in api/src/grailed.mjs and the authenticated UI is /admin/#/grailed.
 Create a worker token there, copy it into the Actor's encrypted bridgeToken input,
-and provide a Grailed-only Playwright storage state in encrypted storageState.
-Use a dedicated authenticated Japansterdam session. Never commit session data.
+and select **Authenticate Grailed only** in the Actor input. Enter your Grailed
+email and password directly in the encrypted Apify fields, never in chat.
+Disable **Backend connection test only** and **Browser self-test only** first.
+Start one authentication run. It verifies the Japansterdam seller identity and
+both seller overviews without claiming jobs or changing inventory. A successful
+run reports `authentication: authenticated`. A failed run does not retry the login;
+extra verification or changed Grailed controls needs owner attention.
+
+After success, clear the saved password field and disable Authenticate Grailed
+only before creating a scheduled task. Normal runs use the saved session and
+never try passwords. The named Actor-owned store `japansterdam-grailed-auth-v1`
+contains only AES-256-GCM encrypted Grailed session data, protected with the private
+bridge token. Rotating that token requires a fresh authentication. No credentials
+or raw session state are written to datasets or logs. Apify secret input encrypts
+the credentials; old authentication runs retain their encrypted input under your
+Apify account's retention policy. Never publish this Actor or share its runs.
+
+An existing Grailed-only Playwright storage state remains supported via the
+optional encrypted storageState field. Never commit session data.
 
 First run with readOnly enabled. Enable worker access in Japansterdam only when
 the Actor inputs are configured. Link each existing listing to the correct SKU.
