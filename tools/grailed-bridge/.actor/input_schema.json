@@ -36,6 +36,12 @@
       "description": "Launch the cloud browser without connecting to Grailed or Japansterdam. Use placeholder values for required secret fields.",
       "type": "boolean",
       "default": false
+    },
+    "connectionTest": {
+      "title": "Backend connection test only",
+      "description": "Verify the private backend token without claiming jobs or accessing Grailed.",
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

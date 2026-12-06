@@ -8,6 +8,14 @@ let browser;
 let diagnosticOnly=false;
 try {
  const input=await Actor.getInput();
+ if(input?.connectionTest===true){
+  const res=await fetch(API+'/health',{method:'POST',headers:{Authorization:'Bearer '+input.bridgeToken},signal:AbortSignal.timeout(30000)});
+  if(!res.ok)throw new Error('Backend connection failed.');
+  const result=await res.json();
+  if(result.authenticated!==true)throw new Error('Backend authentication was not verified.');
+  await Actor.pushData({connectionTest:'authenticated',enabled:result.enabled});
+  await Actor.exit();
+ }
  diagnosticOnly=input?.selfTest===true;
  if(diagnosticOnly){
   browser=await chromium.launch({headless:true,executablePath:process.env.APIFY_CHROME_EXECUTABLE_PATH});

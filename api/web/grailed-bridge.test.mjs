@@ -82,3 +82,11 @@ test('reactivation is blocked while removal runs and queued removal cancels on r
  f.db.prepare("UPDATE products SET data=json_set(data,'$.sold',json('false'))").run();
  assert.equal(JSON.parse(f.db.prepare('SELECT data FROM products').get().data).sold,false);
 });
+test('private token can be verified while automation remains paused',async()=>{
+ const f=fixture();
+ const token=(await (await grailedAdmin(f.request('/admin/grailed/settings',{rotateToken:true}),f.env)).json()).token;
+ const result=await (await grailedWorker(f.request('/grailed/worker/health',{},token),f.env)).json();
+ assert.deepEqual(result,{authenticated:true,enabled:false});
+ assert.equal(f.db.prepare('SELECT count(*) AS n FROM grailed_jobs').get().n,0);
+ await assert.rejects(()=>grailedWorker(f.request('/grailed/worker/claim',{},token),f.env),/paused/);
+});

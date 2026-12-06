@@ -85,17 +85,19 @@ export async function grailedAdmin(request,env) {
  }
  return null;
 }
-async function authenticate(request,env) {
+async function authenticate(request,env,allowPaused=false) {
  const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');
  const settings=await sql(env,"SELECT * FROM grailed_settings WHERE id='main'").first();
  if(!settings?.token_hash||await hash(token)!==settings.token_hash)fail(401,'Invalid bridge credential.');
- if(!settings.enabled)fail(409,'Bridge is paused.');
+ if(!settings.enabled&&!allowPaused)fail(409,'Bridge is paused.');
  await sql(env,"UPDATE grailed_settings SET last_contact=? WHERE id='main'",Date.now()).run();
+ return settings;
 }
 export async function grailedWorker(request,env) {
  if(request.method!=='POST')fail(405,'POST required.');
- await authenticate(request,env);
  const path=new URL(request.url).pathname,time=Date.now();
+ const settings=await authenticate(request,env,path==='/grailed/worker/health');
+ if(path==='/grailed/worker/health')return response({authenticated:true,enabled:!!settings.enabled});
  if(path==='/grailed/worker/claim'){
   // A timed-out draft may already exist on Grailed. Require review before recreating it.
   await sql(env,"UPDATE grailed_jobs SET state=CASE WHEN kind='draft' OR attempts>=3 THEN 'blocked' ELSE 'queued' END,detail='Previous run expired; check Grailed before retrying drafts.',updated_at=? WHERE state='running' AND lease_until<?",time,time).run();
