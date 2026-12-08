@@ -321,7 +321,13 @@ img[data-fade]{opacity:1}
 .sel{min-height:43px;width:100%;appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--ink);padding:11px 36px 11px 14px;font-size:14px;line-height:1.3}
 .field-sel:last-child{grid-column:1/-1}
 @media(min-width:900px){
-  .filters{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:32px}
+  .filters{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:32px}
+  /* Match the first category row to the controls beneath their labels,
+     even when the remaining categories wrap onto another row. */
+  .filters .chips{padding-top:20px}
+  .filters .chip{min-height:43px}
+  .filters .field-sel label,.filters .filter-label{line-height:16px}
+  .filters .sel{min-height:43px}
   .selects{display:flex;gap:12px}
   .selects .field-sel{min-width:170px}
   .field-sel:last-child{grid-column:auto}
