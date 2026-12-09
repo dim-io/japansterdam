@@ -13,6 +13,8 @@ const FAIL_WINDOW_MS = 15 * 60 * 1000;
 const ITERATIONS = 100000; // Workers WebCrypto maximum
 const MAX_IMAGE = 8 * 1024 * 1024;
 const MAX_CONTENT = 200 * 1024;
+// The Pages editor saves all Journal articles and page copy in one record.
+const MAX_PAGE_CONTENT = 1024 * 1024;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -484,7 +486,7 @@ async function handle(request, env, ctx) {
 
       if (path === '/admin/content' && method === 'PUT') {
         const text = await request.text();
-        if (new TextEncoder().encode(text).length > MAX_CONTENT) throw new HttpError(413, 'Content is larger than 200 KB');
+        if (new TextEncoder().encode(text).length > MAX_PAGE_CONTENT) throw new HttpError(413, 'Page content is larger than 1 MB');
         let data;
         try { data = JSON.parse(text); } catch { throw new HttpError(400, 'Invalid JSON'); }
         if (!isObj(data)) throw new HttpError(400, 'Content must be a JSON object');
