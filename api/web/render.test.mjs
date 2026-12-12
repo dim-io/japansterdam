@@ -159,7 +159,7 @@ test('current business identity is present in initial Contact HTML and shared pr
   const html = await (await worker.fetch(new Request('https://japansterdam.com/contact.html'),e)).text();
   for (const value of ['id="business-details"',business.address,business.vat,'href="tel:+31655107791"','href="mailto:hello@japansterdam.com"','contact.html#business-details']) assert.ok(html.includes(value),value);
   const product = await (await worker.fetch(new Request('https://japansterdam.com/product.html?p=needles-archive-shirt'),env())).text();
-  assert.match(product, /KvK 42217083 · VAT NL005593473B70/);
+  assert.match(product, /Chamber of Commerce \(KvK\) 42217083 · VAT NL005593473B70/);
  } finally { content = original; }
 });
 
