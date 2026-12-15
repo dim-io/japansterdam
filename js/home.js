@@ -6,32 +6,6 @@ import { initHomeMotion } from './home-motion.js';
 import { initMarquee } from './marquee.js';
 import { getContent, getProducts, byNewest, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
 
-// Cover the pictured CTA with an opaque HTML button so the original border
-// cannot double up with its hover state. Account for object-fit: cover cropping.
-const heroLink = document.getElementById('hero-collection-link');
-const heroImage = document.querySelector('.hero__model > img');
-if (heroLink && heroImage) {
-  const positionHeroLink = () => {
-    const w = heroImage.clientWidth, h = heroImage.clientHeight;
-    const iw = heroImage.naturalWidth || Number(heroImage.getAttribute('width'));
-    const ih = heroImage.naturalHeight || Number(heroImage.getAttribute('height'));
-    const scale = Math.max(w / iw, h / ih);
-    const width = iw * scale, height = ih * scale;
-    heroLink.style.left = ((w - width) / 2 + width * .82) + 'px';
-    // The model image is top-aligned to preserve the space above his head.
-    heroLink.style.top = (height * .535) + 'px';
-    heroLink.style.width = (width * .295) + 'px';
-    heroLink.style.height = (height * .043) + 'px';
-    heroLink.style.setProperty('--hero-cta-width', (width * .295 + 2) + 'px');
-    heroLink.style.setProperty('--hero-cta-height', (height * .043 + 2) + 'px');
-    heroLink.style.setProperty('--hero-cta-font', (width * .016) + 'px');
-  };
-  positionHeroLink();
-  heroImage.addEventListener('load', positionHeroLink);
-  if ('ResizeObserver' in window) new ResizeObserver(positionHeroLink).observe(heroImage);
-  else window.addEventListener('resize', positionHeroLink);
-}
-
 const [c, products] = await Promise.all([getContent(), getProducts()]);
 const h = c.home;
 const stories = publishedStories(c.journal).slice(0, 2);
