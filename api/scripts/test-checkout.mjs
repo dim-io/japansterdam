@@ -28,7 +28,7 @@ test.afterEach(()=>{globalThis.fetch=nativeFetch;});
 test('live checkout prices are authoritative; partial reservation rolls back and duplicate requests reuse one payment',async()=>{
  provider();const {db,env}=setup(),b=await input(env);
  await assert.rejects(create(env,{...b,expectedTotal:1}),/Prices or purchase information changed/);assert.equal(starts,0);
- const o=await create(env,b);assert.equal(o.total,10695);assert.equal(starts,1);assert.equal((await create(env,b)).id,o.id);assert.equal(starts,1);
+ const o=await create(env,b);assert.equal(o.total,10000);assert.equal(starts,1);assert.equal((await create(env,b)).id,o.id);assert.equal(starts,1);
  const blocked=await input(env,['two','one']);await assert.rejects(create(env,blocked),/reserved/);
  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM orders").get().n,1);assert.equal(db.prepare("SELECT 1 FROM stock_reservations WHERE slug='two'").get(),undefined);
  assert.throws(()=>db.prepare("UPDATE products SET data=json_set(data,'$.price',1) WHERE slug='one'").run(),/piece_reserved/);
@@ -36,15 +36,15 @@ test('live checkout prices are authoritative; partial reservation rolls back and
 test('paid callbacks are verified, idempotent, mark stock sold and send one receipt per recipient',async()=>{
  provider();const {db,env}=setup(),o=await create(env,await input(env));
  const p=payments.get('tr_1');p.status='paid';p.amount.value='1.00';await assert.rejects(syncOrder(env,o.id),/verification failed/);assert.equal(JSON.parse(db.prepare("SELECT data FROM products WHERE slug='one'").get().data).sold,false);
- p.amount.value='106.95';await syncOrder(env,o.id);await syncOrder(env,o.id);await sendMessages(env);await sendMessages(env);
- assert.equal(JSON.parse(db.prepare("SELECT data FROM products WHERE slug='one'").get().data).sold,true);assert.equal(mails.length,2);assert(mails[0].body.text.includes('14-day withdrawal'));assert(mails[0].body.text.includes('€106.95'));
+ p.amount.value='100.00';await syncOrder(env,o.id);await syncOrder(env,o.id);await sendMessages(env);await sendMessages(env);
+ assert.equal(JSON.parse(db.prepare("SELECT data FROM products WHERE slug='one'").get().data).sold,true);assert.equal(mails.length,2);assert(mails[0].body.text.includes('14-day withdrawal'));assert(mails[0].body.text.includes('€100.00'));
  assert(mails[0].body.html.includes('Thank you for your order.'));assert(mails[0].body.html.includes('14-day withdrawal'));assert.equal(mails[0].body.reply_to,'owner@example.test');assert.equal(mails[1].body.reply_to,customer.email);assert(mails[1].body.html.includes('A new order, paid.'));
  p.status='expired';await syncOrder(env,o.id);assert.equal(db.prepare('SELECT status FROM orders WHERE id=?').get(o.id).status,'paid');assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stock_reservations').get().n,1);
 });
 test('only verified terminal status releases a reservation; ambiguous provider failure keeps it locked',async()=>{
  provider();const {db,env}=setup(),o=await create(env,await input(env));payments.get('tr_1').status='pending';await syncOrder(env,o.id);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stock_reservations').get().n,1);
  globalThis.fetch=async()=>{throw Error('network');};await assert.rejects(syncOrder(env,o.id));assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stock_reservations').get().n,1);
- provider();payments.set('tr_1',{id:'tr_1',mode:'live',status:'expired',amount:{currency:'EUR',value:'106.95'},metadata:{order_id:o.id}});await syncOrder(env,o.id);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stock_reservations').get().n,0);
+ provider();payments.set('tr_1',{id:'tr_1',mode:'live',status:'expired',amount:{currency:'EUR',value:'100.00'},metadata:{order_id:o.id}});await syncOrder(env,o.id);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stock_reservations').get().n,0);
 });
 test('private tests never reserve or sell real stock; public calls cannot start a test payment',async()=>{
  provider();const {db,env,s}=setup();env.MOLLIE_API_KEY='test_fixture';s.enabled=false;s.mode='test';db.prepare("UPDATE commerce_settings SET data=?").run(JSON.stringify(s));
@@ -98,4 +98,11 @@ test('email redirects are rejected without marking queued receipts as sent',asyn
  globalThis.fetch=async(url,options)=>{assert.equal(url,'https://api.resend.com/emails');assert.equal(options.redirect,'manual');return new Response(null,{status:307,headers:{Location:'https://other.example.test/emails'}});};
  await sendMessages(env);assert.equal(db.prepare("SELECT COUNT(*) AS n FROM order_messages WHERE state='sent'").get().n,0);
  await assert.rejects(commerceRoute(req('/admin/checkout/email-test',{}),env,{}, {admin:true}),/Email provider did not accept/);
+});
+
+import {shippingFee} from '../../js/shipping.js';
+test('Free shipping applies at inclusive EUR thresholds only in the EU',()=>{
+ for (const [country,subtotal,fee] of [['NL',9999,795],['NL',10000,0],['DE',24999,795],['BE',25000,0],['FR',25001,0],['GB',30000,795],['US',35000,795]]) {
+   assert.equal(shippingFee({country,cents:795},subtotal),fee);
+ }
 });

@@ -29,7 +29,7 @@ function setup(){
   if(u.pathname==='/v1/checkout/sessions'&&opts.method==='POST'){
    const key=headers.get('idempotency-key');let existing=[...sessions.values()].find(s=>s.metadata.order_id===key);
    if(!existing){const body=new URLSearchParams(opts.body);const id='cs_'+(live?'live':'test')+'_fixture'+sessions.size;
-    existing={id,livemode:live,mode:'payment',url:'https://checkout.stripe.com/c/pay/'+id,currency:'eur',amount_total:10795,status:'open',payment_status:'unpaid',metadata:{order_id:body.get('metadata[order_id]')},client_reference_id:body.get('client_reference_id'),payment_intent:null,collected_information:{shipping_details:{name:'Delivered Buyer',address:{line1:'Delivery street 2',postal_code:'1000BB',city:'Amsterdam',country:'NL'}}}};sessions.set(id,existing);}
+    existing={id,livemode:live,mode:'payment',url:'https://checkout.stripe.com/c/pay/'+id,currency:'eur',amount_total:10000,status:'open',payment_status:'unpaid',metadata:{order_id:body.get('metadata[order_id]')},client_reference_id:body.get('client_reference_id'),payment_intent:null,collected_information:{shipping_details:{name:'Delivered Buyer',address:{line1:'Delivery street 2',postal_code:'1000BB',city:'Amsterdam',country:'NL'}}}};sessions.set(id,existing);}
    if(uncertain){uncertain=false;throw new Error('transport failed after Stripe created session');}
    return Response.json(existing);
   }
@@ -37,13 +37,13 @@ function setup(){
   if(u.pathname.startsWith('/v1/payment_intents/'))return Response.json([...sessions.values()].find(s=>s.payment_intent?.id===u.pathname.split('/').pop()).payment_intent);
   throw new Error('Unexpected Stripe request '+u.pathname);
  };
- const request=(id=crypto.randomUUID(),token='a'.repeat(64))=>new Request('https://api.example.test/checkout/orders',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://japansterdam.com'},body:JSON.stringify({requestId:id,accessToken:token,slugs:['one'],customer:buyer,accepted:true,expectedTotal:10795,policyVersion:null})});
+ const request=(id=crypto.randomUUID(),token='a'.repeat(64))=>new Request('https://api.example.test/checkout/orders',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://japansterdam.com'},body:JSON.stringify({requestId:id,accessToken:token,slugs:['one'],customer:buyer,accepted:true,expectedTotal:10000,policyVersion:null})});
  async function order({privateTest=false,id=crypto.randomUUID()}={}){
   const config=await (await commerceRoute(new Request('https://api.example.test/checkout/config'),env)).json();
   const req=request(id),input=await req.json();input.policyVersion=config.policyVersion;
   return (await createOrder(new Request(req.url,{method:'POST',headers:req.headers,body:JSON.stringify(input)}),env,{test:privateTest})).json();
  }
- function settle(session){session.status='complete';session.payment_status='paid';session.payment_intent={id:'pi_fixture'+sessions.size,status:'succeeded',metadata:session.metadata,currency:'eur',amount:10795,amount_received:10795,latest_charge:{id:'ch_fixture',currency:'eur',amount:10795,amount_refunded:0,disputed:false}};}
+ function settle(session){session.status='complete';session.payment_status='paid';session.payment_intent={id:'pi_fixture'+sessions.size,status:'succeeded',metadata:session.metadata,currency:'eur',amount:10000,amount_received:10000,latest_charge:{id:'ch_fixture',currency:'eur',amount:10000,amount_refunded:0,disputed:false}};}
  async function webhook(session,type='checkout.session.completed',{valid=true,live=session.livemode,object=session}={}){
   const payload=JSON.stringify({id:'evt_fixture',object:'event',type,livemode:live,data:{object}});
   const stripe=new Stripe('rk_test_fixture');
@@ -60,7 +60,7 @@ test('Stripe sessions use server prices, dynamic methods, fixed EUR and an ident
  const create=f.requests.find(r=>r.method==='POST'),body=new URLSearchParams(create.body);
  assert.equal(body.get('ui_mode'),'hosted_page');
  assert.equal(body.get('line_items[0][price_data][unit_amount]'),'10000');
- assert.equal(body.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'),'795');
+ assert.equal(body.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'),'0');
  assert.equal(body.get('automatic_tax[enabled]'),'false');assert.equal(body.get('adaptive_pricing[enabled]'),'false');
  assert.equal([...body.keys()].some(k=>k.includes('payment_method_types')),false);
  assert.match(body.get('integration_identifier'),/^japansterdam_[a-z]{8}$/);
@@ -74,20 +74,20 @@ test('signed paid webhooks fulfill without a return page, update delivery, send 
  assert.equal(f.db.prepare('SELECT status FROM orders WHERE id=?').get(order.id).status,'paid');
  assert.equal(JSON.parse(f.db.prepare('SELECT customer FROM orders WHERE id=?').get(order.id).customer).street,'Delivery street 2');
  assert.equal(f.db.prepare('SELECT count(*) AS n FROM order_messages').get().n,2);
- session.payment_intent.latest_charge.amount_refunded=10795;
+ session.payment_intent.latest_charge.amount_refunded=10000;
  await f.webhook(session,'charge.refunded',{object:{payment_intent:session.payment_intent.id}});
- assert.equal(f.db.prepare('SELECT refunded FROM orders WHERE id=?').get(order.id).refunded,10795);
+ assert.equal(f.db.prepare('SELECT refunded FROM orders WHERE id=?').get(order.id).refunded,10000);
  assert.equal(f.db.prepare('SELECT count(*) AS n FROM stock_reservations').get().n,1);
 });
 test('unpaid completion reserves stock until asynchronous success; asynchronous failure releases it',async()=>{
  const f=setup(),order=await f.order(),session=[...f.sessions.values()][0];
- session.status='complete';session.payment_intent={id:'pi_pending',currency:'eur',amount:10795,metadata:session.metadata,status:'processing'};
+ session.status='complete';session.payment_intent={id:'pi_pending',currency:'eur',amount:10000,metadata:session.metadata,status:'processing'};
  await f.webhook(session);assert.equal(f.db.prepare('SELECT status FROM orders WHERE id=?').get(order.id).status,'pending');
  assert.equal(f.db.prepare('SELECT count(*) AS n FROM order_messages').get().n,0);
  f.settle(session);await f.webhook(session,'checkout.session.async_payment_succeeded');
  assert.equal(f.db.prepare('SELECT status FROM orders WHERE id=?').get(order.id).status,'paid');
  const g=setup(),failed=await g.order(),pending=[...g.sessions.values()][0];
- pending.status='complete';pending.payment_intent={id:'pi_failed',currency:'eur',amount:10795,metadata:pending.metadata,status:'requires_payment_method'};
+ pending.status='complete';pending.payment_intent={id:'pi_failed',currency:'eur',amount:10000,metadata:pending.metadata,status:'requires_payment_method'};
  await g.webhook(pending,'checkout.session.async_payment_failed');
  assert.equal(g.db.prepare('SELECT status FROM orders WHERE id=?').get(failed.id).status,'failed');
  assert.equal(g.db.prepare('SELECT count(*) AS n FROM stock_reservations').get().n,0);
@@ -124,6 +124,6 @@ test('existing Stripe orders keep their provider after changing settings; disput
  const f=setup(),order=await f.order(),session=[...f.sessions.values()][0];f.settle(session);f.save({...f.settings,provider:'mollie'});
  await f.webhook(session);session.payment_intent.latest_charge.disputed=true;
  await f.webhook(session,'charge.dispute.created',{object:{payment_intent:session.payment_intent.id}});
- assert.equal(f.db.prepare('SELECT chargeback FROM orders WHERE id=?').get(order.id).chargeback,10795);
+ assert.equal(f.db.prepare('SELECT chargeback FROM orders WHERE id=?').get(order.id).chargeback,10000);
  await assert.rejects(commerceRoute(new Request('https://api.example.test/admin/orders/'+order.id,{method:'POST',body:JSON.stringify({action:'ship'})}),f.env,null,{admin:true}),/Only a paid live order/);
 });
