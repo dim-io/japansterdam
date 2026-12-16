@@ -53,6 +53,7 @@ function footerHTML() {
       <li><a class="ft-link" href="size-guide">Size Guide</a></li>
       <li><a class="ft-link" href="faq">FAQs</a></li></ul></div>
     <div class="ft__col"><h2>Company</h2><ul>
+      <li><a class="ft-link" href="/brands">Explore all brands</a></li>
       ${siteData.archiveCount>0?'<li><a class="ft-link" href="archive">The Archive</a></li>':''}
       <li><a class="ft-link" href="journal">Journal</a></li>
       <li><a class="ft-link" href="about">About</a></li>

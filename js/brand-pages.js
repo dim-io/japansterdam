@@ -2,6 +2,30 @@ import { shortBrand } from './brands.js';
 // Permanent editorial destinations; collaboration credits stay unchanged.
 export const BRAND_PAGES = [
   {
+    "slug": "orslow",
+    "brand": "orSlow",
+    "title": "Pre-Owned orSlow Denim & Workwear",
+    "description": "Explore orSlow at Japansterdam, from the 105 Standard Fit to Japanese workwear. See the measurements, wash and wear of each available piece.",
+    "intro": "A pair of jeans records the way someone moves. On the orSlow 105, the first signs often appear at the pocket edges, across the lap and behind the knees.",
+    "detail": "Ichiro Nakatsu founded orSlow in Hyogo, Japan. His interest in vintage American workwear comes through in the proportions of the 105 Standard Fit. Follow the outside seam from the thigh to the hem and you’ll see how straight the leg falls. When buying a worn pair, compare the flat waist and inseam with jeans you already own. Turn the hem once to see the selvedge, or leave it down for a clean line over the shoe."
+  },
+  {
+    "slug": "rebuild-by-needles",
+    "brand": "Rebuild by Needles",
+    "title": "Rebuild by Needles | Reconstructed Japanese Clothing",
+    "description": "Discover Rebuild by Needles jackets and reconstructed garments. Explore patchwork, denim and flannel selected by Japansterdam in Amsterdam.",
+    "intro": "A denim jacket ends at the waist. A checked shirt carries on beneath it. Look at the shoulders and you’ll see the same check breaking through again. That’s the pleasure of Rebuild by Needles.",
+    "detail": "Part of Keizo Shimizu’s <a class=\"u\" href=\"/needles\">Needles</a>, Rebuild takes existing garments apart and puts their fabrics to work in new combinations. On the Jean Covered Jacket, a denim front sits over a longer layer of flannel. On the Patchwork Coach Jacket, the eye follows the joins between panels. The donor fabrics vary from piece to piece, so two jackets carrying the same name can look quite different."
+  },
+  {
+    "slug": "cote-mer",
+    "brand": "COTÉ MER",
+    "title": "COTÉ MER | Reconstructed Denim & Kimono Textiles",
+    "description": "Explore COTÉ MER at Japansterdam. Discover one-of-a-kind reconstructed denim jackets made with vintage kimono fabric and obi brocade.",
+    "intro": "Look at a COTÉ MER jacket from across the room and the shape is familiar. Step closer and a different history appears in every panel.",
+    "detail": "Our first COTÉ MER find was a trucker jacket reconstructed in Harajuku, Tokyo. Antique kimono fabric and brocade from obi, the broad sashes worn with kimono, fill the spaces between the seams of a Type III denim silhouette. Two exposed zips frame the cloth. What drew us to this piece was the contrast between the weight of the hardware and the fine detail of the weave."
+  },
+  {
     "slug": "needles",
     "brand": "Needles",
     "title": "Pre-Owned Needles Clothing",

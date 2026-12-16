@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {brandIndex} from './brand-index.mjs';
+import {brandCards} from './render.mjs';
+import {renderChrome} from '../../js/chrome.js';
+import {brandPage} from '../../js/brand-pages.js';
+import {brandCounts} from '../../js/brands.js';
+test('the directory counts visible available pieces and shares Rebuild with Needles',()=>{
+ const coat={slug:'coat',name:'Rebuild by Needles Coach Jacket',brand:'Needles',images:['assets/front.jpg'],price:120};
+ const products=[coat,{...coat,slug:'tee',name:'Needles Tee'},{...coat,slug:'old',sold:true},{...coat,slug:'hidden',active:false}];
+ const html=brandIndex(products);
+ assert.match(html,/href="\/needles"><span>Needles<\/span><small>2 pieces/);
+ assert.match(html,/href="\/rebuild-by-needles"><span>Rebuild by Needles<\/span><small>1 piece/);
+ assert.doesNotMatch(html,/The Changes/);
+ assert.equal(brandCards(products,'Rebuild by Needles').count,1);
+ assert.equal(brandCards(products,'Needles').count,2);
+ assert.equal(brandCounts(products).get('Rebuild by Needles'),1);
+ assert.equal(brandPage('orSlow').slug,'orslow');
+ assert.equal(brandPage('COTÉ MER').slug,'cote-mer');
+ assert.match(renderChrome().footerHTML(),/href="\/brands">Explore all brands/);
+});

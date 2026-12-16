@@ -1,7 +1,7 @@
 // Filter labels are separate from the CMS brand credit shown on product pages.
 const key = value => String(value || '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const names = new Map(Object.entries({
-  'beams plus':'BEAMS Plus','fragment':'Fragment Design','fragment design':'Fragment Design',
+  'cote mer':'COTÉ MER','rebuild by needles':'Rebuild by Needles','beams plus':'BEAMS Plus','fragment':'Fragment Design','fragment design':'Fragment Design',
   'sophnet':'SOPHNET.','visvim':'Visvim','nulabel':'NULABEL','nulabel cm1y0k42':'NULABEL','portvel':'PORTVEL',
   'ts s':'Ts(s)','tss':'Ts(s)','kapital':'KAPITAL','orslow':'orSlow','or slow':'orSlow',
   'sage de cret':'Sage de Cret','wislom':'WISLOM','wtaps':'WTAPS',
@@ -15,6 +15,7 @@ export function productBrands(product) {
   if (!raw) return [];
   // This is a joint label in its own right, not two independent filter entries.
   if (key(raw) === 'denim by vanquish fragment') return ['Denim by Vanquish & Fragment'];
+  if (key(raw)==='rebuild by needles'||(key(raw)==='needles'&&/^rebuild by needles(?: |$)/.test(key(product.name)))) return ['Needles','Rebuild by Needles'];
   const parts = raw.split(/\s+[x×]\s+/i);
   return [...new Set(parts.map(shortBrand).filter(brand => brand && !omittedBrands.has(key(brand))))];
 }

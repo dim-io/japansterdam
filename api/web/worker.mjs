@@ -1,3 +1,4 @@
+import { brandIndex } from './brand-index.mjs';
 import { archiveHTML } from './archive.mjs';
 import { archiveCount } from '../../js/archive.js';
 import { storefrontCopy } from '../../js/brand-spelling.js';
@@ -27,7 +28,7 @@ async function catalog(env){
  return [createProductImageRoutes(storefrontCopy(results[0])).products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),archiveCount:archiveCount(results[0]),commerce:publicCommerce(results[2])}},results[2]];
 }
 function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
-const canonicalPages=['archive','shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
+const canonicalPages=['brands','archive','shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
 // Keep template filenames internal, including in canonical tags and structured data.
 function publicLinks(html){
  return html.replace(/(["'])(https:\/\/japansterdam\.com\/|\/?)([a-z0-9-]+)\.html(?=[?#"'])/g,
@@ -67,7 +68,7 @@ export default {async fetch(request,env){
   return new Response(null,{status:302,headers:{Location:original,'Cache-Control':'public, max-age=60'}});
  }
  const pages={'/about':'about','/contact':'contact','/faq':'faq','/shipping-returns':'shipping','/privacy-policy':'privacy','/size-guide':'size'};
- const archive=u.pathname==='/archive',home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop',journal=u.pathname==='/journal';
+ const directory=u.pathname==='/brands',archive=u.pathname==='/archive',home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop',journal=u.pathname==='/journal';
  const brand=BRAND_PAGES.find(b=>u.pathname==='/'+b.slug);
  let response;
  if(u.pathname==='/sitemap.xml'){
@@ -75,14 +76,16 @@ export default {async fetch(request,env){
    const [products,content]=await catalog(env);
    response=new Response(sitemapXML(products,content),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}});
   }catch{return errorPage(503);}
- }else if(u.pathname==='/product'||archive||brand||home||shop||journal||pages[u.pathname]){
+ }else if(u.pathname==='/product'||directory||archive||brand||home||shop||journal||pages[u.pathname]){
   try{
    const [products,content]=await catalog(env);
    const token=csrfToken(request);
    const asset=await env.ASSETS.fetch(new Request(u.origin+(home?'/index.html':u.pathname+'.html')));
    if(!asset.ok)throw Error('Template unavailable');
    let html=await asset.text();
-   if(archive){
+   if(directory){
+    html=html.replace('<div id="brands-root"></div>',()=>brandIndex(products));
+   }else if(archive){
     html=html.replace('<div id="archive-root"></div>',()=>archiveHTML(products,u.searchParams));
     if(!content.site.archiveCount||u.search)html=html.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
    }else if(pages[u.pathname]){
@@ -108,6 +111,7 @@ export default {async fetch(request,env){
     }
    }else if(brand){
     const cards=brandCards(products,brand.brand);
+    if(brand.slug==='needles')html=html.replace('<nav class="brand-explore" aria-label="Explore brands">','$&<a class="u" href="/rebuild-by-needles">Rebuild by Needles</a>');
     if(brand.listed===false && !products.some(p=>p.brand===brand.brand)) html=html.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     html=html.replace(/<div class="grid" id="brand-pieces">[\s\S]*?<\/div>/,()=>'<div class="grid" id="brand-pieces">'+cards.html+'</div>');
     html=html.replace(/<p id="brand-count"[^>]*>[\s\S]*?<\/p>/,()=>'<p id="brand-count" aria-live="polite">'+cards.count+' '+(cards.count===1?'piece':'pieces')+'</p>');
