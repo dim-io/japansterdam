@@ -50,7 +50,8 @@ function secureResponse(body,status=200,cookies=[]){const headers=new Headers({'
 function redirect(path,cookies=[]){const r=secureResponse('',303,cookies);r.headers.set('Location',path);return r;}
 async function shell(env,request,content,body,title){
  const asset=await env.ASSETS.fetch(new Request(new URL('/checkout.html',request.url)));if(!asset.ok)throw Error('Template unavailable');
- let html=await asset.text();
+ const page=new URL(request.url).pathname.startsWith('/bag')?'/bag':'/checkout-basic';
+ let html=(await asset.text()).replaceAll('https://japansterdam.com/checkout.html','https://japansterdam.com'+page);
  html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<noscript>[\s\S]*?<\/noscript>/gi,'').replace('<div class="wrap page" id="checkout-root"></div>',()=>`<div class="wrap page" id="checkout-root">${body}</div>`).replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+esc(title)+' — Japansterdam</title>');
  html=html.replace(/(<header\b[^>]*id="site-header"[^>]*>)[\s\S]*?<\/header>/,(_,open)=>open+renderChrome('checkout',content.site).headerHTML()+'</header>');
  html=html.replace(/(<footer\b[^>]*id="site-footer"[^>]*>)[\s\S]*?<\/footer>/,(_,open)=>open+renderChrome('checkout',content.site).footerHTML()+'</footer>');

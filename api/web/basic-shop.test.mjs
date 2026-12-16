@@ -57,7 +57,7 @@ test('native shop HTML provides usable filters, matching results and native prod
  let r=await f.go('/product?p=one');if(r.status===301)r=await f.go(new URL(r.headers.get('Location')).pathname+new URL(r.headers.get('Location')).search);const html=await r.text();assert.match(html,/<form method="post" action="\/bag\/add">/);assert.match(html,/href="\/bag"/);assert.match(r.headers.get('set-cookie'),/HttpOnly/);
 });
 test('native bag adds uniquely, removes, cleans unavailable stock and rejects CSRF and cross-origin submissions',async()=>{
- const f=fixture();assert.equal((await f.add()).status,303);await f.add();assert.equal(JSON.parse(decodeURIComponent(f.jar.get('jp_bag'))).length,1);
+ const f=fixture();assert.ok((await (await f.go("/bag")).text()).includes('rel="canonical" href="https://japansterdam.com/bag"'));assert.equal((await f.add()).status,303);await f.add();assert.equal(JSON.parse(decodeURIComponent(f.jar.get('jp_bag'))).length,1);
  assert.equal((await f.go('/bag/add',{form:{slug:'two',csrf:'wrong'}})).status,403);
  assert.equal((await f.go('/bag/add',{form:{slug:'two',csrf:f.jar.get('__Host-jp_form')},headers:{Origin:'https://attacker.example'}})).status,403);
  assert.equal((await f.go('/bag/add',{form:{slug:'hidden',csrf:f.jar.get('__Host-jp_form')}})).status,409);
