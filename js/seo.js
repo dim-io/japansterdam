@@ -3,7 +3,7 @@
 (() => {
   const current = new URL(location.href);
   const page = current.pathname.split('/').pop();
-  const key = page === 'product.html' ? 'p' : page === 'journal.html' ? 'story' : null;
+  const key = page === 'product' ? 'p' : page === 'journal' ? 'story' : null;
   const canonical = new URL(page || '', 'https://japansterdam.com/');
   if (key && current.searchParams.get(key)) canonical.searchParams.set(key, current.searchParams.get(key));
   const link = document.querySelector('link[rel="canonical"]') || document.createElement('link');

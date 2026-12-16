@@ -14,7 +14,7 @@ export function matchesProductSearch(product, query) {
 }
 
 export function searchFormHTML(query = '', id = 'shop-search') {
-  return `<form role="search" class="piece-search" action="/shop.html" method="get" aria-label="Search the collection"><label for="${id}">Search the collection</label><div class="piece-search__row"><input id="${id}" type="search" name="q" value="${escapeHTML(query)}" placeholder="Brand, piece, fabric or reference…" maxlength="200" enterkeyhint="search"><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div></form>`;
+  return `<form role="search" class="piece-search" action="/shop" method="get" aria-label="Search the collection"><label for="${id}">Search the collection</label><div class="piece-search__row"><input id="${id}" type="search" name="q" value="${escapeHTML(query)}" placeholder="Brand, piece, fabric or reference…" maxlength="200" enterkeyhint="search"><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></div></form>`;
 }
 
 export const searchStyles = `<style>
@@ -42,6 +42,6 @@ export function searchSummaryHTML(count, query, params = new URLSearchParams()) 
   if (!query) return countText;
   const clearParams = new URLSearchParams(params);
   clearParams.delete('q');
-  const clearUrl = 'shop.html' + (clearParams.size ? '?' + clearParams.toString() : '');
+  const clearUrl = 'shop' + (clearParams.size ? '?' + clearParams.toString() : '');
   return countText + ' for “' + escapeHTML(query) + '” <a class="search-clear" href="' + escapeHTML(clearUrl) + '">Clear search</a>';
 }

@@ -21,7 +21,7 @@ test('public offer policies use actual rates and omit private provider settings'
  assert.deepEqual(c,{shipping:[{country:'NL',cents:795}],returns:true});
  const policy=offerPolicy(c);assert.equal(policy.shippingDetails[0].shippingRate.value,'7.95');assert.equal(policy.hasMerchantReturnPolicy.merchantReturnDays,14);
  assert.equal(offerPolicy(publicCommerce({returnsText:'Changed policy'})).hasMerchantReturnPolicy,undefined);
- const bc=productBreadcrumb({name:'Shirt',brand:'Needles'},'https://japansterdam.com/product.html?p=shirt');assert.deepEqual(bc.itemListElement.map(x=>x.position),[1,2,3]);
+ const bc=productBreadcrumb({name:'Shirt',brand:'Needles'},'https://japansterdam.com/product?p=shirt');assert.deepEqual(bc.itemListElement.map(x=>x.position),[1,2,3]);
 });
 test('provenance annotates confirmed JPEGs without altering pixels or existing source metadata',()=>{
  assert.equal(knownGeneratedImage('products/26ee686a-74ab-4a70-a97a-d919c031b03d.jpg'),true);assert.equal(knownGeneratedImage('products/real-photo.jpg'),false);

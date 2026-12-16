@@ -2,7 +2,7 @@
 const slugify = (value) => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const shorten = (value) => value.length <= 90 ? value : value.slice(0, 91).replace(/-[^-]*$/, '');
-export const productPath = (slug) => 'product.html?p=' + encodeURIComponent(slug);
+export const productPath = (slug) => 'product?p=' + encodeURIComponent(slug);
 
 export function createProductRoutes(products) {
   const legacy = new Map(products.map((p) => [p.slug, p]));

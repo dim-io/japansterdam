@@ -37,7 +37,9 @@ export async function collect(request,env){
  if(Number(request.headers.get('Content-Length'))>1600)fail('Request too large',413);
  const text=await request.text();if(text.length>1600)fail('Request too large',413);
  let b;try{b=JSON.parse(text);}catch{fail('Invalid event');}
- const event=b?.event,page=b?.page;
+ const event=b?.event,raw=b?.page;
+ // Preserve existing reporting buckets across the public URL migration.
+ const page=typeof raw==='string'&&raw!=='/'&&!raw.endsWith('.html')?raw+'.html':raw;
  if(!EVENTS.has(event)||typeof page!=='string'||!/^\/(?:[a-z][a-z0-9-]{0,60}\.html)?$/.test(page)||page==='/404.html')fail('Invalid event');
  // Page names are bounded to the public HTML templates, not arbitrary URLs.
  const pages=new Set(['/', 'index.html','shop.html','product.html','checkout.html','journal.html','about.html','contact.html','faq.html','shipping-returns.html','privacy-policy.html','size-guide.html','returns.html','needles.html','kapital.html','wacko-maria.html','nanamica.html','engineered-garments.html','nonnative.html','uniform-experiment.html','ts-s.html','white-mountaineering.html','wtaps.html','ordinary-fits.html','remi-relief.html','fumito-ganryu.html','nulabel.html','beams-plus.html','portvel.html','wislom.html','vanquish.html','denim-by-vanquish-fragment.html','fragment-design.html','sophnet.html','visvim.html','neighborhood.html','evisu.html','kenzo.html','sage-de-cret.html','brands.html','maison-kitsune.html']);

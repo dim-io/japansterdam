@@ -4,7 +4,7 @@ import { createProductRoutes } from '../../js/product-urls.js';
 
 // Brand destinations follow the complete public brand-page registry.
 const origin = 'https://japansterdam.com/';
-export const staticPaths = ['', 'shop.html', 'about.html', 'contact.html', 'journal.html', 'size-guide.html', 'faq.html', 'shipping-returns.html', 'privacy-policy.html', ...BRAND_PAGES.filter(b=>b.listed!==false).map(b=>b.slug+'.html')];
+export const staticPaths = ['', 'shop', 'about', 'contact', 'journal', 'size-guide', 'faq', 'shipping-returns', 'privacy-policy', ...BRAND_PAGES.filter(b=>b.listed!==false).map(b=>b.slug)];
 const xml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 
 export function sitemapXML(products, content) {
@@ -22,7 +22,7 @@ export function sitemapXML(products, content) {
   for (const p of active) entries.set(new URL(routes.urlFor(p.slug), origin).href,
     [...new Set((p.images || []).map(imageURL).filter(Boolean))].slice(0,1000));
   for (const a of content.journal?.articles || []) if (a.published === true && a.slug && a.title) {
-    entries.set(new URL('journal.html?story=' + encodeURIComponent(a.slug), origin).href,
+    entries.set(new URL('journal?story=' + encodeURIComponent(a.slug), origin).href,
       a.cover && imageURL(a.cover) ? [imageURL(a.cover)] : []);
   }
   // No invented lastmod timestamps: a fetch isn't a content edit.

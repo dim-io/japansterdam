@@ -16,7 +16,7 @@ test('Amsterdam days handle DST and windows are bounded, valid and inclusive',()
  for(const s of ['from=2026-02-30','from=2026-01-01&to=2026-11-18','to=2027-01-01','from=2026-11-10&to=2026-11-01'])assert.throws(()=>period(new URL('https://a/?'+s),Date.parse('2026-11-18')));
 });
 test('events store only bounded anonymous aggregates, merging repeat events and stripping referrer data',async()=>{
- const {env,db}=setup();for(let i=0;i<2;i++)assert.equal((await collect(event({event:'pageview',page:'/shop.html',referrer:'https://www.google.com/search?q=private-email&secret=123'}),env)).status,204);
+ const {env,db}=setup();for(let i=0;i<2;i++)assert.equal((await collect(event({event:'pageview',page:'/shop',referrer:'https://www.google.com/search?q=private-email&secret=123'}),env)).status,204);
  const rows=db.prepare('SELECT * FROM statistics_daily').all();assert.equal(rows.length,1);assert.equal(rows[0].count,2);assert.equal(rows[0].source,'Zoekmachines');assert.equal(rows[0].device,'Mobiel');assert(!JSON.stringify(rows).includes('private-email'));
  assert.deepEqual(Object.keys(rows[0]),['day','event','page','product','source','device','country','hour','browser','operating_system','count','duration_sum','duration_count']);
  await collect(event({event:'load',page:'/shop.html',duration:1234}),env);const r=await (await report(request(''),env)).json();assert.equal(r.current.loadMs,1234);assert.equal(r.current.loadSamples,1);assert.equal(r.current.counters.pageview,2);

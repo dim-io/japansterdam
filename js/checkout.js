@@ -23,7 +23,7 @@ function render() {
   quoteState.reset();
   const items = bagItems();
   if (!items.length) {
-    root.innerHTML = `<div class="notfound"><h1 class="page-title">Your bag is empty</h1><p>Browse the collection and add a piece.</p><a class="btn btn--primary" href="shop.html">Shop</a></div>`;
+    root.innerHTML = `<div class="notfound"><h1 class="page-title">Your bag is empty</h1><p>Browse the collection and add a piece.</p><a class="btn btn--primary" href="shop">Shop</a></div>`;
     return;
   }
   const total = items.reduce((n, p) => n + p.price, 0);
@@ -133,12 +133,12 @@ async function showPaymentStatus(){
  clearTimeout(paymentTimer);
  confirmed=true;const id=location.hash.slice('#order='.length);let accessToken;
  try{accessToken=sessionStorage.getItem('jp_order_'+id);}catch{}
- if(!accessToken){root.innerHTML='<div class="confirm"><h1 class="page-title">Check your order</h1><p>Open this page in the browser used for payment, or check your confirmation email. Contact Japansterdam if you need help.</p><a class="btn" href="shop.html">Back to shop</a></div>';return;}
+ if(!accessToken){root.innerHTML='<div class="confirm"><h1 class="page-title">Check your order</h1><p>Open this page in the browser used for payment, or check your confirmation email. Contact Japansterdam if you need help.</p><a class="btn" href="shop">Back to shop</a></div>';return;}
  try{
   const o=await request('/checkout/status',{id,accessToken});
   const paid=o.status==='paid',ended=['failed','canceled','expired'].includes(o.status);
   if(paid&&o.mode==='live'){setBag(getBag().filter(slug=>!o.items.some(p=>p.slug===slug)));sessionStorage.removeItem('jp_pending_checkout');}
-  root.innerHTML=`<div class="confirm"><p class="eyebrow">${o.mode==='test'?'TEST PAYMENT — NO PURCHASE':'Japansterdam order'}</p><h1 class="page-title">${paid?'Payment received':ended?'Payment not completed':'Checking your payment'}</h1><p class="order-reference">JPN-${esc(o.id)}</p><p>${paid?(o.mode==='test'?'This is a test. No real piece has been sold.':'Thank you. Your order is confirmed. You will receive your order details by email.'):ended?'You have not completed this payment. Your pieces may be purchased again if still available.':'Your payment is not yet confirmed. Please do not place another order while it is being checked.'}</p><p>${o.items.map(p=>esc(p.brand+' '+p.name+' · '+p.size)).join('<br>')}</p><p>Total: ${euro(o.total)}</p>${o.tracking?`<p><a class="u" href="${esc(o.tracking)}" target="_blank" rel="noopener">Track shipment ↗</a></p>`:''}<a class="btn" href="shop.html">Continue shopping</a>${!paid&&!ended?'<button class="btn" id="check-payment">Check payment again</button>':''}${paid?'<p><a class="u" href="returns.html">Withdraw from this order</a></p>':''}</div>`;
+  root.innerHTML=`<div class="confirm"><p class="eyebrow">${o.mode==='test'?'TEST PAYMENT — NO PURCHASE':'Japansterdam order'}</p><h1 class="page-title">${paid?'Payment received':ended?'Payment not completed':'Checking your payment'}</h1><p class="order-reference">JPN-${esc(o.id)}</p><p>${paid?(o.mode==='test'?'This is a test. No real piece has been sold.':'Thank you. Your order is confirmed. You will receive your order details by email.'):ended?'You have not completed this payment. Your pieces may be purchased again if still available.':'Your payment is not yet confirmed. Please do not place another order while it is being checked.'}</p><p>${o.items.map(p=>esc(p.brand+' '+p.name+' · '+p.size)).join('<br>')}</p><p>Total: ${euro(o.total)}</p>${o.tracking?`<p><a class="u" href="${esc(o.tracking)}" target="_blank" rel="noopener">Track shipment ↗</a></p>`:''}<a class="btn" href="shop">Continue shopping</a>${!paid&&!ended?'<button class="btn" id="check-payment">Check payment again</button>':''}${paid?'<p><a class="u" href="returns">Withdraw from this order</a></p>':''}</div>`;
   document.getElementById('check-payment')?.addEventListener('click',showPaymentStatus);
   if(!paid&&!ended&&pollCount++<10)paymentTimer=setTimeout(()=>{if(location.hash==='#order='+id)showPaymentStatus();},5000);
  }catch(e){root.innerHTML=`<div class="confirm"><h1 class="page-title">Payment status unavailable</h1><p>${esc(e.message)} Please check your email or contact Japansterdam before paying again.</p><button class="btn" id="check-payment">Check again</button></div>`;document.getElementById('check-payment').onclick=showPaymentStatus;}

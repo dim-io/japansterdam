@@ -63,7 +63,7 @@ test('renamed aliases redirect to the current descriptive URL; hidden, missing a
  const {env}=fixture();env.SOURCE_FETCH=async()=>new Response('Down',{status:503});assert.equal((await worker.fetch(new Request(origin+old),env)).status,503);
 });
 test('image sitemap and server HTML agree on image URLs, schema, responsive sources and crop coordinates',async()=>{
- const {env}=fixture();const r=await worker.fetch(new Request(origin+'/product.html?p=kapital-kountry-light-ecru-lumber-pants'),env);assert.equal(r.status,200);const html=await r.text();const p=alias();
+ const {env}=fixture();const r=await worker.fetch(new Request(origin+'/product?p=kapital-kountry-light-ecru-lumber-pants'),env);assert.equal(r.status,200);const html=await r.text();const p=alias();
  assert(html.includes('src="'+p.images[0]+'"'));assert(html.includes(imageVariant(p.images[0],320)));assert(html.includes('object-position:20% 60%'));assert(html.includes('twitter:image'));assert(html.includes('"image":["'+origin+p.images[0]+'"'));assert.match(r.headers.get('X-Robots-Tag'),/max-image-preview:large/);
  const xml=sitemapXML([piece,{...piece,slug:'hidden',active:false,name:'Secret'}],{journal:{articles:[{slug:'public',title:'Story',published:true,cover:'/assets/img/site/cover.jpg'},{slug:'draft',title:'Draft',published:false,cover:'/secret.jpg'}]}});
  assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));for(const src of p.images)assert(xml.includes('<image:loc>'+origin+src+'</image:loc>'));assert(!xml.includes('matthew-shirt'));assert(!xml.includes('Secret'));assert(!xml.includes('/secret.jpg'));assert(xml.includes('/assets/img/site/cover.jpg'));

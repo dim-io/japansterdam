@@ -11,17 +11,17 @@ import worker from './worker.mjs';
 const product={slug:'piece',name:'A shirt',brand:'Needles',category:'Tops',description:'Unique garment description',measurements:{chest:58},images:['a.jpg','b.jpg','c.jpg'],imageFrames:[{url:'a.jpg',x:20},{url:'c.jpg',x:80}],price:125};
 const content={home:{testimonials:['private testimonial']},journal:{articles:[{slug:'one',title:'Story one',published:true,bodyHtml:'<p>'+('word '.repeat(450))+'</p>'},{slug:'two',title:'Story two',published:true,bodyHtml:'<p>Different full article</p>'},{slug:'private',title:'Unpublished draft',published:false,bodyHtml:'Draft secret'}]}};
 test('page snapshots keep current product details and only the open article body without mutating CMS data',()=>{
- const shop=clientSnapshot(content,[product],new URL('https://japansterdam.com/shop.html'));
+ const shop=clientSnapshot(content,[product],new URL('https://japansterdam.com/shop'));
  assert.ok(!JSON.stringify(shop).includes('Draft secret'));assert.ok(!JSON.stringify(shop).includes('private testimonial'));
  assert.equal(shop.content.journal.articles[0].readingMinutes,3);
  assert.equal(shop.content.journal.articles[0].bodyHtml,undefined);
  assert.equal(shop.products[0].description,undefined);assert.equal(shop.products[0].measurements,undefined);
  assert.equal(shop.products[0].price,125);assert.equal(shop.products[0].images.length,2);assert.equal(shop.products[0].imageFrames.length,1);
- const pdp=clientSnapshot(content,[product],new URL('https://japansterdam.com/product.html?p=piece'));
+ const pdp=clientSnapshot(content,[product],new URL('https://japansterdam.com/product?p=piece'));
  assert.equal(pdp.products[0].description,product.description);assert.deepEqual(pdp.products[0].measurements,{chest:58});assert.equal(pdp.products[0].images.length,3);
- const story=clientSnapshot(content,[product],new URL('https://japansterdam.com/journal.html?story=two'));
+ const story=clientSnapshot(content,[product],new URL('https://japansterdam.com/journal?story=two'));
  assert.equal(story.content.journal.articles[0].bodyHtml,undefined);assert.ok(story.content.journal.articles[1].bodyHtml.includes('Different full article'));
- assert.ok(!('products' in clientSnapshot(content,[product],new URL('https://japansterdam.com/about.html'))));
+ assert.ok(!('products' in clientSnapshot(content,[product],new URL('https://japansterdam.com/about'))));
  assert.equal(product.images.length,3);assert.ok(content.journal.articles[0].bodyHtml);
 });
 test('editorial image fallbacks accept only allowlisted public sources matching the requested key',async()=>{

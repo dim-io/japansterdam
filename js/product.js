@@ -19,7 +19,7 @@ if (!p) {
   document.title = 'Piece not found — Japansterdam';
   const m = document.querySelector('meta[name="robots"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'robots' }));
   m.content = 'noindex';
-  root.innerHTML = `<div class="wrap notfound"><h1 class="page-title">Piece not found</h1><p>This piece does not exist or is no longer listed.</p><a class="btn btn--primary" href="shop.html">Back to the shop</a></div>`;
+  root.innerHTML = `<div class="wrap notfound"><h1 class="page-title">Piece not found</h1><p>This piece does not exist or is no longer listed.</p><a class="btn btn--primary" href="shop">Back to the shop</a></div>`;
 } else {
   track('product', p.slug);
   // Old shared links still resolve; display and publish the garment's current URL.
@@ -39,7 +39,7 @@ if (!p) {
   const inlineStories = [];
   for (const anchor of descriptionDoc.querySelectorAll('a[href]')) {
     const target = new URL(anchor.getAttribute('href'), location.href);
-    if (target.origin !== location.origin || !target.pathname.endsWith('/journal.html')) continue;
+    if (target.origin !== location.origin || !['/journal','/journal.html'].includes(target.pathname)) continue;
     const story = target.searchParams.get('story');
     if (!story) continue;
     const paragraph = anchor.closest('p');
@@ -85,15 +85,15 @@ if (!p) {
   const subject = encodeURIComponent('Question about ' + p.name);
 
   root.innerHTML = `<div class="wrap pdp">
-  <p class="crumbs"><a href="shop.html">Shop</a> / <a href="${brandUrl(p.brand)}">${esc(p.brand)}</a></p>
+  <p class="crumbs"><a href="shop">Shop</a> / <a href="${brandUrl(p.brand)}">${esc(p.brand)}</a></p>
   <div class="gallery" aria-label="Photos of ${esc(p.name)}"><div class="gallery__track" tabindex="0">${slides}</div>${dots}</div>
   <div class="pdp__info">
     <div class="pdp__top"><a class="brand" href="${brandUrl(p.brand)}">${esc(p.brand)}</a><p class="catno">${catNo(p)}</p></div>
     <h1 class="h-block pdp__name">${esc(p.name)}</h1>
-    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns.html">${shippingNote(Math.round(p.price*100))}</a>`}
+    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns">${shippingNote(Math.round(p.price*100))}</a>`}
     <dl class="facts">
       <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
-      <div><dt>Category</dt><dd><a class="u" href="${esc('shop.html?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
+      <div><dt>Category</dt><dd><a class="u" href="${esc('shop?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
       <div><dt>Label size</dt><dd><a class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
       ${productFitsLike(p).length ? `<div><dt>Fits like</dt><dd>${productFitsLike(p).map(size => `<a class="u" href="${esc(productSizeUrl(p, size))}">${esc(size)}</a>`).join(' / ')}</dd></div>` : ''}
       <div class="facts__condition"><dt>Condition</dt><dd>${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}</dd></div>
@@ -105,7 +105,7 @@ if (!p) {
     <div id="product-measurements"></div>
     ${productStoriesHTML(p, c.journal, inlineStories)}
     <div class="acc">
-      <details><summary>Size guide</summary><div class="acc__body"><a href="size-guide.html">Open the size guide</a></div></details>
+      <details><summary>Size guide</summary><div class="acc__body"><a href="size-guide">Open the size guide</a></div></details>
       <details><summary>Questions? Email ${esc(email)}</summary><div class="acc__body"><a href="mailto:${esc(email)}?subject=${subject}">${esc(email)}</a></div></details>
     </div>
   </div>

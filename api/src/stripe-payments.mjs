@@ -17,7 +17,7 @@ export async function verifyStripeAccount(env, mode) {
   if (!stripeAccountId(env, mode) || account.id !== stripeAccountId(env, mode)) throw error(503, 'Stripe account does not match the configured account ID.');
   return {id:account.id,country:account.country,chargesEnabled:account.charges_enabled===true,payoutsEnabled:account.payouts_enabled===true,detailsSubmitted:account.details_submitted===true};
 }
-export function stripeSessionPayload({id, time, items, shipping, customer, site, returnPath='/checkout.html#order='+id}) {
+export function stripeSessionPayload({id, time, items, shipping, customer, site, returnPath='/checkout#order='+id}) {
   // Store this complete payload before the first request; retries use identical parameters.
   const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), n=>String.fromCharCode(97+n%26)).join('');
   return {mode:'payment',ui_mode:'hosted_page',client_reference_id:id,metadata:{order_id:id},

@@ -18,7 +18,7 @@ function canonical(path) {
 }
 
 if (!slug) {
-  canonical('journal.html');
+  canonical('journal');
   root.innerHTML = `<div class="wrap journal-index"><header class="journal-intro"><p class="eyebrow">Japansterdam / Editorial</p><h1 class="page-title">${esc(journal.title || 'Journal')}</h1><p>${esc(journal.intro || 'People, materials and cultural connections behind Japanese garments. Curated in Amsterdam.')}</p></header>
     ${stories.length ? `<div class="journal-grid">${stories.map((a,i)=>storyCard(a,i,{eager:i<2,priority:i===0})).join('')}</div>` : '<p class="journal-empty">The first stories are on their way. Subscribe to hear when they arrive.</p>'}${subscribe}</div>`;
 } else {
@@ -26,15 +26,15 @@ if (!slug) {
   if (!article) {
     document.title = 'Story not found — Japansterdam';
     const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; document.head.append(robots);
-    root.innerHTML = '<div class="wrap notfound"><h1 class="page-title">Story not found</h1><p>This story is not currently published.</p><a class="btn" href="journal.html">Back to Journal</a></div>';
+    root.innerHTML = '<div class="wrap notfound"><h1 class="page-title">Story not found</h1><p>This story is not currently published.</p><a class="btn" href="journal">Back to Journal</a></div>';
   } else {
     const url = canonical(storyUrl(article.slug));
     setMeta({ title: articleSEOTitle(article), description: articleSEODescription(article), image: article.cover, url });
     const date = storyDate(article.date);
     jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.subtitle, image: [article.cover], author: { '@type': 'Person', name: 'Sam de Greef' }, publisher: { '@type': 'Organization', name: 'Japansterdam', url: 'https://japansterdam.com/' }, ...(date ? { datePublished: article.date } : {}), mainEntityOfPage: url });
-    root.innerHTML = `<article class="journal-article"><header class="story-header wrap"><a class="story-back" href="journal.html">← Journal</a><p class="eyebrow">${esc(article.category || 'Journal')}</p><h1>${esc(article.title)}</h1><p class="story-deck">${esc(article.subtitle)}</p><p class="story-byline">By Sam de Greef <span aria-hidden="true">·</span> ${esc(date)} <span aria-hidden="true">·</span> ${readingMinutes(article.bodyHtml)} min read</p></header>
+    root.innerHTML = `<article class="journal-article"><header class="story-header wrap"><a class="story-back" href="journal">← Journal</a><p class="eyebrow">${esc(article.category || 'Journal')}</p><h1>${esc(article.title)}</h1><p class="story-deck">${esc(article.subtitle)}</p><p class="story-byline">By Sam de Greef <span aria-hidden="true">·</span> ${esc(date)} <span aria-hidden="true">·</span> ${readingMinutes(article.bodyHtml)} min read</p></header>
       <div class="story-body">${safeArticleHTML(article.bodyHtml)}</div>
-      <div class="wrap story-after"><section id="story-products" hidden aria-labelledby="story-products-title"><div class="journal-section-head"><div><p class="eyebrow">The Japansterdam selection</p><h2 class="h-block" id="story-products-title">Pieces in this story</h2></div><a class="u" href="shop.html">Explore the collection ↗</a></div><div class="grid" id="story-product-grid"></div></section>
+      <div class="wrap story-after"><section id="story-products" hidden aria-labelledby="story-products-title"><div class="journal-section-head"><div><p class="eyebrow">The Japansterdam selection</p><h2 class="h-block" id="story-products-title">Pieces in this story</h2></div><a class="u" href="shop">Explore the collection ↗</a></div><div class="grid" id="story-product-grid"></div></section>
       ${subscribe}${article.substackUrl && !article.substackUrl.includes('/publish/') ? `<p class="story-discuss"><a class="u" href="${esc(article.substackUrl)}" target="_blank" rel="noopener">Join the conversation on Substack ↗</a></p>` : ''}
       ${stories.length > 1 ? `<section class="more-stories" aria-labelledby="more-stories-title"><h2 class="h-block" id="more-stories-title">Keep reading</h2><div class="journal-grid">${stories.filter(a => a.slug !== slug).slice(0, 2).map(storyCard).join('')}</div></section>` : ''}</div></article>`;
     const firstImage = root.querySelector('.story-body img');

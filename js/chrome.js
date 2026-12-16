@@ -19,12 +19,13 @@ const ICON_BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>';
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
-const NAV = [['Shop', 'shop.html'], ['Journal', 'journal.html'], ['About', 'about.html'], ['Contact', 'contact.html']];
-const current = (href) => (page === href || (page === 'product.html' && href === 'shop.html') ? ' aria-current="page"' : '');
+page = page.replace(/\.html$/, '');
+const NAV = [['Shop', 'shop'], ['Journal', 'journal'], ['About', 'about'], ['Contact', 'contact']];
+const current = (href) => (page === href || (page === 'product' && href === 'shop') ? ' aria-current="page"' : '');
 const navLinks = (cls = '') => NAV.map(([l, h]) => `<a href="${h}"${current(h)}>${l}</a>`).join('');
 
 function headerHTML() {
-  return searchStyles + `<a class="shipping-strip" href="shipping-returns.html">${shippingStrip}</a><div class="hdr">
+  return searchStyles + `<a class="shipping-strip" href="shipping-returns">${shippingStrip}</a><div class="hdr">
   <div class="hdr__left">
     <button class="icon-btn hdr__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open-menu>${ICON_MENU}</button>
     <nav class="hdr__nav" aria-label="Primary">${navLinks()}</nav>
@@ -34,7 +35,7 @@ function headerHTML() {
     <a class="icon-btn hdr__insta" href="${esc(site.instagram)}" data-site="instagram" target="_blank" rel="noopener" aria-label="Instagram">${ICON_INSTA}</a>
     <a class="icon-btn hdr__grailed" href="${esc(site.grailed)}" data-site="grailed" target="_blank" rel="noopener" aria-label="Shop Japansterdam on Grailed" title="Shop Japansterdam on Grailed"><img src="assets/icons/grailed.png" width="22" height="22" alt=""></a>
     <details class="hdr-search"><summary class="icon-btn" aria-label="Search the collection" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></summary>${searchFormHTML('', 'header-search')}</details>
-    <a class="icon-btn" href="/bag.html" aria-label="Open bag" data-open-bag>${ICON_BAG}<span class="bag-count" data-bag-count hidden>0</span></a>
+    <a class="icon-btn" href="/bag" aria-label="Open bag" data-open-bag>${ICON_BAG}<span class="bag-count" data-bag-count hidden>0</span></a>
   </div>
 </div>`;
 }
@@ -45,15 +46,15 @@ function footerHTML() {
   <div class="ft__top">
     <div class="ft__brand"><a href="./" aria-label="Japansterdam, home"><img src="assets/img/site/footer-logo.jpg"${responsiveAttrs('assets/img/site/footer-logo.jpg','260px')} alt="Japansterdam" width="1535" height="1024" loading="lazy"></a></div>
     <div class="ft__col"><h2>Help</h2><ul>
-      <li><a class="ft-link" href="shipping-returns.html">Shipping &amp; Returns</a></li>
-      <li><a class="ft-link" href="returns.html">Withdraw from an order</a></li>
-      <li><a class="ft-link" href="size-guide.html">Size Guide</a></li>
-      <li><a class="ft-link" href="faq.html">FAQs</a></li></ul></div>
+      <li><a class="ft-link" href="shipping-returns">Shipping &amp; Returns</a></li>
+      <li><a class="ft-link" href="returns">Withdraw from an order</a></li>
+      <li><a class="ft-link" href="size-guide">Size Guide</a></li>
+      <li><a class="ft-link" href="faq">FAQs</a></li></ul></div>
     <div class="ft__col"><h2>Company</h2><ul>
-      <li><a class="ft-link" href="journal.html">Journal</a></li>
-      <li><a class="ft-link" href="about.html">About</a></li>
-      <li><a class="ft-link" href="contact.html">Contact</a></li>
-      <li><a class="ft-link" href="privacy-policy.html">Privacy Policy</a></li></ul></div>
+      <li><a class="ft-link" href="journal">Journal</a></li>
+      <li><a class="ft-link" href="about">About</a></li>
+      <li><a class="ft-link" href="contact">Contact</a></li>
+      <li><a class="ft-link" href="privacy-policy">Privacy Policy</a></li></ul></div>
     <div class="ft__col"><h2>Follow</h2><ul>
       <li>${ext('instagram', 'Instagram')}</li>
       <li>${ext('grailed', 'Visit our Grailed shop ↗')}</li>
@@ -64,7 +65,7 @@ function footerHTML() {
       <h2>Get the latest stories behind the pieces and new arrivals worth discovering straight to your inbox.</h2>
     </div>
     <div class="ft__news-action">
-      ${newsletterEmbedHTML(site.substack, page !== 'checkout.html')}
+      ${newsletterEmbedHTML(site.substack, page !== 'checkout')}
       <small>Free newsletter. Unsubscribe anytime.</small>
     </div>
   </div>

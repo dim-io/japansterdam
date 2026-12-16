@@ -24,18 +24,25 @@ async function catalog(env){
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
  return [createProductImageRoutes(storefrontCopy(results[0])).products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
 }
-function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop.html">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
+function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
+const canonicalPages=['shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
+// Keep template filenames internal, including in canonical tags and structured data.
+function publicLinks(html){
+ return html.replace(/(["'])(https:\/\/japansterdam\.com\/|\/?)([a-z0-9-]+)\.html(?=[?#"'])/g,
+  (all,q,base,page)=>page==='index'?q+(base||'/'):canonicalPages.includes(page)?q+base+page:all);
+}
 export default {async fetch(request,env){
  const u=new URL(request.url);
- if(['japansterdam.com','www.japansterdam.com'].includes(u.hostname)&&(u.protocol!=='https:'||u.hostname==='www.japansterdam.com'||u.pathname==='/index.html')){
-  u.protocol='https:';u.hostname='japansterdam.com';if(u.pathname==='/index.html')u.pathname='/';
-  return Response.redirect(u.href,301);
- }
- // Recover shortened URLs previously emitted by the asset host, preserving filters and story IDs.
- const canonicalPages=['shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
- const shortPath=u.pathname.replace(/^\//,'').replace(/\/$/,'');
- if(canonicalPages.includes(shortPath)&&u.pathname!=='/'+shortPath+'.html'){
-  const target=new URL(u);target.pathname='/'+shortPath+'.html';return Response.redirect(target.href,301);
+ const readable=request.method==='GET'||request.method==='HEAD';
+ if(readable){
+  const target=new URL(u);
+  const name=u.pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'');
+  if(canonicalPages.includes(name))target.pathname='/'+name;
+  if(['japansterdam.com','www.japansterdam.com'].includes(u.hostname)){
+   target.hostname='japansterdam.com';target.protocol='https:';
+   if(name==='index')target.pathname='/';
+  }
+  if(target.href!==u.href)return Response.redirect(target.href,301);
  }
  if(u.pathname==='/admin'){const target=new URL(u);target.pathname='/admin/';return Response.redirect(target.href,301);}
  const basic=await basicRoute(request,env,catalog);if(basic)return request.method==='HEAD'?new Response(null,basic):basic;
@@ -57,20 +64,20 @@ export default {async fetch(request,env){
   const original=m[1]==='uploads'?API+'/img/products/'+m[2]:u.origin+'/assets/img/'+m[2];
   return new Response(null,{status:302,headers:{Location:original,'Cache-Control':'public, max-age=60'}});
  }
- const pages={'/about.html':'about','/contact.html':'contact','/faq.html':'faq','/shipping-returns.html':'shipping','/privacy-policy.html':'privacy','/size-guide.html':'size'};
- const home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop.html',journal=u.pathname==='/journal.html';
- const brand=BRAND_PAGES.find(b=>u.pathname==='/'+b.slug+'.html');
+ const pages={'/about':'about','/contact':'contact','/faq':'faq','/shipping-returns':'shipping','/privacy-policy':'privacy','/size-guide':'size'};
+ const home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop',journal=u.pathname==='/journal';
+ const brand=BRAND_PAGES.find(b=>u.pathname==='/'+b.slug);
  let response;
  if(u.pathname==='/sitemap.xml'){
   try{
    const [products,content]=await catalog(env);
    response=new Response(sitemapXML(products,content),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}});
   }catch{return errorPage(503);}
- }else if(u.pathname==='/product.html'||brand||home||shop||journal||pages[u.pathname]){
+ }else if(u.pathname==='/product'||brand||home||shop||journal||pages[u.pathname]){
   try{
    const [products,content]=await catalog(env);
    const token=csrfToken(request);
-   const asset=await env.ASSETS.fetch(new Request(u.origin+(home?'/index.html':u.pathname)));
+   const asset=await env.ASSETS.fetch(new Request(u.origin+(home?'/index.html':u.pathname+'.html')));
    if(!asset.ok)throw Error('Template unavailable');
    let html=await asset.text();
    if(pages[u.pathname]){
@@ -109,19 +116,24 @@ export default {async fetch(request,env){
     html=html.replace('<div id="pdp-root"></div>',()=>'<div id="pdp-root" data-server-rendered>'+productHTML(p,products,content).replace('<button class="btn btn--primary btn--block" disabled>Loading bag…</button>',()=>addForm(p.slug,token))+'</div>');
    }
    html=html.replace(/(<footer\b[^>]*id="site-footer"[^>]*>)[\s\S]*?<\/footer>/,(_,open)=>open+renderChrome(u.pathname.split('/').pop()||'index.html',content.site).footerHTML()+'</footer>');
+   html=publicLinks(html);
    html=html.replace('</body>',()=>'<script type="application/json" id="jp-page-data">'+jsonScript(clientSnapshot(content,products,u))+'</script></body>');
    html=html.replace(/<link rel="preload" href="https:\/\/japansterdam-api\.sam-jesse\.workers\.dev\/public\/(?:content|products)"[^>]*>/g,'');
    html=nativeNavigation(html);
    response=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Set-Cookie':csrfCookie(token)}});
   }catch{return errorPage(503);}
+ }else if(u.pathname==='/returns'){
+  const asset=await env.ASSETS.fetch(new Request(new URL('/returns.html',u)));
+  if(!asset.ok)return asset;
+  response=new Response(publicLinks(await asset.text()),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
  }else {
-  response=await env.ASSETS.fetch(u.pathname==='/admin/'?new Request(new URL('/admin/index.html',u),request):request);
-  if(u.pathname==='/checkout.html'&&response.ok){let html=nativeNavigation(await response.text());html=html.replace('<div class="wrap page" id="checkout-root"></div>','<div class="wrap page" id="checkout-root"><h1 class="page-title">Checkout</h1><p><a class="btn btn--primary" href="/bag.html">Continue with your bag</a></p></div>');response=new Response(html,{headers:response.headers,status:response.status});}
+  response=await env.ASSETS.fetch(u.pathname==='/checkout'?new Request(new URL('/checkout.html',u)):u.pathname==='/admin/'?new Request(new URL('/admin/index.html',u),request):request);
+  if(u.pathname==='/checkout'&&response.ok){let html=nativeNavigation(publicLinks(await response.text()));html=html.replace('<div class="wrap page" id="checkout-root"></div>','<div class="wrap page" id="checkout-root"><h1 class="page-title">Checkout</h1><p><a class="btn btn--primary" href="/bag">Continue with your bag</a></p></div>');response=new Response(html,{headers:response.headers,status:response.status});}
  }
  const out=new Response(request.method==='HEAD'?null:response.body,response);
  if(u.pathname.startsWith('/assets/bundles/')&&response.ok)out.headers.set('Cache-Control','public, max-age=31536000, immutable');
  if(out.ok && out.headers.get('Content-Type')?.includes('text/html')) out.headers.set('X-Robots-Tag','max-image-preview:large');
- if(u.pathname==='/checkout.html'){
+ if(u.pathname==='/checkout'){
   out.headers.set('Cache-Control','no-store');
   out.headers.set('Referrer-Policy','no-referrer');
   out.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://japansterdam-api.sam-jesse.workers.dev; connect-src 'self' https://japansterdam-api.sam-jesse.workers.dev https://cloudflareinsights.com; frame-src https://*.stripe.com https://*.link.com https://*.substack.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'");

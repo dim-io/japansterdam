@@ -40,5 +40,5 @@ export function productSizeUrl(product, size = productFilterSizes(product)[0]) {
   const params = new URLSearchParams();
   if (product.category) params.set('category', product.category);
   if (size) params.set('size', size);
-  return 'shop.html?' + params.toString();
+  return 'shop?' + params.toString();
 }

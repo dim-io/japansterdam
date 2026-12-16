@@ -19,7 +19,7 @@ test('sitemap follows public visibility and canonical route collisions, includin
   const xml = sitemapXML(products,content);
   const routes = createProductRoutes(products.filter(p=>p.active!==false));
   for (const p of products.slice(0,2)) assert.ok(xml.includes(routes.urlFor(p.slug)));
-  assert.ok(xml.includes('journal.html?story=fabric%20%26%20fit'));
+  assert.ok(xml.includes('journal?story=fabric%20%26%20fit'));
   for (const privateText of ['secret','private-shirt','draft-story','not-yet-published']) assert.ok(!xml.includes(privateText));
   assert.ok(!xml.includes('lastmod'));
   assert.equal((xml.match(/<loc>/g)||[]).length,staticPaths.length+3);
@@ -38,12 +38,12 @@ test('sitemap reads current CMS data on every request and responds as XML', asyn
   assert.ok((await response.text()).includes('needles-archive-shirt-size-m'));
   items=products.map(p=>({...p,active:false}));
   response=await request();
-  assert.ok(!(await response.text()).includes('product.html?p='));
+  assert.ok(!(await response.text()).includes('product?p='));
 });
 test('robots delegates the live sitemap and the fixed sitemap matches public static pages',async()=>{
   const robots=await readFile(new URL('../../robots.txt',import.meta.url),'utf8');
   assert.ok(robots.includes('Sitemap: https://japansterdam-api.sam-jesse.workers.dev/public/sitemap.xml'));
   const xml=await readFile(new URL('../../sitemap.xml',import.meta.url),'utf8');
   for(const path of staticPaths) assert.ok(xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'));
-  for(const path of ['checkout.html','returns.html','admin/','404.html']) assert.ok(!xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'));
+  for(const path of ['checkout','returns','admin/','404.html']) assert.ok(!xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'));
 });

@@ -2,7 +2,7 @@ import { responsiveAttrs } from './responsive-images.js';
 import { esc, productUrl } from './data.js?v=visitor-insights-3';
 import { orderJournalStories } from './journal-order.js';
 
-export const storyUrl = (slug) => 'journal.html?story=' + encodeURIComponent(slug);
+export const storyUrl = (slug) => 'journal?story=' + encodeURIComponent(slug);
 export const publishedStories = (journal) => orderJournalStories((journal?.articles || []).filter(a => a.published === true && a.slug && a.title));
 export const readingMinutes = (html) => Math.max(1, Math.ceil(String(html || '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length / 220));
 export const storyDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z')) : '';
@@ -37,7 +37,7 @@ export function safeArticleHTML(html) {
   const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
   const allowed = new Set(['P','H2','H3','H4','STRONG','EM','B','I','A','UL','OL','LI','BLOCKQUOTE','FIGURE','FIGCAPTION','IMG','BR','HR','SUP','SUB']);
   const forbidden = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','SVG']);
-  const urlOK = value => /^(https?:\/\/|assets\/|journal\.html|shop\.html|product\.html|#)/i.test(value || '');
+  const urlOK = value => /^(https?:\/\/|assets\/|(?:journal|shop|product)(?:\.html)?(?:[?#]|$)|#)/i.test(value || '');
   const walk = parent => {
     for (const node of [...parent.children]) {
       if (forbidden.has(node.tagName)) { node.remove(); continue; }

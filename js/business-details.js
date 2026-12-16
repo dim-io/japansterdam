@@ -10,7 +10,7 @@ export function businessDetailsHTML(b = {}, id = 'business-details') {
   return details ? `<section class="business-details" id="${esc(id)}" aria-labelledby="${esc(id)}-title"><h2 id="${esc(id)}-title">Business details</h2><dl>${details}</dl></section>` : '';
 }
 export function businessFooterHTML(b = {}) {
-  return `<div class="ft__bottom"><p>© 2026 ${esc(b.company || 'Japansterdam')} · Amsterdam</p>${b.kvk || b.vat ? `<p>${[b.kvk ? 'Chamber of Commerce (KvK) ' + esc(b.kvk) : '', b.vat ? 'VAT ' + esc(b.vat) : ''].filter(Boolean).join(' · ')}</p>` : ''}<a class="ft-link" href="contact.html#business-details">Contact &amp; business details</a></div>`;
+  return `<div class="ft__bottom"><p>© 2026 ${esc(b.company || 'Japansterdam')} · Amsterdam</p>${b.kvk || b.vat ? `<p>${[b.kvk ? 'Chamber of Commerce (KvK) ' + esc(b.kvk) : '', b.vat ? 'VAT ' + esc(b.vat) : ''].filter(Boolean).join(' · ')}</p>` : ''}<a class="ft-link" href="contact#business-details">Contact &amp; business details</a></div>`;
 }
 
 // Only company identity belongs in page snapshots, never checkout settings.

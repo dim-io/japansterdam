@@ -14,6 +14,6 @@ export function renderSizeGuide(s={}){
  ${sections.map((section,index)=>`<section class="block" aria-labelledby="sg-heading-${index}"><h2 id="sg-heading-${index}">${esc(section.heading)}</h2>${section.example?`<p class="sg-example">${esc(section.example)}</p>`:''}${paragraphs(section.body)}
  ${section.diagram==='garments'?diagrams(section):''}
  ${section.measurements?.length?`<dl class="sg-methods">${section.measurements.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.body)}</dd></div>`).join('')}</dl>`:''}</section>`).join('')}
- ${s.contactText?`<p class="sg-contact">${esc(s.contactText)} <a class="u" href="contact.html">${esc(s.contactLabel||'Ask us about a piece')}</a></p>`:''}
+ ${s.contactText?`<p class="sg-contact">${esc(s.contactText)} <a class="u" href="contact">${esc(s.contactLabel||'Ask us about a piece')}</a></p>`:''}
  </div></div>`;
 }

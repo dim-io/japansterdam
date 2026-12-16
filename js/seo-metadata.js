@@ -10,8 +10,8 @@ export function articleSEOTitle(a) { return a.seoTitle?.trim() || a.title + ' â€
 export function articleSEODescription(a) { return a.seoDescription?.trim() || a.subtitle || ''; }
 export function productBreadcrumb(p, url) {
  const brand = brandPage(p.brand);
- const items = [{name:'Shop',item:origin+'shop.html'}];
- if (brand) items.push({name:brand.brand,item:origin+brand.slug+'.html'});
+ const items = [{name:'Shop',item:origin+'shop'}];
+ if (brand) items.push({name:brand.brand,item:origin+brand.slug});
  items.push({name:p.name,item:url});
  return {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((item,i)=>({'@type':'ListItem',position:i+1,...item}))};
 }
@@ -24,5 +24,5 @@ export function publicCommerce(settings = {}) {
 }
 export function offerPolicy(commerce = {}, subtotal = 0) {
  const shippingDetails = (commerce.shipping||[]).map(r=>({'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:r.country},shippingRate:{'@type':'MonetaryAmount',value:(shippingFee(r,subtotal)/100).toFixed(2),currency:'EUR'}}));
- return {...(shippingDetails.length ? {shippingDetails} : {}),...(commerce.returns ? {hasMerchantReturnPolicy:{'@type':'MerchantReturnPolicy',merchantReturnLink:origin+'shipping-returns.html',applicableCountry:(commerce.shipping||[]).map(r=>r.country),returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:14,returnMethod:'https://schema.org/ReturnByMail',returnFees:'https://schema.org/ReturnFeesCustomerResponsibility'}} : {})};
+ return {...(shippingDetails.length ? {shippingDetails} : {}),...(commerce.returns ? {hasMerchantReturnPolicy:{'@type':'MerchantReturnPolicy',merchantReturnLink:origin+'shipping-returns',applicableCountry:(commerce.shipping||[]).map(r=>r.country),returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:14,returnMethod:'https://schema.org/ReturnByMail',returnFees:'https://schema.org/ReturnFeesCustomerResponsibility'}} : {})};
 }

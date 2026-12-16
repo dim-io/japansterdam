@@ -29,7 +29,7 @@ menu.setAttribute('aria-modal', 'true');
 menu.setAttribute('aria-label', 'Menu');
 menu.innerHTML = `<div class="menu__top"><button class="icon-btn" type="button" aria-label="Close menu" data-close-menu>${ICON_CLOSE}</button></div>
 <nav class="menu__links" aria-label="Mobile">${navLinks()}</nav>
-<div class="menu__legal"><a href="${esc(site.instagram)}" data-site="instagram" target="_blank" rel="noopener">Instagram</a><a href="${esc(site.grailed)}" data-site="grailed" target="_blank" rel="noopener">Grailed ↗</a><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping</a></div>`;
+<div class="menu__legal"><a href="${esc(site.instagram)}" data-site="instagram" target="_blank" rel="noopener">Instagram</a><a href="${esc(site.grailed)}" data-site="grailed" target="_blank" rel="noopener">Grailed ↗</a><a href="faq">FAQs</a><a href="shipping-returns">Shipping</a></div>`;
 
 const overlay = document.createElement('div');
 overlay.className = 'overlay';
@@ -132,7 +132,7 @@ async function renderDrawer() {
   const slugs = getBag();
   if (!slugs.length) {
     body.innerHTML = '<p class="drawer__empty">Your bag is empty.</p>';
-    foot.innerHTML = '<a class="btn btn--block" href="shop.html">Continue shopping</a>';
+    foot.innerHTML = '<a class="btn btn--block" href="shop">Continue shopping</a>';
     return;
   }
   const all = await getProducts().catch(() => []);
@@ -146,8 +146,8 @@ async function renderDrawer() {
     <p class="line-item__meta">Size ${esc(p.size)} · ${formatPrice(p.price)}</p>
     <button class="line-item__remove" type="button" data-remove="${esc(p.slug)}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`).join('');
   foot.innerHTML = `<div class="subtotal"><span>Subtotal</span><strong>${formatPrice(total)}</strong></div>
-    <p class="drawer__note"><a href="shipping-returns.html">${shippingNote(Math.round(total*100))}</a></p>
-    <a class="btn btn--primary btn--block" href="checkout.html">Checkout</a>`;
+    <p class="drawer__note"><a href="shipping-returns">${shippingNote(Math.round(total*100))}</a></p>
+    <a class="btn btn--primary btn--block" href="checkout">Checkout</a>`;
 }
 
 let prevCount = bagCount();

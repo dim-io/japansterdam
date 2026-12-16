@@ -21,7 +21,7 @@ export function orderEmailHtml(o,{owner=false,test=false}={}){
  <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows}</table><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;font-size:14px">${total('Subtotal',o.subtotal)}${total('Shipping',o.shipping)}${total(test?'Sample total':'Total paid',o.total,true)}</table>${s.taxNote?'<p style="font-size:12px;line-height:1.5;color:#666">'+lines(s.taxNote)+'</p>':''}
  ${section('Delivery address',[c.name,c.street,c.zip+' '+c.city,c.country].map(esc).join('<br>'))}
  ${owner?section('Customer',esc(c.email)+(c.note?'<br><br>Order note:<br>'+lines(c.note):'')):''}
- ${contact}${policies}${s.returnAddress?section('Return address',lines(s.returnAddress)+'<br><a style="color:#111" href="https://japansterdam.com/returns.html">Submit a withdrawal request</a>'):''}
+ ${contact}${policies}${s.returnAddress?section('Return address',lines(s.returnAddress)+'<br><a style="color:#111" href="https://japansterdam.com/returns">Submit a withdrawal request</a>'):''}
  </td></tr><tr><td style="padding:24px;background:#111;color:#bbb;font-size:11px;line-height:1.8">${esc(s.company)}<br>${lines(s.address)}<br>KvK ${esc(s.kvk)}${s.vat?'<br>VAT ID '+esc(s.vat):''}<br><a href="https://japansterdam.com" style="color:#fff">japansterdam.com</a></td></tr></table></td></tr></table></body></html>`;
 }
 
