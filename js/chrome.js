@@ -1,3 +1,4 @@
+import { shippingStrip } from './shipping.js';
 import { searchFormHTML, searchStyles } from './product-search.js';
 import { newsletterEmbedHTML } from './newsletter.js';
 import { businessFooterHTML } from './business-details.js';
@@ -23,7 +24,7 @@ const current = (href) => (page === href || (page === 'product.html' && href ===
 const navLinks = (cls = '') => NAV.map(([l, h]) => `<a href="${h}"${current(h)}>${l}</a>`).join('');
 
 function headerHTML() {
-  return searchStyles + `<div class="hdr">
+  return searchStyles + `<a class="shipping-strip" href="shipping-returns.html">${shippingStrip}</a><div class="hdr">
   <div class="hdr__left">
     <button class="icon-btn hdr__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open-menu>${ICON_MENU}</button>
     <nav class="hdr__nav" aria-label="Primary">${navLinks()}</nav>

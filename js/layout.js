@@ -1,3 +1,4 @@
+import { shippingNote } from './shipping.js';
 import { initNewsletter } from './newsletter.js';
 import { withRequestTimeout } from './request-timeout.js';
 import { publicBusiness } from './business-details.js';
@@ -145,7 +146,7 @@ async function renderDrawer() {
     <p class="line-item__meta">Size ${esc(p.size)} · ${formatPrice(p.price)}</p>
     <button class="line-item__remove" type="button" data-remove="${esc(p.slug)}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`).join('');
   foot.innerHTML = `<div class="subtotal"><span>Subtotal</span><strong>${formatPrice(total)}</strong></div>
-    <p class="drawer__note">Shipping and the total are shown at checkout before payment.</p>
+    <p class="drawer__note"><a href="shipping-returns.html">${shippingNote(Math.round(total*100))}</a></p>
     <a class="btn btn--primary btn--block" href="checkout.html">Checkout</a>`;
 }
 

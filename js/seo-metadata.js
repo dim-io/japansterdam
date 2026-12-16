@@ -1,3 +1,4 @@
+import { shippingFee } from './shipping.js';
 import { brandPage } from './brand-pages.js';
 const origin = 'https://japansterdam.com/';
 export function productSEOTitle(p) {
@@ -21,7 +22,7 @@ export function publicCommerce(settings = {}) {
  const returns = /within 14 days after the day they receive the item/.test(settings.returnsText||'') && /Return shipping costs are the customer's responsibility/.test(settings.returnsText||'');
  return {shipping, returns};
 }
-export function offerPolicy(commerce = {}) {
- const shippingDetails = (commerce.shipping||[]).map(r=>({'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:r.country},shippingRate:{'@type':'MonetaryAmount',value:(r.cents/100).toFixed(2),currency:'EUR'}}));
+export function offerPolicy(commerce = {}, subtotal = 0) {
+ const shippingDetails = (commerce.shipping||[]).map(r=>({'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:r.country},shippingRate:{'@type':'MonetaryAmount',value:(shippingFee(r,subtotal)/100).toFixed(2),currency:'EUR'}}));
  return {...(shippingDetails.length ? {shippingDetails} : {}),...(commerce.returns ? {hasMerchantReturnPolicy:{'@type':'MerchantReturnPolicy',merchantReturnLink:origin+'shipping-returns.html',applicableCountry:(commerce.shipping||[]).map(r=>r.country),returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:14,returnMethod:'https://schema.org/ReturnByMail',returnFees:'https://schema.org/ReturnFeesCustomerResponsibility'}} : {})};
 }

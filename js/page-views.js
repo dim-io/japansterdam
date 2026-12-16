@@ -1,3 +1,4 @@
+import { shippingTerms } from './shipping.js';
 import {renderSizeGuide} from './size-guide.js';
 import { businessDetailsHTML } from './business-details.js';
 import { responsiveAttrs } from './responsive-images.js';
@@ -47,7 +48,7 @@ const views = {
 </div>`;
   },
   shipping() {
-    return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.shipping.title)}</h1>${blocks(c.shipping.sections)}</div></div>`;
+    return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.shipping.title)}</h1><p>${esc(shippingTerms(c.site?.commerce?.shipping))}</p>${blocks(c.shipping.sections)}</div></div>`;
   },
   privacy() {
     return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.privacy.title)}</h1>${blocks(c.privacy.sections)}</div></div>`;

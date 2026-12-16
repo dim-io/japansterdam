@@ -1,3 +1,4 @@
+import { shippingNote } from '../../js/shipping.js';
 import { matchesProductSearch, searchSummaryHTML } from '../../js/product-search.js';
 import { visibleShopCategories } from '../../js/shop-categories.js';
 // Native HTML shopping. Reuse the payment API; never trust cookie prices or browser totals.
@@ -83,7 +84,7 @@ export async function basicRoute(request,env,loadCatalog){
   const items=cart.map(s=>products.find(p=>p.slug===s&&p.active!==false&&!p.sold)).filter(Boolean);
   if(path==='/bag.html'){
    const removed=items.length!==cart.length;cookies.push(cartCookie(items.map(p=>p.slug)));
-   const body=`<h1 class="page-title">Your bag</h1>${removed?'<p class="basic-message">Pieces that are no longer available have been removed. Your bag does not reserve stock.</p>':''}${items.length?cartSummary(items,token)+`<div class="co-total"><span>Subtotal</span><strong>${euro(items.reduce((n,p)=>n+Math.round(p.price*100),0))}</strong></div><p>Shipping is calculated after choosing your destination. Pieces are reserved when payment begins.</p><a class="btn btn--primary" href="/checkout-basic.html">Continue to checkout</a>`:'<p>Your bag is empty.</p>'}<p><a class="u" href="/shop.html">Continue shopping</a></p>`;
+   const body=`<h1 class="page-title">Your bag</h1>${removed?'<p class="basic-message">Pieces that are no longer available have been removed. Your bag does not reserve stock.</p>':''}${items.length?cartSummary(items,token)+`<div class="co-total"><span>Subtotal</span><strong>${euro(items.reduce((n,p)=>n+Math.round(p.price*100),0))}</strong></div><p><a href="shipping-returns.html">${shippingNote(items.reduce((n,p)=>n+Math.round(p.price*100),0))}</a>. Pieces are reserved when payment begins.</p><a class="btn btn--primary" href="/checkout-basic.html">Continue to checkout</a>`:'<p>Your bag is empty.</p>'}<p><a class="u" href="/shop.html">Continue shopping</a></p>`;
    return secureResponse(await shell(env,request,content,body,'Your bag'),200,cookies);
   }
   // The payment return carries no capability in its URL. It stays in an HttpOnly cookie.

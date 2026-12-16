@@ -651,3 +651,12 @@ img[data-fade]{opacity:1}
 
 /* Rotated lightbox photos use dynamic height only when the browser understands it. */
 @supports(height:100dvh){.lb{--lb-viewport-height:100dvh}}
+
+:root{--strip-h:30px}
+#site-header.site-header{height:calc(var(--header-h) + var(--strip-h));top:calc(-1 * var(--strip-h))}
+.site-header::before{top:var(--strip-h)}
+.shipping-strip{display:flex;height:var(--strip-h);align-items:center;justify-content:center;pointer-events:auto;background:#141413;color:#fffdf6;font-size:11px;letter-spacing:.085em;text-transform:uppercase;font-weight:600;text-decoration:none}
+.shipping-strip:hover,.shipping-note:hover{text-decoration:underline;text-underline-offset:3px}
+.shipping-strip:focus-visible{outline:2px solid white;outline-offset:-3px}
+.shipping-note{display:block;font-size:13px;margin:10px 0 16px;line-height:1.45}
+@media(min-width:768px){.hero{height:calc(100vh - var(--header-h) - var(--strip-h));height:calc(100svh - var(--header-h) - var(--strip-h))}}

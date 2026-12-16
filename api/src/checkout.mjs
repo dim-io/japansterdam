@@ -1,3 +1,4 @@
+import { shippingFee, freeFrom } from '../../js/shipping.js';
 // Hosted payments. Prices, stock and payment state are always server-owned.
 import {orderEmailHtml,orderEmailAttachments,sampleEmailOrder} from './order-email.mjs';
 import {stripeCredentials,stripeSigningSecret,stripeAccountId,stripeSessionPayload,startStripePayment,readStripePayment,stripeWebhookEvent,webhookOrderId,verifyStripeAccount,STRIPE_EVENTS} from './stripe-payments.mjs';
@@ -69,7 +70,7 @@ export async function quote(env,slugs,country,s=undefined){
   const cents=Math.round(Number(p.price)*100);if(!Number.isFinite(cents)||cents<=0||cents>10000000)fail(409,'This piece cannot be purchased online.');
   items.push({slug:p.slug,name:p.name,brand:p.brand,size:p.size,condition:p.condition,conditionNotes:p.conditionNotes,cents,image:p.images?.[0]||''});
  }
- const subtotal=items.reduce((n,p)=>n+p.cents,0);return {items,subtotal,shipping:shipping.cents,total:subtotal+shipping.cents,currency:'EUR'};
+ const subtotal=items.reduce((n,p)=>n+p.cents,0),fee=shippingFee(shipping,subtotal);return {items,subtotal,shipping:fee,total:subtotal+fee,currency:'EUR'};
 }
 async function createPayment(env,o){
  // Same stored body and key on ambiguous retries; never create a second payment for the order.
@@ -195,7 +196,7 @@ export async function commerceRoute(req,env,ctx,{admin=false}={}){
   }
   return null;
  }
- if(path==='/checkout/config'&&method==='GET'){const s=await settings(env);return response({enabled:s.enabled&&s.mode==='live'&&readiness(env,s).ready,provider:s.provider,policyVersion:await hash(JSON.stringify(s)),shipping:s.shipping,company:s.company,kvk:s.kvk,vat:s.vat,address:s.address,email:s.email,phone:s.phone,returnAddress:s.returnAddress,taxNote:s.taxNote,deliveryText:s.deliveryText,returnsText:s.returnsText,privacyText:s.privacyText,termsText:s.termsText});}
+ if(path==='/checkout/config'&&method==='GET'){const s=await settings(env);return response({enabled:s.enabled&&s.mode==='live'&&readiness(env,s).ready,provider:s.provider,policyVersion:await hash(JSON.stringify(s)),shipping:s.shipping.map(r=>({...r,freeFrom:freeFrom(r.country)})),company:s.company,kvk:s.kvk,vat:s.vat,address:s.address,email:s.email,phone:s.phone,returnAddress:s.returnAddress,taxNote:s.taxNote,deliveryText:s.deliveryText,returnsText:s.returnsText,privacyText:s.privacyText,termsText:s.termsText});}
  if(path==='/checkout/quote'&&method==='POST'){const s=await settings(env);if(!s.enabled||!readiness(env,s).ready)fail(503,'Direct payment is not available yet.');const b=await body(req);return response(await quote(env,b.slugs,str(b.country,2).toUpperCase(),s));}
  if(path==='/checkout/orders'&&method==='POST')return createOrder(req,env);
  if(path==='/checkout/status'&&method==='POST'){

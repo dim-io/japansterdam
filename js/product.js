@@ -1,3 +1,4 @@
+import { shippingNote } from './shipping.js';
 import { productSEOTitle, productBreadcrumb, offerPolicy } from './seo-metadata.js';
 import { track } from './statistics.js?v=visitor-insights-3';
 import { responsiveAttrs } from './responsive-images.js';
@@ -72,7 +73,7 @@ if (!p) {
       priceCurrency: 'EUR',
       itemCondition: p.condition === 'New / unworn' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
       availability: p.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-      ...offerPolicy(c.site.commerce),
+      ...offerPolicy(c.site.commerce, Math.round(p.price*100)),
     },
   });
 
@@ -89,7 +90,7 @@ if (!p) {
   <div class="pdp__info">
     <div class="pdp__top"><a class="brand" href="${brandUrl(p.brand)}">${esc(p.brand)}</a><p class="catno">${catNo(p)}</p></div>
     <h1 class="h-block pdp__name">${esc(p.name)}</h1>
-    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>
+    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns.html">${shippingNote(Math.round(p.price*100))}</a>`}
     <dl class="facts">
       <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
       <div><dt>Category</dt><dd><a class="u" href="${esc('shop.html?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
