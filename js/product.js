@@ -1,3 +1,4 @@
+import { missed } from './archive.js';
 import { shippingNote } from './shipping.js';
 import { productSEOTitle, productBreadcrumb, offerPolicy } from './seo-metadata.js';
 import { track } from './statistics.js?v=visitor-insights-3';
@@ -52,7 +53,7 @@ if (!p) {
   const desc = stripHtml(p.description).slice(0, 155);
   setMeta({
     title: productSEOTitle(p),
-    description: `${p.brand} ${p.name}, size ${p.size}, ${formatPrice(p.price)}. ${desc}`.slice(0, 200),
+    description: `${p.brand} ${p.name}, size ${p.size}, ${p.sold?"sold":formatPrice(p.price)}. ${desc}`.slice(0, 200),
     image: p.images[0],
     url: new URL(productUrl(p.slug), 'https://japansterdam.com/').href,
   });
@@ -85,12 +86,12 @@ if (!p) {
   const subject = encodeURIComponent('Question about ' + p.name);
 
   root.innerHTML = `<div class="wrap pdp">
-  <p class="crumbs"><a href="shop">Shop</a> / <a href="${brandUrl(p.brand)}">${esc(p.brand)}</a></p>
+  <p class="crumbs">${p.sold?'<a href="/archive">The Archive</a>':'<a href="shop">Shop</a>'} / <a href="${brandUrl(p.brand)}">${esc(p.brand)}</a></p>
   <div class="gallery" aria-label="Photos of ${esc(p.name)}"><div class="gallery__track" tabindex="0">${slides}</div>${dots}</div>
   <div class="pdp__info">
     <div class="pdp__top"><a class="brand" href="${brandUrl(p.brand)}">${esc(p.brand)}</a><p class="catno">${catNo(p)}</p></div>
     <h1 class="h-block pdp__name">${esc(p.name)}</h1>
-    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns">${shippingNote(Math.round(p.price*100))}</a>`}
+    <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${p.sold?"Sold":formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns">${shippingNote(Math.round(p.price*100))}</a>`}
     <dl class="facts">
       <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
       <div><dt>Category</dt><dd><a class="u" href="${esc('shop?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
@@ -99,7 +100,7 @@ if (!p) {
       <div class="facts__condition"><dt>Condition</dt><dd>${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}</dd></div>
       <div><dt>Ref</dt><dd class="tnum">${catNo(p)}</dd></div>
     </dl>
-    <button class="btn btn--primary btn--block" type="button" id="add-btn"></button>
+    ${p.sold?missed:`<button class="btn btn--primary btn--block" type="button" id="add-btn"></button>`}
     ${p.sold ? '' : `<p class="pdp__once">${esc((c.product && c.product.oneOnly) || '')}</p>`}
     <div class="pdp__desc rich">${descriptionHTML}</div>
     <div id="product-measurements"></div>

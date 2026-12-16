@@ -1,3 +1,5 @@
+import { archiveHTML } from './archive.mjs';
+import { archiveCount } from '../../js/archive.js';
 import { storefrontCopy } from '../../js/brand-spelling.js';
 import {createProductImageRoutes} from '../../js/product-images.js';
 import {serveProductImage} from './product-images.mjs';
@@ -22,10 +24,10 @@ async function catalog(env){
   if(!r.ok)throw Error('Catalogue unavailable');return r.json();
  }));
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
- return [createProductImageRoutes(storefrontCopy(results[0])).products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),commerce:publicCommerce(results[2])}},results[2]];
+ return [createProductImageRoutes(storefrontCopy(results[0])).products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),archiveCount:archiveCount(results[0]),commerce:publicCommerce(results[2])}},results[2]];
 }
 function errorPage(status){return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${status===404?'Piece not found':'Collection temporarily unavailable'} — Japansterdam</title><body><h1>${status===404?'Piece not found':'Collection temporarily unavailable'}</h1><p>${status===404?'This piece is not currently listed.':'Please try again shortly.'}</p><a href="/shop">Back to the shop</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});}
-const canonicalPages=['shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
+const canonicalPages=['archive','shop','journal','product','checkout','checkout-basic','bag','returns','about','contact','faq','shipping-returns','privacy-policy','size-guide',...BRAND_PAGES.map(b=>b.slug)];
 // Keep template filenames internal, including in canonical tags and structured data.
 function publicLinks(html){
  return html.replace(/(["'])(https:\/\/japansterdam\.com\/|\/?)([a-z0-9-]+)\.html(?=[?#"'])/g,
@@ -65,7 +67,7 @@ export default {async fetch(request,env){
   return new Response(null,{status:302,headers:{Location:original,'Cache-Control':'public, max-age=60'}});
  }
  const pages={'/about':'about','/contact':'contact','/faq':'faq','/shipping-returns':'shipping','/privacy-policy':'privacy','/size-guide':'size'};
- const home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop',journal=u.pathname==='/journal';
+ const archive=u.pathname==='/archive',home=u.pathname==='/'||u.pathname==='/index.html',shop=u.pathname==='/shop',journal=u.pathname==='/journal';
  const brand=BRAND_PAGES.find(b=>u.pathname==='/'+b.slug);
  let response;
  if(u.pathname==='/sitemap.xml'){
@@ -73,14 +75,17 @@ export default {async fetch(request,env){
    const [products,content]=await catalog(env);
    response=new Response(sitemapXML(products,content),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}});
   }catch{return errorPage(503);}
- }else if(u.pathname==='/product'||brand||home||shop||journal||pages[u.pathname]){
+ }else if(u.pathname==='/product'||archive||brand||home||shop||journal||pages[u.pathname]){
   try{
    const [products,content]=await catalog(env);
    const token=csrfToken(request);
    const asset=await env.ASSETS.fetch(new Request(u.origin+(home?'/index.html':u.pathname+'.html')));
    if(!asset.ok)throw Error('Template unavailable');
    let html=await asset.text();
-   if(pages[u.pathname]){
+   if(archive){
+    html=html.replace('<div id="archive-root"></div>',()=>archiveHTML(products,u.searchParams));
+    if(!content.site.archiveCount||u.search)html=html.replace('</head>','<meta name="robots" content="noindex,follow"></head>');
+   }else if(pages[u.pathname]){
     html=html.replace('<div id="page-root"></div>',()=>'<div id="page-root" data-server-rendered>'+renderPage(pages[u.pathname],content)+'</div>');
    }else if(journal){
     const page=journalHTML(content,products,u.searchParams.get('story'));
@@ -112,10 +117,18 @@ export default {async fetch(request,env){
     const canonical=new URL(routes.urlFor(p.slug),ORIGIN).href;
     const friendly=new URL(canonical).searchParams.get('p');
     if(u.searchParams.get('p')!==friendly){const redirect=new URL(u);redirect.searchParams.set('p',friendly);return Response.redirect(redirect.href,301);}
+    if(p.sold){
+     const score=x=>x.brand===p.brand?2:x.category===p.category?1:0;
+     const choices=products.filter(x=>!x.sold&&x.slug!==p.slug).sort((a,b)=>score(b)-score(a));
+     const cards=brandCards(products,null,4,0,false,choices);
+     if(cards.count)html=html.replace('id="related" hidden','id="related"').replace('id="related-title"></h2>','id="related-title">You may also like</h2>').replace('id="related-grid"></div>',()=> 'id="related-grid">'+cards.html+'</div>');
+    }
     html=withMeta(html,productMeta(p,canonical),[productSchema(p,canonical,content.site.commerce),productBreadcrumb(p,canonical)]);
     html=html.replace('<div id="pdp-root"></div>',()=>'<div id="pdp-root" data-server-rendered>'+productHTML(p,products,content).replace('<button class="btn btn--primary btn--block" disabled>Loading bag…</button>',()=>addForm(p.slug,token))+'</div>');
    }
    html=html.replace(/(<footer\b[^>]*id="site-footer"[^>]*>)[\s\S]*?<\/footer>/,(_,open)=>open+renderChrome(u.pathname.split('/').pop()||'index.html',content.site).footerHTML()+'</footer>');
+   const chrome=renderChrome(u.pathname.slice(1),content.site);
+   html=html.replace(/(<header\b[^>]*id="site-header"[^>]*>)[\s\S]*?<\/header>/,(_,open)=>open.slice(0,-1)+' data-archive-count="'+content.site.archiveCount+'">'+chrome.headerHTML()+'</header>');
    html=publicLinks(html);
    html=html.replace('</body>',()=>'<script type="application/json" id="jp-page-data">'+jsonScript(clientSnapshot(content,products,u))+'</script></body>');
    html=html.replace(/<link rel="preload" href="https:\/\/japansterdam-api\.sam-jesse\.workers\.dev\/public\/(?:content|products)"[^>]*>/g,'');

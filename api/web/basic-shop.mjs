@@ -24,7 +24,8 @@ export function nativeNavigation(html){
  html=html.replace(/<button\b([^>]*data-open-bag[^>]*)>([\s\S]*?)<\/button>/g,(_,attrs,body)=>`<a${attrs.replace(/\s*type="button"/,'')} href="/bag">${body}</a>`);
  return html.replace(/<noscript><p\b[\s\S]*?<\/noscript>/g,'').replace('</head>','<noscript><style>.filters,.density,.hdr__burger{display:none!important}.basic-navigation{padding:12px var(--pad);display:flex;flex-wrap:wrap;gap:18px;font-size:13px;border-bottom:1px solid #ddd}@media(min-width:900px){.basic-navigation{display:none}}</style></noscript></head>').replace('</header>','</header><noscript><nav class="basic-navigation" aria-label="Navigation"><a href="/shop">Shop</a><a href="/journal">Journal</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/bag">Your bag</a></nav></noscript>');
 }
-export function serverShop(products,params){
+export function serverShop(catalog,params){
+ const products=catalog.filter(p=>!p.sold);
  const query=(params.get('q')||'').trim().slice(0,200);
  const CATS=visibleShopCategories(products);
  const brands=brandOptions(products),category=CATS.includes(params.get('category'))?params.get('category'):'';
@@ -36,7 +37,7 @@ export function serverShop(products,params){
  const select=(name,label,choices,value)=>`<div class="field-sel"><label for="basic-${name}">${label}</label><select class="sel" id="basic-${name}" name="${name}">${choices.map(([v,l])=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
  const options=values=>values.map(v=>[v,v]);
  const form=`<form class="basic-filters" action="/shop" method="get" aria-label="Filter products"><div class="selects">${select('category','Category',[['','All categories'],...options(CATS)],category)}${select('brand','Brand',[['','All brands'],...options(brands)],brand)}${select('size',category==='Footwear'?'Shoe size':'Size / fit',[['','All sizes'],...options(sizes)],size)}${select('sort','Sort',Object.entries(SORTS),sort)}</div><p style="margin:16px 0 24px"><button class="btn btn--primary" type="submit">Apply filters</button> <a class="btn" href="/shop">Clear filters</a></p></form>`;
- return {...brandCards(list,null,Infinity,2,true),summary:searchSummaryHTML(list.length,query,params),form: form.replace('<div class="selects">',hidden('q',query)+'<div class="selects">')};
+ return {...brandCards(catalog,null,Infinity,2,false,list),summary:searchSummaryHTML(list.length,query,params),form: form.replace('<div class="selects">',hidden('q',query)+'<div class="selects">')};
 }
 async function callAPI(env,path,body,request){
  const source=env.SOURCE_FETCH||(env.API_BACKEND?env.API_BACKEND.fetch.bind(env.API_BACKEND):fetch);

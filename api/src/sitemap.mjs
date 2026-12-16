@@ -13,6 +13,7 @@ export function sitemapXML(products, content) {
   const active = createProductImageRoutes(products).products;
   const routes = createProductRoutes(active);
   const entries = new Map(staticPaths.map(path => [new URL(path, origin).href, []]));
+  if(active.some(p=>p.sold))entries.set(origin+'archive',[]);
   const imageURL = value => {
     try {
       const u = new URL(value, origin);

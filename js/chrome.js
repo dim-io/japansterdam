@@ -1,3 +1,4 @@
+import { archiveMenuMinimum } from './archive.js';
 import { shippingStrip } from './shipping.js';
 import { searchFormHTML, searchStyles } from './product-search.js';
 import { newsletterEmbedHTML } from './newsletter.js';
@@ -21,6 +22,7 @@ const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 page = page.replace(/\.html$/, '');
 const NAV = [['Shop', 'shop'], ['Journal', 'journal'], ['About', 'about'], ['Contact', 'contact']];
+if(siteData.archiveCount>=archiveMenuMinimum) NAV.splice(1,0,['Archive','archive']);
 const current = (href) => (page === href || (page === 'product' && href === 'shop') ? ' aria-current="page"' : '');
 const navLinks = (cls = '') => NAV.map(([l, h]) => `<a href="${h}"${current(h)}>${l}</a>`).join('');
 
@@ -51,6 +53,7 @@ function footerHTML() {
       <li><a class="ft-link" href="size-guide">Size Guide</a></li>
       <li><a class="ft-link" href="faq">FAQs</a></li></ul></div>
     <div class="ft__col"><h2>Company</h2><ul>
+      ${siteData.archiveCount>0?'<li><a class="ft-link" href="archive">The Archive</a></li>':''}
       <li><a class="ft-link" href="journal">Journal</a></li>
       <li><a class="ft-link" href="about">About</a></li>
       <li><a class="ft-link" href="contact">Contact</a></li>

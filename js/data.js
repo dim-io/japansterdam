@@ -82,14 +82,14 @@ export function cardHTML(p, options = {}) {
   <div class="card__body">
     <div class="card__top"><p class="card__brand">${esc(p.brand)}</p><p class="card__no">${catNo(p)}</p></div>
     <h3 class="card__name">${esc(cardName(p))}</h3>
-    <p class="card__meta">Size ${esc(p.size)} · ${formatPrice(p.price)}</p>
+    <p class="card__meta">Size ${esc(p.size)}${p.sold?'':' · '+formatPrice(p.price)}</p>
   </div>
 </a>`;
 }
 
 // Same brand first, then same category; available pieces preferred.
 export function related(product, all, n = 4) {
-  const others = all.filter((p) => p.slug !== product.slug);
+  const others = all.filter((p) => !p.sold && p.slug !== product.slug);
   const rank = (list) => [...list].sort((a, b) => byAvailability(a, b) || byNewest(a, b));
   const sameBrand = rank(others.filter((p) => p.brand === product.brand));
   const sameCat = rank(others.filter((p) => p.brand !== product.brand && p.category === product.category));

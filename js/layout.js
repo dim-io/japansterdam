@@ -13,7 +13,7 @@ import { getBag, bagCount, removeFromBag, setBag, onBagChange } from './bag.js?v
 
 import { renderChrome } from './chrome.js?v=business-details-1';
 const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-const { headerHTML, footerHTML, navLinks, ICON_CLOSE, site } = renderChrome(page);
+const { headerHTML, footerHTML, navLinks, ICON_CLOSE, site } = renderChrome(page,{archiveCount:Number(document.getElementById('site-header')?.dataset.archiveCount||0)});
 
 // ---- mount ----
 const header = document.getElementById('site-header');

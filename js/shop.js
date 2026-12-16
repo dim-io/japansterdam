@@ -6,7 +6,8 @@ import './layout.js?v=visitor-insights-3';
 import { getContent, getProducts, byNewest, byAvailability, cardHTML, esc } from './data.js?v=visitor-insights-3';
 import { onBagChange } from './bag.js?v=visitor-insights-3';
 
-const [c, products] = await Promise.all([getContent(), getProducts()]);
+const [c, catalog] = await Promise.all([getContent(), getProducts()]);
+const products=catalog.filter(p=>!p.sold);
 const CATS = visibleShopCategories(products);
 const SORTS = { curated: 'Curated selection', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low' };
 

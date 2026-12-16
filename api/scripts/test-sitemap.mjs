@@ -22,7 +22,8 @@ test('sitemap follows public visibility and canonical route collisions, includin
   assert.ok(xml.includes('journal?story=fabric%20%26%20fit'));
   for (const privateText of ['secret','private-shirt','draft-story','not-yet-published']) assert.ok(!xml.includes(privateText));
   assert.ok(!xml.includes('lastmod'));
-  assert.equal((xml.match(/<loc>/g)||[]).length,staticPaths.length+3);
+  assert.equal((xml.match(/<loc>/g)||[]).length,staticPaths.length+4);
+  assert.ok(xml.includes('<loc>https://japansterdam.com/archive</loc>'));
 });
 test('sitemap reads current CMS data on every request and responds as XML', async () => {
   let items=products;
