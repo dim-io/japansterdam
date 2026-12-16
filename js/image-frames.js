@@ -4,6 +4,8 @@ export function imageRotation(product, url) {
   return [90, 180, 270].includes(rotation) ? rotation : 0;
 }
 export function imageFrameStyle(product, url) {
+  // Keep the entire Evisu model visible in both 4:5 views.
+  if (/(?:-photo-304d355a00026bee|\/278428dd-1dd7-41ed-a955-3b9b1e120a6a)\.jpg(?:\?|$)/.test(url)) return 'object-fit:contain;object-position:center;background:var(--stone)';
   const frame = product.imageFrames?.find((f) => f.url === url);
   const coordinate = (v) => Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 50;
   const rotation = imageRotation(product, url);
