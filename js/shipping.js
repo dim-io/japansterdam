@@ -1,5 +1,5 @@
 const eu = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' '));
-const nl = 10000, other = 20000;
+const nl = 10000, other = 25000;
 export function freeFrom(country) {
   return country==='NL' ? nl : eu.has(country) ? other : null;
 }
