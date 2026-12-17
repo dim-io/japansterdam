@@ -1,3 +1,4 @@
+import {deadstockBadge} from './deadstock.js';
 import { cardName, storefrontCopy } from './brand-spelling.js';
 import {createProductImageRoutes, productImageAlt} from './product-images.js';
 import { responsiveAttrs } from './responsive-images.js';
@@ -75,7 +76,7 @@ export function cardHTML(p, options = {}) {
   const img1 = p.images[0], img2 = p.images[1];
   return `<a class="card${p.sold ? ' card--sold' : ''}" href="${productUrl(p.slug)}">
   <div class="card__media">
-    ${p.sold ? '<span class="tag-sold">Sold</span>' : inBag(p.slug) ? '<span class="tag-bag">In bag</span>' : ''}
+    ${p.sold ? '<span class="tag-sold">Sold</span>' : inBag(p.slug) ? '<span class="tag-bag">In bag</span>' : deadstockBadge(p)}
     <img style="${imageFrameStyle(p, img1)}" src="${esc(img1)}"${responsiveAttrs(img1)} alt="${esc(altFor(p, 0))}" width="960" height="1200" loading="${options.eager ? 'eager' : 'lazy'}"${options.priority ? ' fetchpriority="high"' : ''} decoding="async" data-fade>
     ${img2 ? `<img class="alt" style="${imageFrameStyle(p, img2)}" data-card-src="${esc(img2)}"${responsiveAttrs(img2).replace(/ (srcset|sizes)=/g, ' data-card-$1=')} alt="" width="960" height="1200" decoding="async">` : ''}
   </div>

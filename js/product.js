@@ -1,3 +1,4 @@
+import {deadstockBadge, isDeadstock} from './deadstock.js';
 import { missed } from './archive.js';
 import { shippingNote } from './shipping.js';
 import { productSEOTitle, productBreadcrumb, offerPolicy } from './seo-metadata.js';
@@ -97,7 +98,7 @@ if (!p) {
       <div><dt>Category</dt><dd><a class="u" href="${esc('shop?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
       <div><dt>Label size</dt><dd><a class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
       ${productFitsLike(p).length ? `<div><dt>Fits like</dt><dd>${productFitsLike(p).map(size => `<a class="u" href="${esc(productSizeUrl(p, size))}">${esc(size)}</a>`).join(' / ')}</dd></div>` : ''}
-      <div class="facts__condition"><dt>Condition</dt><dd>${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}</dd></div>
+      <div class="facts__condition"><dt>Condition</dt><dd>${isDeadstock(p) ? deadstockBadge(p) + '<p class="condition-notes">Unworn, with original tags attached.</p>' : `${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}`}</dd></div>
       <div><dt>Ref</dt><dd class="tnum">${catNo(p)}</dd></div>
     </dl>
     ${p.sold?missed:`<button class="btn btn--primary btn--block" type="button" id="add-btn"></button>`}

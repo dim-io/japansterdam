@@ -1,3 +1,4 @@
+import {isDeadstock} from '../../js/deadstock.js';
 import {liveStories,articleBody} from './editorial.mjs';
 import {createProductRoutes} from '../../js/product-urls.js';
 // Send the browser only the content needed on this document. Every navigation
@@ -17,7 +18,7 @@ export function clientSnapshot(content,products,url){
   if(p.slug===product?.slug)return p;
   const {description,measurements,conditionNotes,...card}=p;
   const images=(p.images||[]).slice(0,2);
-  return {...card,images,...(p.imageFrames?{imageFrames:p.imageFrames.filter(f=>images.includes(f.url))}:{})};
+  return {...card,...(isDeadstock(p)?{deadstock:true}:{}),images,...(p.imageFrames?{imageFrames:p.imageFrames.filter(f=>images.includes(f.url))}:{})};
  });
  return {content:publicContent,products:compactProducts};
 }
