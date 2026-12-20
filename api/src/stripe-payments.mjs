@@ -17,6 +17,12 @@ export async function verifyStripeAccount(env, mode) {
   if (!stripeAccountId(env, mode) || account.id !== stripeAccountId(env, mode)) throw error(503, 'Stripe account does not match the configured account ID.');
   return {id:account.id,country:account.country,chargesEnabled:account.charges_enabled===true,payoutsEnabled:account.payouts_enabled===true,detailsSubmitted:account.details_submitted===true};
 }
+export function checkoutItemName(item) {
+  const name = String(item.name || '').trim();
+  const brand = String(item.brand || '').trim();
+  const lower = name.toLowerCase(), prefix = brand.toLowerCase();
+  return !brand || lower === prefix || lower.startsWith(prefix + ' ') ? name : (brand + ' ' + name).trim();
+}
 export function stripeSessionPayload({id, time, items, shipping, customer, site, returnPath='/checkout#order='+id}) {
   // Store this complete payload before the first request; retries use identical parameters.
   const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), n=>String.fromCharCode(97+n%26)).join('');
@@ -24,7 +30,7 @@ export function stripeSessionPayload({id, time, items, shipping, customer, site,
     integration_identifier:'japansterdam_'+suffix,
     success_url:site+returnPath,cancel_url:site+returnPath,
     customer_email:customer.email,shipping_address_collection:{allowed_countries:[customer.country]},
-    line_items:items.map(item=>({quantity:1,price_data:{currency:'eur',unit_amount:item.cents,product_data:{name:(item.brand+' '+item.name).slice(0,250),description:('Size '+item.size+' · '+item.condition).slice(0,250),metadata:{slug:item.slug}}}})),
+    line_items:items.map(item=>({quantity:1,price_data:{currency:'eur',unit_amount:item.cents,product_data:{name:checkoutItemName(item).slice(0,250),description:('Size '+item.size+' · '+item.condition).slice(0,250),metadata:{slug:item.slug}}}})),
     shipping_options:[{shipping_rate_data:{type:'fixed_amount',display_name:'Tracked shipping',fixed_amount:{amount:shipping,currency:'eur'}}}],
     payment_intent_data:{metadata:{order_id:id}},adaptive_pricing:{enabled:false},automatic_tax:{enabled:false},
     expires_at:Math.floor(time/1000)+3600};

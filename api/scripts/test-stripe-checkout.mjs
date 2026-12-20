@@ -127,3 +127,9 @@ test('existing Stripe orders keep their provider after changing settings; disput
  assert.equal(f.db.prepare('SELECT chargeback FROM orders WHERE id=?').get(order.id).chargeback,10000);
  await assert.rejects(commerceRoute(new Request('https://api.example.test/admin/orders/'+order.id,{method:'POST',body:JSON.stringify({action:'ship'})}),f.env,null,{admin:true}),/Only a paid live order/);
 });
+
+import {checkoutItemName} from '../src/stripe-payments.mjs';
+test('Stripe and receipt titles include a brand once, preserving catalogue spelling',()=>{
+ assert.equal(checkoutItemName({brand:'BEAMS Plus',name:'BEAMS PLUS Adventure Jacket'}),'BEAMS PLUS Adventure Jacket');
+ assert.equal(checkoutItemName({brand:'Needles',name:'Archive jacket'}),'Needles Archive jacket');
+});

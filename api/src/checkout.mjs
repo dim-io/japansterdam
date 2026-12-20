@@ -1,7 +1,7 @@
 import { shippingFee, freeFrom } from '../../js/shipping.js';
 // Hosted payments. Prices, stock and payment state are always server-owned.
 import {orderEmailHtml,orderEmailAttachments,sampleEmailOrder} from './order-email.mjs';
-import {stripeCredentials,stripeSigningSecret,stripeAccountId,stripeSessionPayload,startStripePayment,readStripePayment,stripeWebhookEvent,webhookOrderId,verifyStripeAccount,STRIPE_EVENTS} from './stripe-payments.mjs';
+import {checkoutItemName,stripeCredentials,stripeSigningSecret,stripeAccountId,stripeSessionPayload,startStripePayment,readStripePayment,stripeWebhookEvent,webhookOrderId,verifyStripeAccount,STRIPE_EVENTS} from './stripe-payments.mjs';
 const orderProvider=o=>JSON.parse(o.policy).provider||'mollie';
 export class CheckoutError extends Error { constructor(status,message){super(message);this.name='CheckoutError';this.status=status;} }
 const fail=(status,message)=>{throw new CheckoutError(status,message);};
@@ -118,7 +118,7 @@ async function enqueue(env,o,kind,to,subject,text,extra={}){
  if(o.mode!=='live')return;
  await sql(env,"INSERT OR IGNORE INTO order_messages(order_id,kind,payload,created_at) VALUES (?,?,?,?)",o.id,kind,JSON.stringify({from:env.ORDER_EMAIL_FROM,to:[to],subject,text,...extra}),now()).run();
 }
-function receipt(o){const s=JSON.parse(o.policy),c=JSON.parse(o.customer);return ['Japansterdam — order JPN-'+o.id,'Payment received. Thank you, '+c.name+'.','',...JSON.parse(o.items).map(p=>`${p.brand} ${p.name} / Size ${p.size} / €${money(p.cents)}\nCondition: ${p.condition}. ${p.conditionNotes||''}`),'',`Subtotal: €${money(o.subtotal)}`,`Shipping: €${money(o.shipping)}`,`Total paid: €${money(o.total)}`,s.taxNote,'',c.name,c.street,c.zip+' '+c.city,c.country,'',s.company,s.address,'KvK '+s.kvk,s.vat?'VAT ID '+s.vat:'',s.email,s.phone||'','',s.deliveryText,'',s.termsText,'',s.returnsText,'Return address: '+s.returnAddress,'Withdraw online: https://japansterdam.com/returns','',s.privacyText].join('\n');}
+function receipt(o){const s=JSON.parse(o.policy),c=JSON.parse(o.customer);return ['Japansterdam — order JPN-'+o.id,'Payment received. Thank you, '+c.name+'.','',...JSON.parse(o.items).map(p=>`${checkoutItemName(p)} / Size ${p.size} / €${money(p.cents)}\nCondition: ${p.condition}. ${p.conditionNotes||''}`),'',`Subtotal: €${money(o.subtotal)}`,`Shipping: €${money(o.shipping)}`,`Total paid: €${money(o.total)}`,s.taxNote,'',c.name,c.street,c.zip+' '+c.city,c.country,'',s.company,s.address,'KvK '+s.kvk,s.vat?'VAT ID '+s.vat:'',s.email,s.phone||'','',s.deliveryText,'',s.termsText,'',s.returnsText,'Return address: '+s.returnAddress,'Withdraw online: https://japansterdam.com/returns','',s.privacyText].join('\n');}
 async function queuePaidMail(env,o){
  const s=JSON.parse(o.policy),c=JSON.parse(o.customer);
  await enqueue(env,o,'receipt',c.email,'Your Japansterdam order — JPN-'+o.id,receipt(o),{html:orderEmailHtml(o),attachments:orderEmailAttachments(),reply_to:s.email});
