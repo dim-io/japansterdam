@@ -5,10 +5,19 @@ const API = 'https://japansterdam-api.sam-jesse.workers.dev';
 export const IMAGE_WIDTHS = [320, 480, 768, 960];
 const namePart = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// FNV-1a 64 in two 32-bit words. Keep every existing public photo URL.
+// Prime = 2^40 + 435. The low product fits exactly in a JS number.
+const encoder = new TextEncoder();
 function imageID(value) {
-  let hash = 14695981039346656037n;
-  for (const byte of new TextEncoder().encode(value)) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 1099511628211n);
-  return hash.toString(16).padStart(16, '0');
+  let hi = 0xcbf29ce4, lo = 0x84222325;
+  const bytes = /[^\x00-\x7f]/.test(value) ? encoder.encode(value) : null;
+  for (let i = 0, n = bytes ? bytes.length : value.length; i < n; i++) {
+    lo = (lo ^ (bytes ? bytes[i] : value.charCodeAt(i))) >>> 0;
+    const product = lo * 435;
+    hi = (Math.imul(hi, 435) + (lo << 8) + Math.floor(product / 4294967296)) >>> 0;
+    lo = product >>> 0;
+  }
+  return hi.toString(16).padStart(8, '0') + lo.toString(16).padStart(8, '0');
 }
 export function productImageSource(src) {
   try {
@@ -36,13 +45,15 @@ export function productImageVariant(src, width) {
 export function createProductImageRoutes(products) {
   const byID = new Map();
   const items = products.filter(p => p.active !== false).map(p => {
+    const brand = namePart(p.brand), name = namePart(p.name);
+    const full = brand && name !== brand && !name.startsWith(brand + '-') ? brand + '-' + name : name;
+    const stem = (full || 'japanese-garment').slice(0, 90).replace(/-+$/, '');
     const aliases = new Map();
     const images = (p.images || []).map(src => {
-      const source = productImageSource(src);
+      const source = typeof src === 'string' && src.startsWith(API + '/img/products/') &&
+        /^[\w-][\w.-]*\.(?:jpe?g|png|webp)$/i.test(src.slice(API.length + 14)) && !src.includes('..')
+        ? {href: src, pathname: src.slice(API.length)} : productImageSource(src);
       if (!source) return src;
-      const brand = namePart(p.brand), name = namePart(p.name);
-      const full = brand && name !== brand && !name.startsWith(brand + '-') ? brand + '-' + name : name;
-      const stem = (full || 'japanese-garment').slice(0, 90).replace(/-+$/, '');
       // A stable source ID preserves links after reordering or renaming a piece.
       const id = imageID(String(p.slug || '') + '|' + source.href);
       const path = '/images/products/' + stem + '-photo-' + id + source.pathname.match(/\.[^.]+$/)[0].toLowerCase();
@@ -61,3 +72,4 @@ export function productImageAlt(p, index) {
   // Image order is editable: do not claim a hanger, model or detail view without evidence.
   return subject + ' — photo ' + (index + 1);
 }
+

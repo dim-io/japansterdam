@@ -1,3 +1,4 @@
+import { publicCache, rememberImages } from './public-cache.mjs';
 import {createProductImageRoutes, parseProductImageURL} from '../../js/product-images.js';
 import {imageVariant} from '../../js/responsive-images.js';
 const API = 'https://japansterdam-api.sam-jesse.workers.dev';
@@ -7,12 +8,19 @@ export async function serveProductImage(request, env) {
   if (!parsed) return fail(404);
   const source = env.SOURCE_FETCH || (env.API_BACKEND ? env.API_BACKEND.fetch.bind(env.API_BACKEND) : fetch);
   try {
-    // Only the product catalogue is needed; do not load checkout/content for every image.
-    const result = await source(API + '/public/products', {signal:AbortSignal.timeout(5000), headers:{Accept:'application/json'}});
-    if (!result.ok) return fail(503);
-    const products = await result.json();
-    if (!Array.isArray(products)) return fail(503);
-    const item = createProductImageRoutes(products).byID.get(parsed.id);
+    const cache = publicCache(env), started = Date.now();
+    let item = cache.images?.expires > started && cache.images.byID.get(parsed.id);
+    if (!item) {
+      // A new upload must work immediately, even before the next page refresh.
+      const result = await source(API + '/public/products', {signal:AbortSignal.timeout(5000), headers:{Accept:'application/json'}});
+      if (!result.ok) return fail(503);
+      const products = await result.json();
+      if (!Array.isArray(products)) return fail(503);
+      const {byID} = cache.images?.started >= started && cache.images.byID.has(parsed.id)
+        ? cache.images : createProductImageRoutes(products);
+      rememberImages(cache, byID, started);
+      item = byID.get(parsed.id);
+    }
     if (!item) return fail(404);
     const canonical = parsed.width ? item.path.replace(/\.[^.]+$/, '-' + parsed.width + '.webp') : item.path;
     if (parsed.path !== canonical) return new Response(null, {status:301, headers:{Location:canonical,'Cache-Control':'public, max-age=300'}});
@@ -38,3 +46,4 @@ export async function serveProductImage(request, env) {
     return out;
   } catch { return fail(503); }
 }
+

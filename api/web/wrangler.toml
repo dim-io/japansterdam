@@ -19,3 +19,6 @@ not_found_handling = "404-page"
 [[services]]
 binding = "API_BACKEND"
 service = "japansterdam-api"
+
+[version_metadata]
+binding = "WEB_VERSION"
