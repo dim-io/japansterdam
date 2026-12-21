@@ -12,7 +12,8 @@ export async function accountingRoute(req,env,user){
  if(path===''&&method==='GET'){
   const entries=await list(env),s=await settings(env),year=Number(u.searchParams.get('year')||new Date().getUTCFullYear());if(!Number.isInteger(year)||year<2000||year>2100)fail('Ongeldig jaar.');
   const docs=(await q(env,'SELECT id,entry_id,name,mime,bytes,sha256,created_at FROM accounting_documents ORDER BY created_at').all()).results;
-  return response({settings:s,entries,documents:docs,summary:bookView(entries,s,year)});
+  const turnoverOrders=u.searchParams.get('meters')==='1'?(await q(env,`SELECT id,mode,status,paid_at AS paidAt,total,refunded,chargeback,json_extract(customer,'$.country') AS country FROM orders WHERE mode='live' AND status='paid' AND paid_at>=? AND paid_at<?`,Date.UTC(year-1,0,1,-1),Date.UTC(year+1,0,1,-1)).all()).results:undefined;
+  return response({settings:s,entries,turnoverOrders,documents:docs,summary:bookView(entries,s,year)});
  }
  if(path==='/settings'&&method==='PUT'){
   const s=cleanSettings(await body(req)),old=await settings(env);

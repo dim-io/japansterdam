@@ -1,13 +1,14 @@
+import {meters} from './turnover.js';
 // Private management accounts. No accounting data is copied into public products.
 export async function accountingView({root,h,api,toast,products,setDirty}) {
- const year=new Date().getFullYear();let data,section='overview',edit=null,reportYear=year;
+ const year=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Europe/Amsterdam'}).format(Date.now()));let data,section='overview',edit=null,reportYear=year;
  const euro=c=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format((c||0)/100);
  const labels={purchase:'Inkoop',sale:'Verkoop',refund:'Terugbetaling',expense:'Zakelijke kosten'};
  const stateName={draft:'Concept',posted:'Geboekt',void:'Vervallen'};
  const money=(v)=>{const s=String(v||'0').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error('Gebruik bedragen zoals 45,00, zonder duizendtallen.');const [a,b='']=s.split('.');return Number(a)*100+Number(b.padEnd(2,'0'));};
  const amount=c=>(c/100).toFixed(2).replace('.',',');
  const download=(name,body,type)=>{const u=URL.createObjectURL(new Blob([body],{type}));const a=h('a',{href:u,download:name,class:'btn btn--primary'},'Download '+name);const box=h('section',{class:'item',role:'status'},h('p',{},'Bestand gereed. Klik hieronder om het te bewaren.'),a);root.append(box);box.scrollIntoView({block:'nearest'});setTimeout(()=>{URL.revokeObjectURL(u);box.remove();},300000);};
- async function refresh(){data=await api('/admin/accounting?year='+reportYear);paint();}
+ async function refresh(){data=await api('/admin/accounting?year='+reportYear+'&meters=1');paint();}
  function field(label,name,value='',type='text',required=false){return h('label',{class:'field'},h('span',{},label),h('input',{name,type,value,required,...(type==='text'&&/Cents$/.test(name)?{inputmode:'decimal'}:{})}));}
  function select(label,name,value,options){return h('label',{class:'field'},h('span',{},label),h('select',{name},options.map(([v,n])=>h('option',{value:v,selected:v===value},n))));}
  const euros=(label,name,value=0)=>field(label,name,amount(value));
@@ -28,7 +29,8 @@ export async function accountingView({root,h,api,toast,products,setDirty}) {
   el.append(h('h2',{},'Administratie Japansterdam'),y,warning('Dit is je inkoop-, voorraad- en verkoopadministratie. Bedragen en resultaat zijn vóór eventuele btw-correcties, inkomstenbelasting en eigen tijd; geen automatische btw-aangifte of definitieve jaarrekening.'));
   const values=[['Verkoopomzet na terugbetalingen',s.revenue],['Kostprijs verkochte stukken',s.costOfSales],['Verkoopkosten',s.sellingCosts],['Overige zakelijke kosten',s.expenses],['Resultaat vóór belastingen',s.resultBeforeTaxes],['Voorraadwaarde per 31 december',s.inventoryValue],['Inkopen dit jaar',s.purchases],['Betaalde bedragen toegerekend aan boekjaar',s.cashMovement]];
   el.append(h('div',{class:'acc-metrics'},values.map(([n,c])=>h('div',{class:'acc-metric'},h('span',{},n),h('strong',{},euro(c))))));
-  const kor=data.settings;el.append(h('section',{class:'item'},h('h3',{},'KOR — omzetgrens €20.000 per kalenderjaar'),h('p',{},kor.korStatus==='confirmed'?`Bevestigde ingangsdatum: ${kor.korStart}${kor.korEnd?' · einddatum '+kor.korEnd:''}`:'Aangevraagd — nog geen bevestigde ingangsdatum vastgelegd.'),h('p',{},`Geregistreerde relevante jaaromzet: ${euro(s.korTurnover)} · ruimte tot grens: ${euro(s.korRemaining)}`),warning('Dit overzicht telt volledige verkoopbedragen inclusief doorberekende verzending, vóór aftrek van platformkosten. Voeg eventuele andere relevante ondernemingsomzet toe in Instellingen. Buitenlandse omzet en uitzonderingen moeten worden gecontroleerd.'),...(s.korExceeded?[warning('LET OP: de geregistreerde omzet heeft €20.000 overschreden. Controleer direct de KOR en de grensoverschrijdende verkoop met je boekhouder. Dit scherm verandert je checkout niet.')]:[])));
+  el.append(meters(h,api,reportYear,data));
+  if(data.settings.korStatus==='confirmed')el.append(h('p',{},'KOR vanaf '+data.settings.korStart+(data.settings.korEnd?' tot '+data.settings.korEnd:'')));
   const missing=data.entries.filter(e=>e.state==='posted'&&!data.documents.some(d=>d.entry_id===e.id));
   el.append(h('p',{},`${s.drafts} concepten · ${missing.length} geboekte regels zonder bewijsstuk · ${data.entries.filter(e=>e.state==='posted'&&!e.data.reconciled).length} regels nog niet met betaling gecontroleerd.`));
   for(const w of s.warnings)el.append(warning(w));
