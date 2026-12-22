@@ -200,6 +200,20 @@ export async function commerceRoute(req,env,ctx,{admin=false}={}){
   }
   if(path==='/admin/checkout/stripe-check'&&method==='GET'){const s=await settings(env);return response({account:await verifyStripeAccount(env,s.mode)});}
   if(path==='/admin/checkout/test'&&method==='POST')return createOrder(req,env,{test:true});
+  if(path==='/admin/checkout/tracking-test'&&method==='POST'){
+   const s=await settings(env);
+   if(!env.RESEND_API_KEY||!env.ORDER_EMAIL_FROM||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))fail(400,'Configure the verified sender and save your contact email first.');
+   const input=await body(req);
+   if(input.email!==s.email)fail(409,'Contact address changed. Refresh first.');
+   const url='https://japansterdam.com/shipping-returns',id='TEST-001',number='TEST123456789NL';
+   const message={from:env.ORDER_EMAIL_FROM,to:[s.email],reply_to:s.email,
+    subject:'[TEST] Your Japansterdam order is on its way — JPN-'+id,
+    text:'Hi Sam,\n\nYour order JPN-'+id+' has shipped from Amsterdam.\n\nTracking number: '+number+'\n\nTrack your parcel: '+url+'\n\nQuestions? Just reply to this email.\n\nSam — Japansterdam',
+    html:trackingHtml('Sam',id,url,number),attachments:orderEmailAttachments()};
+   const result=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'tracking-preview-'+Math.floor(now()/300000)},body:JSON.stringify(message)});
+   if(!result.ok)fail(502,'Email provider did not accept the tracking test.');
+   return response({ok:true});
+  }
   if(path==='/admin/checkout/email-test'&&method==='POST'){
    const s=await settings(env);if(!env.RESEND_API_KEY||!env.ORDER_EMAIL_FROM||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))fail(400,'Configure the verified sender and save your contact email first.');
    const r=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'owner-email-test-'+Math.floor(now()/60000)},body:JSON.stringify({from:env.ORDER_EMAIL_FROM,to:[s.email],subject:'Japansterdam checkout — email test',reply_to:s.email,text:'Japansterdam — TEST EMAIL. This is a sample order confirmation. No payment has been taken and no garment has been purchased.\n\n'+receipt(sampleEmailOrder(s)).replace('Payment received. Thank you, Sample customer.','Sample only — no payment received.').replace('Total paid:','Sample total:'),html:orderEmailHtml(sampleEmailOrder(s),{test:true}),attachments:orderEmailAttachments()})});

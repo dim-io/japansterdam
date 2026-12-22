@@ -68,5 +68,6 @@ export async function commerceView({view,root,h,api,toast,products}){
  h('p',{},'Configure your KNAB payout account and business verification in Stripe. Add RESEND_API_KEY and ORDER_EMAIL_FROM in Cloudflare for your verified confirmation email sender. Review privacy and purchase terms for the providers you actually use.'),
  h('p',{},'Save settings with checkout disabled and payment mode Test. Private test orders do not reserve or sell real inventory and do not send customer emails. Live checkout remains blocked until all required settings are present.'),check,test,
  h('button',{type:'button',class:'btn',onclick:async()=>{try{await api('/admin/checkout/email-test',{method:'POST',body:{}});toast('Test email accepted. Check your contact inbox.');}catch(e){toast(e.message,true);}}},'Send test email to my saved contact address'),
+ h('button',{type:'button',class:'btn',onclick:async e=>{const btn=e.currentTarget;btn.disabled=true;try{await api('/admin/checkout/tracking-test',{method:'POST',body:{email:s.email}});toast('Tracking test accepted for '+s.email+'.');}catch(err){toast(err.message,true);}finally{btn.disabled=false;}}},'Send test tracking email to '+s.email),
  h('p',{},h('a',{href:'../returns.html',target:'_blank',rel:'noopener'},'View withdrawal page ↗'))));
 }
