@@ -4,7 +4,16 @@ import { businessDetailsHTML } from './business-details.js';
 import { responsiveAttrs } from './responsive-images.js';
 const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 export function renderPage(kind,c){
-const blocks = (sections) => sections.map((s) => `<section class="block"><h2>${esc(s.heading)}</h2><p>${esc(s.body)}</p></section>`).join('');
+const blocks = (sections) => sections.map(s=>{
+  let body='<p>'+esc(s.body)+'</p>';
+  const schedule=s.heading==='Dispatch Schedule';
+  if(schedule||s.heading==='Shipping Rates & Estimated Delivery'){
+    const lines=s.body.split(/\r?\n/).filter(Boolean);
+    const bold=t=>esc(t).replace(/Tuesday and Friday|12:00 CET|^(Netherlands|European Union|International \(Outside EU\)):/g,'<strong>$&</strong>');
+    body=(schedule&&lines.length?'<p>'+bold(lines.shift())+'</p>':'')+'<ul style="list-style:disc;padding-inline-start:1.3em;line-height:1.65">'+lines.map(t=>'<li style="margin:.5em 0">'+bold(t)+'</li>').join('')+'</ul>';
+  }
+  return '<section class="block"><h2>'+esc(s.heading)+'</h2>'+body+'</section>';
+}).join('');
 
 const views = {
   about() {
@@ -48,7 +57,7 @@ const views = {
 </div>`;
   },
   shipping() {
-    return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.shipping.title)}</h1><p>${esc(shippingTerms(c.site?.commerce?.shipping))}</p>${blocks(c.shipping.sections)}</div></div>`;
+    return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.shipping.title)}</h1>${c.shipping.sections.some(s=>s.heading==='Shipping Rates & Estimated Delivery')?'':'<p>'+esc(shippingTerms(c.site?.commerce?.shipping))+'</p>'}${blocks(c.shipping.sections)}</div></div>`;
   },
   privacy() {
     return `<div class="page page--text"><div class="wrap"><h1 class="page-title">${esc(c.privacy.title)}</h1>${blocks(c.privacy.sections)}</div></div>`;

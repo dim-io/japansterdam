@@ -39,7 +39,7 @@
   "shop": {
     "title": "Shop",
     "promises": [
-      "Dispatched within 2 business days.",
+      "DISPATCHED EVERY TUESDAY & FRIDAY.",
       "Personally selected pieces.",
       "Detailed photos. Clear descriptions."
     ],
@@ -67,12 +67,16 @@
     "title": "Shipping & Returns",
     "sections": [
       {
-        "heading": "Shipping",
-        "body": "Every order ships from Amsterdam with tracking and is dispatched within 2 business days. We ship worldwide. Shipping costs depend on the destination; you receive the total by email before you pay."
+        "heading": "Shipping & Dispatch",
+        "body": "Every piece is inspected, carefully packed, and shipped from Amsterdam."
       },
       {
-        "heading": "Packing",
-        "body": "Every piece is checked, folded and packed by hand."
+        "heading": "Dispatch Schedule",
+        "body": "We ship twice a week, every Tuesday and Friday.\nOrders placed before 12:00 CET on a dispatch day are shipped the same day.\nOrders placed at or after 12:00 CET, or on any other day, will go out on the next scheduled dispatch day.\nOnce your parcel is on its way, you will receive an email with your tracking number."
+      },
+      {
+        "heading": "Shipping Rates & Estimated Delivery",
+        "body": "Netherlands: Free shipping on orders of €100 or more (1–2 business days after dispatch).\nEuropean Union: Free shipping on orders of €250 or more to supported EU destinations (2–5 business days after dispatch).\nInternational (Outside EU): Shipping is calculated at checkout (5–10 business days after dispatch). Any local customs duties or import taxes are the responsibility of the buyer."
       },
       {
         "heading": "Returns",
