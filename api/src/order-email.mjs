@@ -28,3 +28,7 @@ export function orderEmailHtml(o,{owner=false,test=false}={}){
 export function sampleEmailOrder(settings){
  return {id:'SAMPLE',policy:JSON.stringify(settings),customer:JSON.stringify({name:'Sample customer',email:'sample@example.invalid',street:'Example street 1',zip:'1000 AA',city:'Amsterdam',country:'NL',note:''}),items:JSON.stringify([{brand:'Japansterdam',name:'Sample archive garment',size:'M',condition:'Very good',conditionNotes:'Example condition description.',cents:10000}]),subtotal:10000,shipping:settings.shipping?.find(r=>r.country==='NL')?.cents??0,total:10000+(settings.shipping?.find(r=>r.country==='NL')?.cents??0)};
 }
+
+export function trackingHtml(name,id,url,number){
+ return `<!doctype html><html lang="en"><body style="background:#f3f1ec;margin:0;padding:24px 12px;font:16px/1.6 Arial,sans-serif;color:#151515"><div style="background:white;max-width:540px;margin:auto;padding:28px"><img src="cid:${logoId}" width="240" alt="Japansterdam" style="max-width:100%;height:auto"><p style="font-size:12px;color:#666">ORDER JPN-${esc(id)}</p><h1 style="font-size:25px">Your order is on its way.</h1><p>Hi ${esc(name)},</p><p>Your parcel has shipped from Amsterdam. You can follow its journey using the link below.</p>${number?'<p>Tracking number: <strong>'+esc(number)+'</strong></p>':''}<p><a style="display:inline-block;background:#111;color:white;padding:12px 20px;text-decoration:none" href="${esc(url)}">Track your parcel</a></p><p>Questions about delivery? Just reply to this email.</p><p>Sam<br>Japansterdam</p></div></body></html>`;
+}

@@ -1,6 +1,6 @@
 import { shippingFee, freeFrom } from '../../js/shipping.js';
 // Hosted payments. Prices, stock and payment state are always server-owned.
-import {orderEmailHtml,orderEmailAttachments,sampleEmailOrder} from './order-email.mjs';
+import {trackingHtml,orderEmailHtml,orderEmailAttachments,sampleEmailOrder} from './order-email.mjs';
 import {checkoutItemName,stripeCredentials,stripeSigningSecret,stripeAccountId,stripeSessionPayload,startStripePayment,readStripePayment,stripeWebhookEvent,webhookOrderId,verifyStripeAccount,STRIPE_EVENTS} from './stripe-payments.mjs';
 const orderProvider=o=>JSON.parse(o.policy).provider||'mollie';
 export class CheckoutError extends Error { constructor(status,message){super(message);this.name='CheckoutError';this.status=status;} }
@@ -146,6 +146,29 @@ export async function syncOrder(env,id){
  }else await sql(env,"UPDATE orders SET status=?,updated_at=?,last_sync_at=? WHERE id=? AND status NOT IN ('paid','canceled','expired','failed')",p.status,now(),now(),id).run();
  return rowById(env,id);
 }
+export async function markShipped(env,o,b){
+ if(o.mode!=='live'||o.status!=='paid'||o.refunded||o.chargeback||o.fulfillment!=='unfulfilled')fail(409,'Only an unshipped, paid live order without refunds or disputes can be shipped.');
+ if(!env.RESEND_API_KEY||!env.ORDER_EMAIL_FROM)fail(503,'Configure order email before dispatch.');
+ const raw=str(b.tracking,501),number=str(b.trackingNumber,101);
+ if(!raw||raw.length>500||!/^https:\/\//i.test(raw)||/[\s<>"]/.test(raw))fail(400,'Enter a complete HTTPS tracking link.');
+ let url;try{url=new URL(raw);}catch{fail(400,'Invalid tracking link.');}
+ if(url.username||url.password||url.protocol!=='https:')fail(400,'Use a secure carrier tracking link without credentials.');
+ if(number&&!/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,99}$/.test(number))fail(400,'Check the tracking number.');
+ const c=JSON.parse(o.customer),policy=JSON.parse(o.policy),id=o.id;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))fail(409,'Check customer email before shipping.');
+ const payload=JSON.stringify({from:env.ORDER_EMAIL_FROM,to:[c.email],reply_to:policy.email,subject:'Your Japansterdam order is on its way — JPN-'+id,
+ text:['Hi '+c.name+',','Your order JPN-'+id+' has shipped from Amsterdam.',number?'Tracking number: '+number:'','Track your parcel: '+url.href,'Questions? Just reply to this email.','Sam — Japansterdam'].filter(Boolean).join('\n\n'),
+ html:trackingHtml(c.name,id,url.href,number),attachments:orderEmailAttachments()});
+ // Both statements execute in a single D1 transaction. Only the first dispatch wins.
+ const eligible="id=? AND mode='live' AND status='paid' AND fulfillment='unfulfilled' AND refunded=0 AND chargeback=0 AND NOT EXISTS (SELECT 1 FROM withdrawals WHERE order_id=orders.id)";
+ const [queued]=await env.DB.batch([
+  sql(env,"INSERT INTO order_messages(order_id,kind,payload,created_at) SELECT id,'tracking',?,? FROM orders WHERE "+eligible,payload,now(),id),
+  sql(env,"UPDATE orders SET fulfillment='shipped',tracking=?,updated_at=? WHERE "+eligible,url.href,now(),id)
+ ]);
+ if(!queued.meta.changes)fail(409,'Already shipped or no longer eligible. Refresh orders and check for withdrawals.');
+ try{await sendMessages(env);}catch{/* Scheduled queue worker retries independently. */}
+ return response({ok:true});
+}
 export async function sendMessages(env){
  if(!env.RESEND_API_KEY||!env.ORDER_EMAIL_FROM)return;
  const rows=await env.DB.prepare("SELECT * FROM order_messages WHERE state='queued' AND attempts<5 ORDER BY created_at LIMIT 4").all();
@@ -191,7 +214,7 @@ export async function commerceRoute(req,env,ctx,{admin=false}={}){
     o=await syncOrder(env,id);if(o.mode!=='live'||o.refunded<o.total||b.confirmed!==true)fail(409,'Confirm the returned pieces are received and the full refund is verified first.');
     await env.DB.batch([sql(env,"UPDATE orders SET fulfillment='returned',updated_at=? WHERE id=?",now(),id),sql(env,'DELETE FROM stock_reservations WHERE order_id=?',id)]);return response({ok:true});
    }
-   if(b.action==='ship'){o=await syncOrder(env,id);if(await sql(env,'SELECT 1 FROM withdrawals WHERE order_id=?',id).first())fail(409,'Review the withdrawal request before shipping.');if(o.status!=='paid'||o.mode!=='live'||o.refunded||o.chargeback)fail(409,'Only a paid live order can be shipped.');const tracking=str(b.tracking,500);if(tracking){let link;try{link=new URL(tracking);}catch{fail(400,'Use a full https tracking link');}if(link.protocol!=='https:')fail(400,'Use a full https tracking link');}await sql(env,"UPDATE orders SET fulfillment='shipped',tracking=?,updated_at=? WHERE id=?",tracking,now(),id).run();return response({ok:true});}
+   if(b.action==='ship'){o=await syncOrder(env,id);return await markShipped(env,o,b);}
    fail(400,'Unknown action');
   }
   return null;
