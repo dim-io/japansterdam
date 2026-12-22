@@ -147,7 +147,7 @@ export async function syncOrder(env,id){
  return rowById(env,id);
 }
 export async function markShipped(env,o,b){
- if(o.mode!=='live'||o.status!=='paid'||o.refunded||o.chargeback||o.fulfillment!=='unfulfilled')fail(409,'Only an unshipped, paid live order without refunds or disputes can be shipped.');
+ if(o.mode!=='live'||o.status!=='paid'||o.refunded||o.chargeback||o.fulfillment!=='unfulfilled')fail(409,'Only a paid live order without refunds, disputes or prior dispatch can be shipped.');
  if(!env.RESEND_API_KEY||!env.ORDER_EMAIL_FROM)fail(503,'Configure order email before dispatch.');
  const raw=str(b.tracking,501),number=str(b.trackingNumber,101);
  if(!raw||raw.length>500||!/^https:\/\//i.test(raw)||/[\s<>"]/.test(raw))fail(400,'Enter a complete HTTPS tracking link.');
