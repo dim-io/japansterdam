@@ -146,3 +146,8 @@ async function showPaymentStatus(){
 
 // Initialize only after quote and payment state have been constructed.
 if(location.hash.startsWith('#order='))showPaymentStatus();else render();
+
+if(paymentConfig?.opensAt&&!paymentConfig.enabled&&!location.hash.startsWith('#order=')){
+ const delay=Math.max(0,paymentConfig.opensAt-paymentConfig.serverTime);
+ if(delay<2147483000)setTimeout(()=>{if(!location.hash.startsWith('#order='))location.reload();},delay+150);
+}

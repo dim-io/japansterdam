@@ -27,7 +27,16 @@ export function cleanSettings(input={}){
  s.methods=[...new Set((Array.isArray(input.methods)?input.methods: ['ideal','creditcard']).filter(m=>['ideal','creditcard','bancontact'].includes(m)))];
  return s;
 }
-export async function settings(env){const row=await sql(env,"SELECT data FROM commerce_settings WHERE id='main'").first();return cleanSettings(row?JSON.parse(row.data):{});}
+export const launchAt=Date.parse('2027-01-02T10:00:00+01:00');
+export function applySchedule(raw,at=now()){
+ const s=cleanSettings(raw);
+ if(raw.opensAt===launchAt){
+  s.enabled=at>=launchAt&&s.mode==='live'&&s.provider==='stripe';
+  if(at<launchAt)s.opensAt=launchAt;
+ }
+ return s;
+}
+export async function settings(env){const row=await sql(env,"SELECT data FROM commerce_settings WHERE id='main'").first();return applySchedule(row?JSON.parse(row.data):{});}
 function mollieCredentials(env,mode){return new RegExp('^'+mode+'_[A-Za-z0-9]+$').test(env.MOLLIE_API_KEY||'');}
 function credentials(env,mode,provider='mollie'){return provider==='stripe'?stripeCredentials(env,mode):mollieCredentials(env,mode);}
 export function readiness(env,s){
@@ -193,8 +202,26 @@ export async function commerceRoute(req,env,ctx,{admin=false}={}){
  const u=new URL(req.url),path=u.pathname.replace(/\/$/,''),method=req.method;
  if(admin){
   if(path==='/admin/checkout'&&method==='GET'){const s=await settings(env);return response({settings:s,...readiness(env,s),keyMode:credentials(env,s.mode,s.provider)?s.mode:'missing',stripeWebhookConfigured:!!stripeSigningSecret(env,s.mode),stripeAccountId:stripeAccountId(env,s.mode),stripeEvents:STRIPE_EVENTS,emailConfigured:!!(env.RESEND_API_KEY&&env.ORDER_EMAIL_FROM)});}
+  if(path==='/admin/checkout/schedule'&&method==='POST'){
+   const b=await body(req);
+   if(b.opensAt!==launchAt&&b.opensAt!==null)fail(400,'Unknown opening time.');
+   const row=await sql(env,"SELECT data FROM commerce_settings WHERE id='main'").first();
+   if(!row||now()>=launchAt)fail(409,'Scheduling is not available.');
+   const raw=JSON.parse(row.data),s=cleanSettings(raw);
+   if(s.enabled)fail(409,'Checkout is already enabled.');
+   if(b.opensAt===launchAt){
+    if(s.mode!=='live'||s.provider!=='stripe'||!readiness(env,s).ready)fail(400,'Finish live Stripe checkout setup first.');
+    const a=await verifyStripeAccount(env,'live');
+    if(!a.chargesEnabled||!a.payoutsEnabled||!a.detailsSubmitted)fail(400,'Complete Stripe verification first.');
+    raw.opensAt=launchAt;
+   }else delete raw.opensAt;
+   if(now()>=launchAt)fail(409,'Opening time has passed.');
+   const result=await sql(env,"UPDATE commerce_settings SET data=?,updated_at=? WHERE id='main' AND data=?",JSON.stringify(raw),now(),row.data).run();
+   if(!result.meta.changes)fail(409,'Reload settings and try again.');
+   return response({ok:true});
+  }
   if(path==='/admin/checkout'&&method==='PUT'){
-   const s=cleanSettings(await body(req));if(s.enabled&&(s.mode!=='live'||!readiness(env,s).ready))fail(400,'Finish setup before enabling live checkout: '+readiness(env,s).missing.join(', '));
+   const input=await body(req);const s=cleanSettings(input);if((await settings(env)).opensAt===launchAt&&input.opensAt!==launchAt)fail(409,'Reload scheduled checkout settings.');if(input.opensAt===launchAt){if(now()>=launchAt||s.enabled||s.mode!=="live"||s.provider!=="stripe"||!readiness(env,s).ready||(await settings(env)).opensAt!==launchAt)fail(409,"Reload settings or cancel the scheduled opening before changing payment mode.");s.opensAt=launchAt;}if(s.enabled&&(s.mode!=='live'||!readiness(env,s).ready))fail(400,'Finish setup before enabling live checkout: '+readiness(env,s).missing.join(', '));
    if(s.enabled&&s.provider==='stripe'){const account=await verifyStripeAccount(env,'live');if(!account.chargesEnabled||!account.payoutsEnabled||!account.detailsSubmitted)fail(400,'Complete Stripe business verification and payout setup before enabling checkout.');}
    await sql(env,"INSERT INTO commerce_settings(id,data,updated_at) VALUES ('main',?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at",JSON.stringify(s),now()).run();return response({settings:s,...readiness(env,s)});
   }
@@ -233,7 +260,7 @@ export async function commerceRoute(req,env,ctx,{admin=false}={}){
   }
   return null;
  }
- if(path==='/checkout/config'&&method==='GET'){const s=await settings(env);return response({enabled:s.enabled&&s.mode==='live'&&readiness(env,s).ready,provider:s.provider,policyVersion:await hash(JSON.stringify(s)),shipping:s.shipping.map(r=>({...r,freeFrom:freeFrom(r.country)})),company:s.company,kvk:s.kvk,vat:s.vat,address:s.address,email:s.email,phone:s.phone,returnAddress:s.returnAddress,taxNote:s.taxNote,deliveryText:s.deliveryText,returnsText:s.returnsText,privacyText:s.privacyText,termsText:s.termsText});}
+ if(path==='/checkout/config'&&method==='GET'){const s=await settings(env);return response({opensAt:s.opensAt,serverTime:now(),enabled:s.enabled&&s.mode==='live'&&readiness(env,s).ready,provider:s.provider,policyVersion:await hash(JSON.stringify(s)),shipping:s.shipping.map(r=>({...r,freeFrom:freeFrom(r.country)})),company:s.company,kvk:s.kvk,vat:s.vat,address:s.address,email:s.email,phone:s.phone,returnAddress:s.returnAddress,taxNote:s.taxNote,deliveryText:s.deliveryText,returnsText:s.returnsText,privacyText:s.privacyText,termsText:s.termsText});}
  if(path==='/checkout/quote'&&method==='POST'){const s=await settings(env);if(!s.enabled||!readiness(env,s).ready)fail(503,'Direct payment is not available yet.');const b=await body(req);return response(await quote(env,b.slugs,str(b.country,2).toUpperCase(),s));}
  if(path==='/checkout/orders'&&method==='POST')return createOrder(req,env);
  if(path==='/checkout/status'&&method==='POST'){
