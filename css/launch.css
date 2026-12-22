@@ -3,11 +3,9 @@
 .jp-launch{background:#121211;color:#faf7ef;display:grid;align-items:center;padding:clamp(54px,6vh,90px) clamp(24px,5vw,110px);position:relative;min-width:0}
 .jp-launch__inner{margin:auto;width:100%;max-width:570px;min-width:0}
 .jp-launch__tag,.jp-launch__unit,.jp-launch__browse{font:500 11px/1.5 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.jp-launch__stitches{display:block;flex:0 0 62px;height:20px;background:url('/assets/img/site/header-logo.png') right center / 234px auto no-repeat}
+.jp-launch__stitches i{display:none}
 .jp-launch__tag{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.jp-launch__stitches{display:flex;gap:4px}
-.jp-launch__stitches i{width:16px;height:16px;position:relative}
-.jp-launch__stitches i:before,.jp-launch__stitches i:after{content:'';position:absolute;top:7px;left:-1px;width:19px;height:2px;transform:rotate(40deg);background:#ef413f}
-.jp-launch__stitches i:after{transform:rotate(-40deg)}
 .jp-launch h2{margin:clamp(22px,4vh,44px) 0 0;font:700 clamp(38px,5.25vw,78px)/1.04 var(--display);letter-spacing:-.055em;text-transform:none;color:inherit}
 .jp-launch time{display:block;font:italic 400 clamp(39px,5.8vw,86px)/1.1 var(--serif);letter-spacing:-.035em}
 .jp-launch__clock{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(25px,4vh,46px) 0;padding:20px 0;border-block:1px solid #494946}
