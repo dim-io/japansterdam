@@ -27,3 +27,14 @@
 .jp-launch button:focus-visible,.jp-launch a:focus-visible{outline:2px solid #ef413f;outline-offset:3px}
 @media(min-width:768px){.jp-opening .hero__model>img{position:absolute;inset:0}}
 @media(max-width:767px){.hero.jp-opening{min-height:0}.jp-launch{padding:60px 6vw 38px}.jp-launch h2{font-size:clamp(34px,10.5vw,62px)}.jp-launch time{font-size:clamp(36px,11vw,68px)}.jp-launch__tag{font-size:10px;letter-spacing:.09em}.jp-launch__clock{padding:16px 0}.jp-launch__unit{font-size:9px;letter-spacing:.08em}.jp-launch__browse{margin-top:24px}}
+
+@media(min-width:768px) and (max-height:900px){
+ .hero.jp-opening{min-height:calc(100svh - var(--header-h) - var(--strip-h) - 36px)}
+ .jp-launch{padding-block:36px}
+ .jp-launch h2{margin-top:16px;font-size:min(5.2vw,7.3vh)}
+ .jp-launch time{font-size:min(5.7vw,8.2vh)}
+ .jp-launch__clock{margin:20px 0;padding:14px 0}
+ .jp-launch__clock b{font-size:min(3.8vw,5.5vh)}
+ .jp-launch__browse{margin-top:18px}
+ .jp-launch__intro{margin-bottom:12px}
+}
