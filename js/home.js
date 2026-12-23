@@ -4,7 +4,7 @@ import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-
 import './layout.js?v=visitor-insights-3';
 import { initHomeMotion } from './home-motion.js';
 import { initMarquee } from './marquee.js';
-import { getContent, getProducts, byNewest, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
+import { getContent, getProducts, cardHTML, esc, catNo, productUrl, brandUrl, formatPrice } from './data.js?v=visitor-insights-3';
 
 const [c, products] = await Promise.all([getContent(), getProducts()]);
 const h = c.home;
@@ -39,17 +39,40 @@ cta.textContent = h.collectionCta;
 // The API returns the owner's curated shop order: use its first available
 // pieces for the homepage showcase, rather than independently sorting by date.
 const pick = products.filter((p) => !p.sold).slice(0, 4);
-const newest = [...products].sort(byNewest);
+
 document.getElementById('collection-grid').innerHTML = pick.map(cardHTML).join('');
 
 // brand index
 await new Promise(resolve=>setTimeout(resolve,0));
 document.getElementById('brands-title').textContent = h.brandsTitle || 'Brands';
+// Catalogue numbers can change. Match distinctive title fragments within each brand.
+const previewPicks = [
+  'indigo ainu haori', 'co-ord abstract set', 'patchwork coach jacket',
+  'daido moriyama', 'fair isle down', 'adventure jacquard', 'thompson denim parka',
+  'field parka', 'military parka', 'leafs jacquard', 'worker down shirt',
+  'low basket k', 'sneaker beige', 'star hood mods', 'windrunner',
+  'liner down jacket', 'allover pattern', 'overlined long sleeve',
+  'jean covered jacket', 'disco devil', 'no nukes', 'wool camo duffle',
+  'leopard panel', 'ethnic printed', 'tie-dye hoodie', 'textured knit'
+];
+function previewRank(p) {
+  const title = String(p.name || p.title || '').toLowerCase();
+  const rank = previewPicks.findIndex(fragment => title.includes(fragment));
+  return rank < 0 ? previewPicks.length : rank;
+}
 const byBrand = new Map();
-for (const p of newest) {
+// Keep the curated shop order as tie breaker and fallback for new labels.
+for (const p of products) {
+  const rank = previewRank(p);
   for (const brand of productBrands(p)) {
-    const e = byBrand.get(brand);
-    if (e) e.n++; else byBrand.set(brand, { brand, n: 1, img: p.images[0], frame: imageFrameStyle(p, p.images[0]) });
+    const row = byBrand.get(brand) || { brand, n: 0, img: '', frame: '', rank: Infinity };
+    row.n++;
+    if (!p.sold && p.images?.[0] && rank < row.rank) {
+      row.rank = rank;
+      row.img = p.images[0];
+      row.frame = imageFrameStyle(p, row.img);
+    }
+    byBrand.set(brand, row);
   }
 }
 // The owner's curated shop order also selects the featured brands. Available
@@ -102,7 +125,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
   list.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     const a = e.target.closest('.brand-row');
-    if (!a || !list.contains(a)) return;
+    if (!a || !list.contains(a) || !a.dataset.img) return clearBrandPreview();
     list.querySelector('.is-active')?.classList.remove('is-active');
     a.classList.add('is-active');
     list.classList.add('is-hover');
