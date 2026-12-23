@@ -57,6 +57,19 @@ export function createProductImageRoutes(products) {
       // A stable source ID preserves links after reordering or renaming a piece.
       const id = imageID(String(p.slug || '') + '|' + source.href);
       const path = '/images/products/' + stem + '-photo-' + id + source.pathname.match(/\.[^.]+$/)[0].toLowerCase();
+      // Keep old photo links working while serving the corrected pocket seams.
+      if (p.slug === 'kapital-surf-hoodie-faded-navy') {
+        const view = {ef1b4bd83baeb375: 'hanger', a7098a189453e882: 'model'}[id];
+        if (view) {
+          byID.set(id, {id, path, source: source.href});
+          const corrected = productImageSource('/assets/img/products/kapital-surf-' + view + '-seam-v2.webp');
+          const key = imageID(p.slug + '|' + corrected.href);
+          const url = '/images/products/' + stem + '-photo-' + key + '.webp';
+          aliases.set(src, url);
+          byID.set(key, {id: key, path: url, source: corrected.href});
+          return url;
+        }
+      }
       aliases.set(src, path);
       byID.set(id, {id, path, source: source.href});
       return path;
