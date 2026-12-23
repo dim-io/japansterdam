@@ -58,7 +58,7 @@ export function createProductImageRoutes(products) {
       const id = imageID(String(p.slug || '') + '|' + source.href);
       const path = '/images/products/' + stem + '-photo-' + id + source.pathname.match(/\.[^.]+$/)[0].toLowerCase();
       // Keep old photo links working while serving the corrected pocket seams.
-      if (p.slug === 'kapital-surf-hoodie-faded-navy') {
+      {
         const view = {ef1b4bd83baeb375: 'hanger', a7098a189453e882: 'model'}[id];
         if (view) {
           byID.set(id, {id, path, source: source.href});
