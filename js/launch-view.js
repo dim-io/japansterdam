@@ -14,7 +14,7 @@ export function launchHTML(now){
    ${['Days','Hours','Minutes','Seconds'].map((unit,i)=>'<div><b>'+digits[i]+'</b><span class="jp-launch__unit">'+unit+'</span></div>').join('')}
   </div>
   <p class="jp-launch__intro">Join the newsletter for first looks at new arrivals and the stories behind the pieces.</p>
-  <div class="jp-launch__form"><div class="newsletter-loading" data-newsletter-loading><div class="custom-substack-widget" aria-hidden="true"><div class="csw-container"><div><input type="email" placeholder="Your email address" disabled tabindex="-1"></div><div><button type="button" disabled tabindex="-1">Subscribe</button></div></div></div><span class="sr-only" role="status">Loading newsletter form…</span></div></div>
+  <div class="jp-launch__form" style="min-height:48px"></div>
   <small>Free via <a href="https://japansterdam.substack.com/subscribe" target="_blank" rel="noopener">Substack</a>. Unsubscribe anytime.</small>
   <a class="jp-launch__browse" href="/shop">Explore the collection &nbsp; →</a>
  </div></section>`;
