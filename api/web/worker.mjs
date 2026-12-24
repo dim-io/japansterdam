@@ -1,3 +1,4 @@
+import {renderLaunch} from '../../js/launch-view.js';
 import { publicCache, rememberImages, pageKey, edgeKey, readTemplate, saveTemplate } from './public-cache.mjs';
 import { brandIndex } from './brand-index.mjs';
 import { archiveHTML } from './archive.mjs';
@@ -184,6 +185,7 @@ export default {async fetch(request,env,ctx){
    }
    const token=csrfToken(request);
    if(u.pathname==='/product')html=html.replace('name="csrf" value="JP_FORM_TOKEN"', 'name="csrf" value="'+token+'"');
+   if(home)html=renderLaunch(html,Date.now());
    response=new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Set-Cookie':csrfCookie(token)}});
   }catch{return errorPage(503);}
  }else if(u.pathname==='/returns'){
