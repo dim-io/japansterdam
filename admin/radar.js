@@ -23,9 +23,12 @@ export async function radarView({root,h,read,toast}){
  root.replaceChildren(h('h2',{},'Radar — resultaten van deze proef'),h('p',{},'Je ziet alleen resultaten uit de huidige proef. De backend voegt rondes samen op Vinted-ID; bekeken stukken verdwijnen standaard uit beeld en komen alleen terug na een prijsdaling van minstens 20%. Kleine maten en damesstukken blijven zichtbaar.'),h('details',{class:'radar-score-guide'},h('summary',{},'Hoe werkt de AI-dealscore?'),h('p',{},'1–100 punten om koopkansen te rangschikken: prijs 40, aansluiting bij Japansterdam 25, opgegeven staat 20 en onderbouwing 15. De AI leest advertentietekst; foto’s en authenticiteit worden hiermee niet gecontroleerd. Zonder prijsreferentie is de score terughoudender. Een eigen shopvraagprijs is geen bewezen verkoopwaarde; scores blijven daarom onder 90.'),h('p',{},'Beoordelingen worden in kleine batches opgeslagen binnen een dagbudget. Verversen start geen AI-call. Ontbreekt een beoordeling, dan blijft het stuk zichtbaar. Kies een minimumscore en zet “Ook nog niet beoordeeld” uit om alleen beoordeelde stukken te zien.')),controls,refresh,sortNote,summary,grid,footer);
  const value=radarScore;
  function saveSeen(){try{localStorage.setItem(storage,JSON.stringify(Object.fromEntries([...seen].slice(-3000))));}catch{}}
- function paint(renderCards=true){
+ function visibleRows(){
   const allowed=new Set(selected);const q=query.trim().toLowerCase();
-  const filtered=[...rows.values()].filter(r=>{const prior=seen.get(r.id),priceDrop=Number.isFinite(prior)&&r.currency==='EUR'&&r.price<=prior*.8;return (includeOld||allowed.has(r.brand))&&(!filterBrand||r.brand===filterBrand)&&(!q||(r.title+' '+r.category).toLowerCase().includes(q))&&(max===''||r.currency==='EUR'&&r.price<=Number(max))&&(!onlyUnread||!seen.has(r.id)||priceDrop)&&(!minScore||(minScore==='unrated'?value(r)===null&&r.dealRating?.state!=='not_eligible':value(r)!==null?value(r)>=Number(minScore):includeUnrated&&r.dealRating?.state!=='not_eligible'));});
+  return [...rows.values()].filter(r=>{const prior=seen.get(r.id),priceDrop=Number.isFinite(prior)&&r.currency==='EUR'&&r.price<=prior*.8;return (includeOld||allowed.has(r.brand))&&(!filterBrand||r.brand===filterBrand)&&(!q||(r.title+' '+r.category).toLowerCase().includes(q))&&(max===''||r.currency==='EUR'&&r.price<=Number(max))&&(!onlyUnread||!seen.has(r.id)||priceDrop)&&(!minScore||(minScore==='unrated'?value(r)===null&&r.dealRating?.state!=='not_eligible':value(r)!==null?value(r)>=Number(minScore):includeUnrated&&r.dealRating?.state!=='not_eligible'));});
+ }
+ function paint(renderCards=true){
+  const filtered=visibleRows();
   order.value=sort;
   filtered.sort((a,b)=>compareRadarResults(a,b,sort));
   const unknown=filtered.filter(r=>!Number.isFinite(Date.parse(r.uploadedAt))).length;
@@ -64,8 +67,8 @@ export async function radarView({root,h,read,toast}){
  }
  // Skip a few empty pages automatically; a quiet recent batch need not make
  // the entire history look empty. This reads existing datasets only.
- for(let page=0;page<4;page++){
-  if(!await load()||offset===null||[...rows.values()].filter(r=>selected.includes(r.brand)&&r.currency==='EUR'&&r.price<=100).length>=24)break;
+ for(let page=0;page<8;page++){
+  if(!await load()||offset===null||visibleRows().length>=24)break;
  }
  const timer=setInterval(()=>{
   if(!root.contains(grid)){clearInterval(timer);return;}

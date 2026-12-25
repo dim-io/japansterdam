@@ -44,10 +44,20 @@ export function monitorRow(row,observedAt){
  return item;
 }
 const namesLabel=selection=>selection.map(([brand])=>brand==='Needles'?'Needles / Rebuild by Needles':brand==='ASICS'?'ASICS (Kiko / NOVALIS / Cecilie / JJJJound / HAL)':brand).join(' + ');
-export async function monitorGroup(selection,{token,fetcher=fetch,maxCostUsd=.015,mode='new-only',perBrandLimit=10}={}){
+// Rotate one price check per group every four cycles, inside existing runs.
+export function checkDrops(policy,slot) {
+ const count=policy.brandGroups?.length;
+ return !!policy.continuous && policy.sourceMode==='new-only' && !!count &&
+   Math.floor(slot/count)%4 === (slot%count)%4;
+}
+export async function monitorGroup(selection,{token,fetcher=fetch,checkPriceDrops=false,maxCostUsd=.015,mode='new-only',perBrandLimit=10}={}){
  const input=monitorInput(selection,{mode,perBrandLimit});
+ if(checkPriceDrops && input.monitorMode){
+  input.alertOnPriceDrop=true;
+  input.minPriceDropPct=20;
+ }
  const r=await candidateRun('topapi~vinted-scraper',input,{token,fetcher,maxCostUsd,maxItems:selection.length*perBrandLimit,runLabel:'Japansterdam — '+namesLabel(selection)+(mode==='recent-snapshot'?' · recente selectie':'')});
- const normalized=r.rows.map(row=>monitorRow(row,r.observedAt)).filter(Boolean).map(item=>{
+ const normalized=r.rows.filter(row=>row.change_type!=='price_drop').map(row=>monitorRow(row,r.observedAt)).filter(Boolean).map(item=>{
   // The input uses explicit numeric Vinted brand filters for verified labels.
   // Keep that provenance so generic/mistyped titles do not lose valid results
   // at intake; line restrictions and authenticity checks still run separately.
