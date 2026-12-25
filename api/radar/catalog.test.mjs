@@ -15,3 +15,5 @@ test('same-account radar uses the shop service without broadening the returned f
  let calls=0;const refs=await readCatalog({SHOP_CATALOG_URL,SHOP_API:{fetch:async url=>{assert.equal(url,SHOP_CATALOG_URL);calls++;return Response.json([{name:'Kapital coat',brand:'Kapital',price:300,description:'not needed'}]);}}});
  assert.equal(calls,1);assert.deepEqual(refs,[{name:'Kapital coat',brand:'Kapital',price:300}]);
 });
+
+test('scheduled scan passes global fetch explicitly and still uses binding',async()=>{let calls=0;await readCatalog({SHOP_CATALOG_URL,SHOP_API:{fetch:async()=>{calls++;return Response.json([{name:'Coat',brand:'Kapital',price:300}]);}}},fetch);assert.equal(calls,1);});
