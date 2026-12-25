@@ -3,11 +3,22 @@ import {monitorRow} from './monitor-source.mjs';
 import policy from '../../tools/deal-radar/pilot-v4.json' with {type:'json'};
 if(policy.sourceProvider==='topapi-monitor'){
  const get=async path=>{const r=await fetch('https://api.apify.com/v2'+path,{headers:{Authorization:'Bearer '+process.env.APIFY_TOKEN},redirect:'manual',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Source fixture not available');return r.json();};
- const run=(await get('/actor-runs/jBBagIgBSkMmON5ox')).data;
- if(!/^[a-zA-Z0-9]+$/.test(run?.defaultDatasetId||''))throw Error('Invalid acceptance dataset');
- const rows=await get('/datasets/'+run.defaultDatasetId+'/items?clean=true&format=json&limit=1');
- const item=monitorRow(rows[0]||{},run.finishedAt);
- const report={schemaVerified:!!item,price:typeof item?.price==='number',availability:item?.available===true,condition:!!item?.condition,publication:!!item?.publishedAt,photos:(item?.photoUrls?.length||0)>0};
- console.log(JSON.stringify({report,sourceAvailability:Object.fromEntries(Object.entries(rows[0]||{}).filter(([k])=>/avail|sold|reserved|hidden|can_buy/.test(k)))}));
- if(!Object.values(report).every(Boolean))throw Error('Replacement source schema not verified');
+ // Apify expires historical runs. Verify a recent real listing instead.
+ const runs=(await get('/acts/topapi~vinted-scraper/runs?desc=true&status=SUCCEEDED&limit=200')).data.items;
+ let checked=0, verified=false;
+ for(const run of runs){
+  if(run.status!=='SUCCEEDED'||!run.finishedAt||!/^[a-zA-Z0-9]+$/.test(run.defaultDatasetId||''))continue;
+  if(/Nothing was charged\.|First monitor run:/.test(run.statusMessage||''))continue;
+  if(++checked>20)break;
+  const rows=await get('/datasets/'+run.defaultDatasetId+'/items?clean=true&format=json&limit=60');
+  for(const row of rows){
+   const item=monitorRow(row,run.finishedAt);
+   if(item&&typeof item.price==='number'&&item.available===true&&item.condition&&item.publishedAt&&item.photoUrls?.length){
+    verified=true;break;
+   }
+  }
+  if(verified)break;
+ }
+ if(!verified)throw Error('Replacement source schema not verified');
+ console.log('Verified price, availability, condition, publication and photos on a recent source item');
 }
