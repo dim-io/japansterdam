@@ -120,7 +120,7 @@ export async function scan(env, options = {}) {
       if(reason)intakeDecisions.push({itemId:id,title:item.title,price:item.price,score:null,reason});return !reason;});
   }
   if(policy.researchEnabled) {
-    const previousResearch=await sql(env,'SELECT item_id,state FROM radar_research WHERE pilot_id=?',pilotId).all();
+    const previousResearch=ids.length ? await sql(env,`SELECT item_id,state FROM radar_research WHERE pilot_id=? AND item_id IN (${ids.map(()=>'?').join(',')})`,pilotId,...ids).all() : {results:[]};
     const finished=new Set(previousResearch.results.filter((row)=>['notified','rejected','notification_pending'].includes(row.state)).map((row)=>row.item_id));
     for(const item of items) {
       if(!finished.has(/\/items\/(\d+)/.exec(item.url)?.[1])) {

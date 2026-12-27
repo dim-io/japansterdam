@@ -1,3 +1,4 @@
+import {selectPage,applyPage} from './reweight-sql.mjs';
 // Backfill from already-paid datasets. No new scrape, alert or trial reservation.
 import {pathToFileURL} from 'node:url';
 import {client,TARGET} from './account-migration.mjs';
@@ -14,10 +15,10 @@ export async function bootstrapRatings(env,{query,fetcher=fetch,now=Date.now(),t
  if(env.VISION_FREE_CONFIRMED==='false'||!freePlanDecision({},testPolicy,now).allowed)return {state:'free_plan_not_confirmed'};
  let rescored=0,last='';
  for(;;){
-  const rows=await query("SELECT item_id,input,result FROM radar_deal_ratings WHERE state='scored' AND item_id>? AND COALESCE(json_extract(result,'$.weights'),0)<>5 ORDER BY item_id LIMIT 40",[last]);
+  const rows=await query(selectPage,[last]);
   if(!rows.length)break;
-  const changes=rows.map(row=>[row.item_id,row.result,JSON.stringify(reweight(JSON.parse(row.result),JSON.parse(row.input)))]);
-  const done=await query(`UPDATE radar_deal_ratings AS r SET result=json_extract(j.value,'$[2]') FROM json_each(?) AS j WHERE r.item_id=json_extract(j.value,'$[0]') AND r.result=json_extract(j.value,'$[1]') AND r.state='scored' RETURNING item_id`,[JSON.stringify(changes)]);
+  const changes=rows.map(row=>[row.rid,row.result,JSON.stringify(reweight(JSON.parse(row.result),JSON.parse(row.input))),row.item_id]);
+  const done=await query(applyPage,[JSON.stringify(changes)]);
   rescored+=done.length;last=rows.at(-1).item_id;
  }
  console.log('Reweighted stored ratings:',rescored);
