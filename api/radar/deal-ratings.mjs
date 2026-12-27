@@ -44,6 +44,29 @@ export async function queueDealRatings(env,items,config,products,policy,{now=Dat
  return rows.length;
 }
 
+
+// Keep evidence keys stable: reweight existing model observations without inference.
+export function reweight(result,input){
+ if(result.state!=='scored'||result.weights===5||!result.parts)return result;
+ const cost=input.price+10;
+ const net=input.reference?.low>0?input.reference.low*.85-2:null;
+ const margin=net===null?null:net-cost;
+ const fraction=x=>Math.min(1,Math.max(0,x));
+ const price=margin===null?Math.round(Math.max(0,38-input.price/3)):
+   Math.round(25*fraction(margin/100)+25*fraction(margin/cost/2.4));
+ const parts={price,fit:result.parts.fit,condition:Math.round(result.parts.condition*.75),evidence:Math.min(10,result.parts.evidence)};
+ if(input.brandConflict){parts.price=Math.min(price,5);parts.fit=parts.evidence=0;}
+ const total=()=>Object.values(parts).reduce((a,b)=>a+b,0);
+ if(!input.curatorAllowed||input.available===false){
+  for(const key of ['price','fit','condition','evidence'])parts[key]-=Math.min(parts[key],Math.max(0,total()-35));
+ }
+ const warning=input.brandConflict?'Merkconflict: controleer op namaak.':
+ /\b(fake|replica|replic[a]s|namaak|counterfeit)\b/i.test(input.title+' '+input.description)?'Mogelijke namaak: controleer de advertentie.':null;
+ const note=margin===null?'Geen prijsreferentie, marge onbekend.':('Indicatieve marge €'+Math.round(margin)+' · rendement '+Math.round(100*margin/cost)+'%.');
+ return {...result,weights:5,parts,score:Math.max(1,total()),warning,margin,roi:margin===null?null:margin/cost,
+ reason:[warning,note,result.reason].filter(Boolean).join(' ')};
+}
+
 export function parseRating(value,input){
  const limits={price:40,fit:25,condition:20,evidence:15};
  if(!value||value.id!==input.id||Object.entries(limits).some(([key,max])=>!Number.isInteger(value[key])||value[key]<0||value[key]>max)||typeof value.reason!=='string'||!value.reason.trim())return null;
@@ -55,14 +78,11 @@ export function parseRating(value,input){
  // No photo analysis or sold-market evidence is supplied to this text model.
  parts.evidence=Math.min(parts.evidence,input.photoCount>=2?10:5);
  if(input.brandConflict){parts.fit=0;parts.evidence=0;parts.price=Math.min(parts.price,5);}
- const cap=!input.curatorAllowed||input.available===false?35:input.reference?89:79;
- let excess=Math.max(0,Object.values(parts).reduce((sum,n)=>sum+n,0)-cap);
- for(const key of ['fit','price','evidence','condition']){const remove=Math.min(parts[key],excess);parts[key]-=remove;excess-=remove;}
  const score=Math.max(1,Object.values(parts).reduce((sum,n)=>sum+n,0));
  let reason=text(value.reason,160);
  if(input.brandConflict)reason='De titel noemt een ander merk; controleer eerst het merklabel.';
  if(/\b(authentiek|authentic|guaranteed|gegarandeerd|zeker winst|koop direct)\b|[€$]|\d+\s*%/i.test(reason))reason='Indicatieve selectie op tekst; controleer uitvoering, labels en staat.';
- return {state:'scored',score,parts,reason,confidence:input.reference?'indicatief':'beperkt',basis:'listing_text',referenceBasis:input.reference?'shop_asking':'none',assessedPrice:input.price,version:RATING_VERSION};
+ return reweight({state:'scored',score,parts,reason,confidence:input.reference?'indicatief':'beperkt',basis:'listing_text',referenceBasis:input.reference?'shop_asking':'none',assessedPrice:input.price,version:RATING_VERSION},input);
 }
 
 export async function scoreDealBatch(env,policy,{now=Date.now(),clock=Date.now}={}){
@@ -108,7 +128,7 @@ export async function readDealRatings(env,rows,policy){
   if(current&&(current.price!==input.price||normalize(current.brand)!==normalize(input.brand)||normalize(text(current.originalTitle||current.title,140))!==normalize(input.title)||normalize(current.condition)!==input.condition)){map.set(row.item_id,{state:'queued'});continue;}
   const result=row.result?JSON.parse(row.result):{state:row.state};
   if(result.state==='scored'&&result.version!==RATING_VERSION){map.set(row.item_id,{state:'queued'});continue;}
-  map.set(row.item_id,{...result,ratedAt:row.rated_at?new Date(row.rated_at).toISOString():null});
+  map.set(row.item_id,{...reweight(result,input),ratedAt:row.rated_at?new Date(row.rated_at).toISOString():null});
  }
  return map;
 }

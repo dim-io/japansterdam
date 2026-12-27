@@ -37,8 +37,8 @@ test('real model results are validated, bounded, and explicitly provisional',()=
  assert.equal(parseRating({...value,price:41},input),null);
  assert.equal(parseRating({...value,id:'456'},input),null);
  assert.equal(parseRating({...value,condition:1.5},input),null);
- const parsed=parseRating(value,input);assert.equal(parsed.score,70);assert.equal(parsed.parts.condition,17);assert.equal(parsed.parts.price,25);assert.equal(parsed.parts.evidence,5);assert.equal(parsed.referenceBasis,'none');
- assert.equal(parseRating({...value,reason:'100% authentiek, gegarandeerd winst €300'},input).reason,'Indicatieve selectie op tekst; controleer uitvoering, labels en staat.');
+ const parsed=parseRating(value,input);assert.equal(parsed.score,69);assert.equal(parsed.parts.condition,13);assert.equal(parsed.parts.price,28);assert.equal(parsed.parts.evidence,5);assert.equal(parsed.referenceBasis,'none');
+ assert.equal(parseRating({...value,reason:'100% authentiek, gegarandeerd winst €300'},input).reason.split('onbekend. ').at(-1),'Indicatieve selectie op tekst; controleer uitvoering, labels en staat.');
  const withReference=parseRating(value,{...input,reference:{low:80,high:110}});assert.equal(withReference.referenceBasis,'shop_asking');assert.equal(withReference.score,Object.values(withReference.parts).reduce((a,b)=>a+b));assert(withReference.score<90);
  const excluded=parseRating(value,{...input,curatorAllowed:false});assert(excluded.score<=35);assert.equal(excluded.score,Object.values(excluded.parts).reduce((a,b)=>a+b));
 });
@@ -60,7 +60,7 @@ test('SQL cache avoids inference on refresh and observation-only updates; a chan
  assert.equal((await scoreDealBatch(env,policy,opts)).scored,1);assert.equal(calls(),1);
  await queueDealRatings(env,[{...first,observedAt:'later'}],config,[],policy,{now:now+1000});
  assert.equal((await scoreDealBatch(env,policy,opts)).state,'empty');assert.equal(calls(),1);
- const cached=await readDealRatings(env,[first],policy);assert.equal(cached.get('123').score,70);
+ const cached=await readDealRatings(env,[first],policy);assert.equal(cached.get('123').score,69);
  const changed={...first,price:40};assert.equal((await readDealRatings(env,[changed],policy)).get('123').state,'queued');
  await queueDealRatings(env,[changed],config,[],policy,{now:now+1000});assert.equal((await scoreDealBatch(env,policy,opts)).scored,1);assert.equal(calls(),2);
  assert.equal((await readDealRatings(env,[changed],policy)).get('123').assessedPrice,40);db.close();
@@ -132,4 +132,16 @@ test('deployment backfill reads existing datasets and scores them without starti
   return Response.json([{url:item().url,brand_title:'Kapital',title:item().title,price_amount:30,price_currency:'EUR',condition:'Very good'}]);
  }});
  assert.equal(result.scored,1);assert.equal(modelCalls,1);assert.equal(result.newScraperStarts,0);assert.equal(result.messagesSent,0);assert(!paths.some(url=>url.includes('telegram')));db.close();
+});
+
+test('price points decline monotonically with cost, independent of model price',()=>{
+ const input=ratingInput(item(),config,[],policy);
+ for(const reference of [null,{low:120,high:150}]){
+ let last=51;
+ for(let price=1;price<=180;price++){
+ const r=parseRating({...output(input),price:price%41},{...input,price,reference});
+ assert(r.parts.price<=last);last=r.parts.price;
+ }
+ assert.equal(last,0);
+ }
 });
