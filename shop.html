@@ -16,6 +16,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="css/style.css?v=shop-filter-alignment-1">
+<style>
+.filters .filter-disclosure{display:none}
+@media(min-width:1100px){
+  .filters{gap:16px}
+  .filters .chips{flex:1;flex-wrap:nowrap;gap:6px}
+  .filters .chip{flex:auto;white-space:nowrap;padding:9px 5px;letter-spacing:.045em;font-size:clamp(11px,.84vw,12px)}
+  .filters .selects{gap:8px;display:grid;grid-template-columns:1fr .87fr 1.18fr;width:clamp(420px,36vw,550px)}
+  .filters .selects .field-sel{min-width:0;width:auto}
+  .filters .sel{font-size:clamp(12px,.96vw,14px);padding:10px 24px 10px 10px;background-position:right 8px center}
+}
+@media(max-width:1099px){
+  .filters:has(.filter-disclosure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px 10px;padding:8px 0 16px;margin-bottom:20px;align-items:end}
+  .filters .selects{display:contents}
+  .filters .selects .field-sel{min-width:0;width:auto;max-width:none}
+  .filters .filter-disclosure{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 12px;border:1px solid var(--ink);font-size:14px}
+  .filter-disclosure:after{content:'+';font-size:19px}
+  .filter-disclosure[aria-expanded=true]:after{content:'−'}
+  .filters .field-sel:last-child{grid-area:1/2}
+  .filters label[for=f-sort]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .filters .sel{min-height:44px;font-size:13px;padding:10px 23px 10px 9px;background-position:right 7px center}
+  .filters .chips{grid-column:1/-1;padding:0;gap:6px}
+  .filters .chip{font-size:11px;padding:10px;letter-spacing:.045em}
+  .filter-disclosure[aria-expanded=false] ~ .chips,
+  .filter-disclosure[aria-expanded=false] ~ .selects .field-sel:not(:last-child){display:none}
+}
+@media(max-width:359px){.filters #f-sort{font-size:12px;padding-left:4px;padding-right:18px;background-position:right 2px center}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,6 +114,26 @@
   <p class="ft__bottom">© 2026 Japansterdam · Amsterdam · KVK 42217083</p>
 </div></footer>
 <noscript><p style="padding:24px">Please enable JavaScript to view this site.</p></noscript>
+<script type="module">
+const filters = document.querySelector('.filters');
+const toggle = document.createElement('button');
+toggle.type = 'button';
+toggle.className = 'filter-disclosure';
+toggle.setAttribute('aria-controls','f-chips brand-filter f-size');
+toggle.setAttribute('aria-expanded','false');
+toggle.addEventListener('click', () => {
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+});
+function updateFilterCount() {
+  const params = new URLSearchParams(location.search);
+  const count = ['category','brand','size'].filter(key => params.get(key)).length;
+  toggle.textContent = count ? 'Filter (' + count + ')' : 'Filter';
+}
+filters.prepend(toggle);
+updateFilterCount();
+new MutationObserver(updateFilterCount).observe(document.getElementById('shop-grid'),{childList:true});
+window.addEventListener('popstate',updateFilterCount);
+</script>
 <script type="module" src="js/shop.js?v=visitor-insights-3"></script>
 <!-- Cloudflare Web Analytics: Japansterdam owner account -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"1784cb82ee28489fa33398b4f940cf43"}'></script>
