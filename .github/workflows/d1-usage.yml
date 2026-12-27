@@ -1,0 +1,36 @@
+name: D1 read usage (aggregates only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/d1-usage.yml']
+permissions:
+  contents: read
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: api
+      - name: Summarise D1 insights without logging query text or parameters
+        working-directory: api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.RADAR_CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import {spawnSync} from 'node:child_process';
+          const r=spawnSync('./node_modules/.bin/wrangler',['d1','insights','--sort-type=sum','--sort-by=reads','--limit=100','--time-period='+Math.max(1,Math.floor((Date.now()%86400000)/60000))+'m','--json'],{encoding:'utf8'});
+          if(r.status!==0){console.log('Analytics unavailable', /auth|permission/i.test(r.stderr+r.stdout)?'permission':'cli');process.exit(1)}
+          const rows=JSON.parse(r.stdout);
+          for(const row of rows.slice(0,25)){
+            const sql=row.query||'';
+            const table=sql.match(/\b(?:from|update|into)\s+["`]?([a-z_]+)/i)?.[1];
+            const label=/^(radar_[a-z_]+|products|content|sessions|orders|statistics_daily|users|login_attempts)$/.test(table)?table:'other';
+            console.log('D1-summary',label,sql.match(/^\s*(SELECT|UPDATE|INSERT|DELETE)/i)?.[1],sql.includes('item_id IN'),sql.includes('GROUP BY'),row.totalRowsRead,row.avgRowsRead,row.count);
+          }
+          JS
