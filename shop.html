@@ -42,6 +42,11 @@
   .filter-disclosure[aria-expanded=false] ~ .selects .field-sel:not(:last-child){display:none}
 }
 @media(max-width:359px){.filters #f-sort{font-size:12px;padding-left:4px;padding-right:18px;background-position:right 2px center}}
+@media(max-width:639px){
+  #shop-grid > .card{min-width:0;overflow-wrap:anywhere}
+  #shop-grid .card__top{flex-wrap:wrap;gap:3px 6px}
+  #shop-grid .card__brand{min-width:0}
+}
 </style>
 </head>
 <body>
