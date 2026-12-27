@@ -31,6 +31,6 @@ jobs:
             const sql=row.query||'';
             const table=sql.match(/\b(?:from|update|into)\s+["`]?([a-z_]+)/i)?.[1];
             const label=/^(radar_[a-z_]+|products|content|sessions|orders|statistics_daily|users|login_attempts)$/.test(table)?table:'other';
-            console.log('D1-summary',label,sql.match(/^\s*(SELECT|UPDATE|INSERT|DELETE)/i)?.[1],sql.includes('item_id IN'),sql.includes('GROUP BY'),row.totalRowsRead,row.avgRowsRead,row.count);
+            console.log('D1-summary',label,sql.match(/^\s*(SELECT|UPDATE|INSERT|DELETE)/i)?.[1],['json_each','RETURNING','attempted_at<','ORDER BY','GROUP BY','item_id IN','FROM json_each','evidence_key) IN','priority DESC','attempted_at=NULL','json_extract','LIMIT'].filter(x=>sql.toLowerCase().includes(x.toLowerCase())).join('|'),row.totalRowsRead,row.avgRowsRead,row.numQueries);
           }
           JS
