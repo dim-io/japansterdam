@@ -77,16 +77,16 @@ for (const p of products) {
 }
 // Editorial homepage selection, independent of catalogue order and availability.
 const featured = [
-  "Needles",
   "KAPITAL",
+  "Needles",
   "Wacko Maria",
-  "Nanamica",
   "Engineered Garments",
-  "Nonnative",
-  "Uniform Experiment",
-  "Ts(s)",
+  "WTAPS",
   "White Mountaineering",
-  "WTAPS"
+  "Nanamica",
+  "Nonnative",
+  "NULABEL",
+  "Ts(s)"
 ];
 for (const brand of featured) {
   if (!byBrand.has(brand)) byBrand.set(brand, {brand, n:0, img:'', frame:''});
