@@ -44,8 +44,10 @@ const highlights = [
   'nulabel-reflector-tweed-officer-set-overshirt-and-pants'
 ];
 const availablePieces = products.filter(p => !p.sold && p.active !== false);
-const substitutes = availablePieces.filter(p => !highlights.includes(p.slug));
-const pick = highlights.map(slug => availablePieces.find(p => p.slug === slug) || substitutes.shift()).filter(Boolean);
+const pickedByUrl = new Map(availablePieces.map(p => [productUrl(p.slug), p]));
+const chosen = highlights.map(key => pickedByUrl.get("product?p=" + key));
+const substitutes = availablePieces.filter(p => !chosen.includes(p));
+const pick = chosen.map(p => p || substitutes.shift()).filter(Boolean);
 
 document.getElementById('collection-grid').innerHTML = pick.map(cardHTML).join('');
 
