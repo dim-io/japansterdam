@@ -1,4 +1,4 @@
-import { shippingTerms } from './shipping.js';
+import { shippingTerms, freeFrom } from './shipping.js';
 import {renderSizeGuide} from './size-guide.js';
 import { businessDetailsHTML } from './business-details.js';
 import { responsiveAttrs } from './responsive-images.js';
@@ -8,7 +8,11 @@ const blocks = (sections) => sections.map(s=>{
   let body='<p>'+esc(s.body)+'</p>';
   const schedule=s.heading==='Dispatch Schedule';
   if(schedule||s.heading==='Shipping Rates & Estimated Delivery'){
-    const lines=s.body.split(/\r?\n/).filter(Boolean);
+    const lines=s.body.split(/\r?\n/).filter(Boolean).map(line => {
+      if (s.heading !== 'Shipping Rates & Estimated Delivery') return line;
+      const country = line.startsWith('Netherlands:') ? 'NL' : line.startsWith('European Union:') ? 'DE' : null;
+      return country ? line.replace(/(?:Free|Complimentary) shipping on orders of €\d+ or more/i, 'Complimentary shipping on orders of €'+freeFrom(country)/100+' or more') : line;
+    });
     const bold=t=>esc(t).replace(/Tuesday and Friday|12:00 CET|^(Netherlands|European Union|International \(Outside EU\)):/g,'<strong>$&</strong>');
     body=(schedule&&lines.length?'<p>'+bold(lines.shift())+'</p>':'')+'<ul style="list-style:disc;padding-inline-start:1.3em;line-height:1.65">'+lines.map(t=>'<li style="margin:.5em 0">'+bold(t)+'</li>').join('')+'</ul>';
   }
