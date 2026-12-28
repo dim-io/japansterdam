@@ -146,6 +146,14 @@ export const BRAND_PAGES = [
     "detail": "Read the individual condition notes, original label size and measurements where supplied before ordering. Our collection changes as pieces find new owners; the available garments above update with the shop."
   },
   {
+    "slug": "fob-factory",
+    "brand": "FOB Factory",
+    "title": "Pre-Owned FOB Factory Workwear",
+    "description": "Explore FOB Factory workwear from Kojima, Japan. Browse available trousers at Japansterdam and check each pair’s measurements and condition.",
+    "intro": "Look closely at a pair of FOB Factory F0242 trousers and you’ll see a fine diagonal rib running across the cloth. That’s the signature of cavalry twill.",
+    "detail": "Based in Kojima, Okayama, FOB Factory makes its garments in Japan. The F0242 brings a fabric associated with riding trousers to a workwear cut. To get a sense of how the leg will fall, compare the thigh and hem widths with a pair you wear often."
+  },
+  {
     "slug": "fragment-design",
     "brand": "Fragment Design",
     "title": "Pre-Owned Fragment Design Clothing",
