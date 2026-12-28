@@ -75,12 +75,25 @@ for (const p of products) {
     byBrand.set(brand, row);
   }
 }
-// The owner's curated shop order also selects the featured brands. Available
-// pieces take priority; retain all other brands in the expandable index.
-const featured = [...new Set(products.filter((p) => !p.sold).flatMap(productBrands))].slice(0, 10);
+// Editorial homepage selection, independent of catalogue order and availability.
+const featured = [
+  "Needles",
+  "KAPITAL",
+  "Wacko Maria",
+  "Nanamica",
+  "Engineered Garments",
+  "Nonnative",
+  "Uniform Experiment",
+  "Ts(s)",
+  "White Mountaineering",
+  "WTAPS"
+];
+for (const brand of featured) {
+  if (!byBrand.has(brand)) byBrand.set(brand, {brand, n:0, img:'', frame:''});
+}
 const allBrands = [...byBrand.values()].sort((a, b) => a.brand.localeCompare(b.brand, 'en', { sensitivity: 'base' }));
 const rows = [...featured.map((brand) => byBrand.get(brand)), ...allBrands.filter((r) => !featured.includes(r.brand))];
-const visibleCount = Math.min(10, rows.length);
+const visibleCount = featured.length;
 const list = document.getElementById('brand-index');
 list.innerHTML = rows.map((r, i) => `<li${i >= visibleCount ? ' class="brand-index__extra" hidden' : ''}><a class="brand-row" href="${brandUrl(r.brand)}" data-img="${esc(r.img)}" data-frame="${esc(r.frame)}"><span class="brand-row__name">${esc(r.brand)}<sup class="brand-row__n" aria-label="${r.n} ${r.n === 1 ? 'piece' : 'pieces'}">${r.n}</sup></span></a></li>`).join('');
 
