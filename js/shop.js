@@ -145,9 +145,26 @@ function render() {
   for (const cat of CATS) counts[cat] = products.filter((p) => other(p) && p.category === cat).length;
   chipsEl.querySelectorAll('.chip').forEach((b) => { b.querySelector('.chip__n').textContent = counts[b.dataset.cat]; });
   let list = products.filter((p) => matchesProductSearch(p, state.query) && (!state.category || p.category === state.category) && (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size)));
-  // Filtering keeps the CMS order. Stable sorting only moves sold pieces down
-  // unless the visitor explicitly chooses a date or price order.
-  const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : () => 0;
+  // Editorial opening sequence, independent of screen width. Keep CMS order for all other pieces.
+  const editorial = [
+    /indigo ainu haori/i,
+    /wide corduroy pants/i,
+    /daido moriyama coach jacket/i,
+    /abstract set/i,
+    /striped knit polo/i,
+    /reflector tweed officer set/i,
+    /engineered garments field parka/i,
+    /gobelin.*bush flare pants/i,
+    /gyakusou.*(?:running vest|bodywarmer|hooded vest)/i,
+    /3 cut tie.dye hoodie/i,
+    /reconstructed kimono.*trucker jacket/i,
+    /105 standard selvedge denim/i
+  ];
+  const rank = p => {
+    const i = editorial.findIndex(pattern => pattern.test([p.brand,p.name,p.title].join(' ')));
+    return i < 0 ? editorial.length : i;
+  };
+  const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : (a,b) => rank(a)-rank(b);
   list.sort((a, b) => byAvailability(a, b) || cmp(a, b));
   countEl.innerHTML = searchSummaryHTML(list.length, state.query, new URLSearchParams(location.search));
   grid.innerHTML = list.length
