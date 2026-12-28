@@ -699,9 +699,3 @@ img[data-fade]{opacity:1}
 .tag-deadstock::before{content:"";width:10px;height:10px;background:linear-gradient(45deg,transparent 43%,var(--red) 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--red) 43% 57%,transparent 57%)}
 .card__media .tag-deadstock{position:absolute;top:12px;left:12px;z-index:2;pointer-events:none}
 @media(max-width:600px){.card__media .tag-deadstock{top:7px;left:7px;font-size:9px;gap:4px;padding:4px 6px}}
-
-/* Keep both full-length photographs inside the standard shop grid. */
-.card__media img:is([src*="sage-de-cret-tapered-chino-photo-"],[src*="sophnet-college-logo-crewneck-sweatshirt-photo-"]){
-  object-fit:contain!important;
-  background:var(--stone);
-}
