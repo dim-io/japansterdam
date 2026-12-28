@@ -148,20 +148,22 @@ function render() {
   // Editorial opening sequence, independent of screen width. Keep CMS order for all other pieces.
   const editorial = [
     /indigo ainu haori/i,
-    /wide corduroy pants/i,
+    /gobelin.*bush flare pants/i,
+    /(?:vanquish.*fragment|fragment.*vanquish).*wide corduroy pants/i,
     /daido moriyama coach jacket/i,
     /abstract set/i,
     /striped knit polo/i,
     /reflector tweed officer set/i,
     /engineered garments field parka/i,
-    /gobelin.*bush flare pants/i,
     /gyakusou.*(?:running vest|bodywarmer|hooded vest)/i,
     /3 cut tie.dye hoodie/i,
     /reconstructed kimono.*trucker jacket/i,
     /105 standard selvedge denim/i
   ];
   const rank = p => {
-    const i = editorial.findIndex(pattern => pattern.test([p.brand,p.name,p.title].join(' ')));
+    const label = [p.brand,p.name,p.title].join(' ');
+    if (/fob factory/i.test(label) && /pants|trousers|denim|jeans/i.test(label)) return editorial.length + 1;
+    const i = editorial.findIndex(pattern => pattern.test(label));
     return i < 0 ? editorial.length : i;
   };
   const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : (a,b) => rank(a)-rank(b);
