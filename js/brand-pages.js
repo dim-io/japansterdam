@@ -5,9 +5,9 @@ export const BRAND_PAGES = [
     "slug": "orslow",
     "brand": "orSlow",
     "title": "Pre-Owned orSlow Denim & Workwear",
-    "description": "Explore orSlow at Japansterdam, from the 105 Standard Fit to Japanese workwear. See the measurements, wash and wear of each available piece.",
-    "intro": "A pair of jeans records the way someone moves. On the orSlow 105, the first signs often appear at the pocket edges, across the lap and behind the knees.",
-    "detail": "Ichiro Nakatsu founded orSlow in Hyogo, Japan. His interest in vintage American workwear comes through in the proportions of the 105 Standard Fit. Follow the outside seam from the thigh to the hem and you’ll see how straight the leg falls. When buying a worn pair, compare the flat waist and inseam with jeans you already own. Turn the hem once to see the selvedge, or leave it down for a clean line over the shoe."
+    "description": "Explore orSlow, founded by Ichiro Nakatsu in Japan in 2005 and known for selvedge denim, fatigue pants and workwear inspired by his vintage archive.",
+    "intro": "Ichiro Nakatsu keeps an archive of vintage workwear in the loft of his home in Hyogo. It’s a good place to start if you want to understand orSlow, the Japanese label he founded in 2005.",
+    "detail": "In the early years, Nakatsu sewed every sample himself on a handful of industrial machines built for making jeans. That familiarity with construction runs through the orSlow wardrobe, from selvedge denim and chambray shirts to the label’s much-loved fatigue pants. What we like about Nakatsu’s approach is how much he can change with a small adjustment. A little more room in the rise or a different taper below the knee can bring a decades-old American military cut into everyday life today."
   },
   {
     "slug": "rebuild-by-needles",
@@ -20,10 +20,10 @@ export const BRAND_PAGES = [
   {
     "slug": "cote-mer",
     "brand": "COTÉ MER",
-    "title": "COTÉ MER | Reconstructed Denim & Kimono Textiles",
-    "description": "Explore COTÉ MER at Japansterdam. Discover one-of-a-kind reconstructed denim jackets made with vintage kimono fabric and obi brocade.",
-    "intro": "Look at a COTÉ MER jacket from across the room and the shape is familiar. Step closer and a different history appears in every panel.",
-    "detail": "Our first COTÉ MER find was a trucker jacket reconstructed in Harajuku, Tokyo. Antique kimono fabric and brocade from obi, the broad sashes worn with kimono, fill the spaces between the seams of a Type III denim silhouette. Two exposed zips frame the cloth. What drew us to this piece was the contrast between the weight of the hardware and the fine detail of the weave."
+    "title": "COTÉ MER | Reconstructed Vintage Clothing",
+    "description": "Discover COTÉ MER, Norio Sato’s Japanese label known for one-of-a-kind clothing reconstructed from vintage denim, band tees, sportswear and kimono textiles.",
+    "intro": "Before he designed clothes, Norio Sato bought vintage in the United States. At COTÉ MER, the Japanese label he launched in 2008, that eye for a good find is where the design process begins.",
+    "detail": "Sato and pattern maker Seishi Naito work with a remarkably broad assortment of materials. A faded band T-shirt, a football jersey and the brocade of a Japanese obi sash all have a place on the cutting table. The team takes garments apart and cuts new patterns around what’s worth keeping. A fragment of lettering might run into a seam, or two shades of worn denim might meet in a single sleeve. Those traces of the original clothes are what make a COTÉ MER reconstruction so recognisable, even when no two pieces look alike."
   },
   {
     "slug": "needles",
@@ -149,9 +149,9 @@ export const BRAND_PAGES = [
     "slug": "fob-factory",
     "brand": "FOB Factory",
     "title": "Pre-Owned FOB Factory Workwear",
-    "description": "Explore FOB Factory workwear from Kojima, Japan. Browse available trousers at Japansterdam and check each pair’s measurements and condition.",
-    "intro": "Look closely at a pair of FOB Factory F0242 trousers and you’ll see a fine diagonal rib running across the cloth. That’s the signature of cavalry twill.",
-    "detail": "Based in Kojima, Okayama, FOB Factory makes its garments in Japan. The F0242 brings a fabric associated with riding trousers to a workwear cut. To get a sense of how the leg will fall, compare the thigh and hem widths with a pair you wear often."
+    "description": "Discover FOB Factory, the Japanese label where designer Seiji Isono works with the textile and sewing workshops of Kojima to make denim and workwear.",
+    "intro": "In Kojima, a denim town in Okayama, designer Seiji Isono has a whole neighbourhood of specialists to call on. Their work gives FOB Factory its distinctive take on American workwear.",
+    "detail": "Five colleagues started Studio Ecru, the company behind FOB Factory, after the business they worked for closed. They had spent years making clothes for other labels. Now they could decide what to make themselves. The name FOB Factory gives a nod to the local people who helped shape that decision, from sewing specialists to the mechanics who keep vintage machines running. Isono designs with years of wear in mind. You can see why in the label’s denim and military-inspired trousers, where the way a yarn takes dye helps determine how the cloth will fade."
   },
   {
     "slug": "fragment-design",
