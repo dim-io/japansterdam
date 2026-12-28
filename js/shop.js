@@ -148,9 +148,8 @@ function render() {
   // Editorial opening sequence, independent of screen width. Keep CMS order for all other pieces.
   const editorial = [
     /indigo ainu haori/i,
-    /gobelin.*bush flare pants/i,
-    /(?:vanquish.*fragment|fragment.*vanquish).*wide corduroy pants/i,
     /daido moriyama coach jacket/i,
+    /(?:vanquish.*fragment|fragment.*vanquish).*wide corduroy pants/i,
     /abstract set/i,
     /striped knit polo/i,
     /reflector tweed officer set/i,
@@ -159,6 +158,7 @@ function render() {
     /3 cut tie.dye hoodie/i,
     /reconstructed kimono.*trucker jacket/i,
     /105 standard selvedge denim/i
+    /gobelin.*bush flare pants/i,
   ];
   const rank = p => {
     const label = [p.brand,p.name,p.title].join(' ');
