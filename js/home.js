@@ -36,9 +36,16 @@ const collectionTitle = h.collectionTitle?.trim();
 document.getElementById('collection-title').textContent = !collectionTitle || /^Explore our current collection[.!]?$/i.test(collectionTitle) ? 'Selected pieces' : collectionTitle;
 const cta = document.getElementById('collection-cta');
 cta.textContent = h.collectionCta;
-// The API returns the owner's curated shop order: use its first available
-// pieces for the homepage showcase, rather than independently sorting by date.
-const pick = products.filter((p) => !p.sold).slice(0, 4);
+// Keep editorial positions stable and fill sold or unpublished slots without duplicates.
+const highlights = [
+  'kapital-kountry-indigo-ainu-haori-jacket-chip-sanke-collection-2018',
+  'needles-co-ord-abstract-set-v-neck-long-sleeve-basketball-short',
+  'beams-plus-12-gauge-striped-knit-polo',
+  'nulabel-reflector-tweed-officer-set-overshirt-and-pants'
+];
+const availablePieces = products.filter(p => !p.sold && p.active !== false);
+const substitutes = availablePieces.filter(p => !highlights.includes(p.slug));
+const pick = highlights.map(slug => availablePieces.find(p => p.slug === slug) || substitutes.shift()).filter(Boolean);
 
 document.getElementById('collection-grid').innerHTML = pick.map(cardHTML).join('');
 
