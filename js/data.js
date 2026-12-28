@@ -72,8 +72,14 @@ export function altFor(p, i) {
   return productImageAlt(p, i);
 }
 
+// Extended backgrounds are exclusive to the 4:5 cards. Keep gallery originals.
+const extendedCards = new Set(["0ff33a34d90a0c0f","0a8b918127cd566d","cdb478e587712029","3ad9cdccf83173b2","03dbd1b8ee761839"]);
+function cardPhoto(src) {
+  const id = src?.match(/-photo-([a-f0-9]{16})\./)?.[1];
+  return extendedCards.has(id) ? '/assets/img/cards/' + id + '.webp' : src;
+}
 export function cardHTML(p, options = {}) {
-  const img1 = p.images[0], img2 = p.images[1];
+  const img1 = cardPhoto(p.images[0]), img2 = cardPhoto(p.images[1]);
   return `<a class="card${p.sold ? ' card--sold' : ''}" href="${productUrl(p.slug)}">
   <div class="card__media">
     ${p.sold ? '<span class="tag-sold">Sold</span>' : inBag(p.slug) ? '<span class="tag-bag">In bag</span>' : deadstockBadge(p)}

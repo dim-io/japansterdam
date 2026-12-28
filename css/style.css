@@ -700,10 +700,4 @@ img[data-fade]{opacity:1}
 .card__media .tag-deadstock{position:absolute;top:12px;left:12px;z-index:2;pointer-events:none}
 @media(max-width:600px){.card__media .tag-deadstock{top:7px;left:7px;font-size:9px;gap:4px;padding:4px 6px}}
 
-/* Edge-to-edge 4:5 artwork for the original photo IDs only. */
-.card__media img[src*="-photo-0ff33a34d90a0c0f"]{content:url("/assets/img/cards/0ff33a34d90a0c0f.webp")}
-.card__media img[src*="-photo-0a8b918127cd566d"]{content:url("/assets/img/cards/0a8b918127cd566d.webp")}
-.card__media img[src*="-photo-cdb478e587712029"]{content:url("/assets/img/cards/cdb478e587712029.webp")}
-.card__media img[src*="-photo-3ad9cdccf83173b2"]{content:url("/assets/img/cards/3ad9cdccf83173b2.webp")}
 .card__media img[src*="-photo-a090370b046b6073"]{transform:scale(1.09);transform-origin:50% 80%}
-.card__media img[src*="-photo-03dbd1b8ee761839"]{content:url("/assets/img/cards/03dbd1b8ee761839.webp")}
