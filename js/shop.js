@@ -145,36 +145,11 @@ function render() {
   for (const cat of CATS) counts[cat] = products.filter((p) => other(p) && p.category === cat).length;
   chipsEl.querySelectorAll('.chip').forEach((b) => { b.querySelector('.chip__n').textContent = counts[b.dataset.cat]; });
   let list = products.filter((p) => matchesProductSearch(p, state.query) && (!state.category || p.category === state.category) && (!state.brand || matchesBrand(p, state.brand)) && (!state.size || matchesFit(p, state.size)));
-  // Editorial opening sequence, independent of screen width. Keep CMS order for all other pieces.
-  const editorial = [
-    /indigo ainu haori/i,
-    /daido moriyama coach jacket/i,
-    /(?:vanquish.*fragment|fragment.*vanquish).*wide corduroy pants/i,
-    /abstract set/i,
-    /striped knit polo/i,
-    /reflector tweed officer set/i,
-    /engineered garments field parka/i,
-    /gyakusou.*(?:running vest|bodywarmer|hooded vest)/i,
-    /3 cut tie.dye hoodie/i,
-    /reconstructed kimono.*trucker jacket/i,
-    /105 standard selvedge denim/i,
-  ];
-  const rank = p => {
-    const label = [p.brand,p.name,p.title].join(' ');
-    if (/fob factory/i.test(label) && /pants|trousers|denim|jeans/i.test(label)) return editorial.length + 1;
-    const i = editorial.findIndex(pattern => pattern.test(label));
-    return i < 0 ? editorial.length : i;
-  };
-  const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : (a,b) => rank(a)-rank(b);
-  list.sort((a, b) => byAvailability(a, b) || cmp(a, b));
-  if (!['price-asc','price-desc','newest'].includes(state.sort) && !state.brand && !state.category && !state.size && !state.query) {
-    const index = list.findIndex(p => /gobelin.*bush flare pants/i.test([p.brand,p.name,p.title].join(' ')));
-    if (index >= 0 && !list[index].sold) {
-      const [piece] = list.splice(index, 1);
-      const firstSold = list.findIndex(p => p.sold);
-      list.splice(Math.min(21, firstSold < 0 ? list.length : firstSold), 0, piece);
-    }
-  }
+  // Stable sort preserves the admin order within each availability group.
+  const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price
+    : state.sort === 'price-desc' ? (a, b) => b.price - a.price
+    : state.sort === 'newest' ? byNewest : null;
+  list.sort((a, b) => byAvailability(a, b) || (cmp ? cmp(a, b) : 0));
   countEl.innerHTML = searchSummaryHTML(list.length, state.query, new URLSearchParams(location.search));
   grid.innerHTML = list.length
     ? list.map((p, i) => cardHTML(p, {eager: i < (density === 'large' ? (mqMid.matches ? 2 : 1) : mqWide.matches ? 4 : mqMid.matches ? 3 : 2), priority: i === 0})).join('')
