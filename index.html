@@ -21,6 +21,45 @@
 <link rel="stylesheet" href="css/journal.css?v=story-baseline-1">
 <link rel="stylesheet" href="/css/launch.css?v=stitches-1">
 <script type="module" src="js/launch.js?v=ssr-1"></script>
+<style>
+@media(max-width:639px){
+  .brand-row__name{overflow-wrap:normal;max-width:100%}
+  .brand-row__n{white-space:nowrap}
+  .brand-row__tail{display:inline-block;white-space:nowrap;max-width:100%}
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const list=document.getElementById('brand-index');
+  if(!list)return;
+  const align=()=>{
+    for(const name of list.querySelectorAll('.brand-row__name')){
+      const count=name.querySelector('.brand-row__n');
+      if(!count||name.querySelector('.brand-row__tail'))continue;
+      const node=name.firstChild;
+      if(!node||node.nodeType!==3)continue;
+      const match=node.textContent.match(/^(.*\s)?(\S+)$/);
+      if(!match)continue;
+      node.textContent=match[1]||'';
+      const tail=document.createElement('span');
+      tail.className='brand-row__tail';
+      tail.style.whiteSpace='nowrap';
+      tail.append(document.createTextNode(match[2]),count);
+      name.append(tail);
+    }
+    for(const tail of list.querySelectorAll('.brand-row__tail')){
+      tail.style.fontSize='';
+      if(tail.scrollWidth>tail.closest('.brand-row').clientWidth){
+        tail.style.fontSize=(parseFloat(getComputedStyle(tail).fontSize)*tail.closest('.brand-row').clientWidth/tail.scrollWidth*.98)+'px';
+      }
+    }
+  };
+  new MutationObserver(align).observe(list,{childList:true,subtree:true});
+  window.addEventListener('resize',align);
+  document.fonts.ready.then(align);
+  align();
+});
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
