@@ -45,6 +45,6 @@ test('robots delegates the live sitemap and the fixed sitemap matches public sta
   const robots=await readFile(new URL('../../robots.txt',import.meta.url),'utf8');
   assert.ok(robots.includes('Sitemap: https://japansterdam-api.sam-jesse.workers.dev/public/sitemap.xml'));
   const xml=await readFile(new URL('../../sitemap.xml',import.meta.url),'utf8');
-  for(const path of staticPaths) assert.ok(xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'));
+  for(const path of staticPaths) assert.ok(xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'), 'Missing sitemap path: '+path);
   for(const path of ['checkout','returns','admin/','404.html']) assert.ok(!xml.includes('<loc>https://japansterdam.com/'+path+'</loc>'));
 });
