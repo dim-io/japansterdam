@@ -347,6 +347,20 @@ export const BRAND_PAGES = [
         "https://openers.jp/en/fashion/5275"
       ]
     ]
+  },
+  {
+    "slug": "the-changes",
+    "brand": "The Changes",
+    "title": "The Changes — Art Collective and Archive Clothing",
+    "description": "Discover The Changes, the art collective connecting SK8THING, Misha Hollenbach, Shauna T and Fergus Purcell across Tokyo, Melbourne and London.",
+    "intro": "The Changes worked like a band, only they sampled images. Tokyo’s SK8THING joined forces with Misha Hollenbach and Shauna T of Melbourne’s P.A.M. and London illustrator Fergus Purcell, also known as Fergadelic.",
+    "detail": "A shared appetite for the graphics of punk, metal and rave gave the four artists a common language. They cut up and recombined found images, carrying ideas from collage into film, sound and clothing. A T-shirt gave their work a life outside the gallery, out on the street among the very subcultures they drew from.",
+    "sources": [
+      [
+        "MU Eindhoven — The Times They Are The Changes",
+        "https://old.mu.nl/en/exhibitions/the-times-they-are-the-changes"
+      ]
+    ]
   }
 ];
 export const brandPage = brand => BRAND_PAGES.find(p=>shortBrand(p.brand).toLowerCase()===shortBrand(brand).toLowerCase());

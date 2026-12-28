@@ -8,7 +8,7 @@ const names = new Map(Object.entries({
   'shoes like pottery by moonstar':'Shoes Like Pottery',
   'denim by vanquish fragment':'Denim by Vanquish & Fragment',
 }));
-const omittedBrands = new Set(['carhartt', 'nike', 'the changes']);
+const omittedBrands = new Set(['carhartt', 'nike']);
 export const shortBrand = value => names.get(key(value)) || String(value || '').trim();
 export function productBrands(product) {
   const raw = String(product.brand || '').trim();
