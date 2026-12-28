@@ -157,8 +157,7 @@ function render() {
     /gyakusou.*(?:running vest|bodywarmer|hooded vest)/i,
     /3 cut tie.dye hoodie/i,
     /reconstructed kimono.*trucker jacket/i,
-    /105 standard selvedge denim/i
-    /gobelin.*bush flare pants/i,
+    /105 standard selvedge denim/i,
   ];
   const rank = p => {
     const label = [p.brand,p.name,p.title].join(' ');
@@ -168,6 +167,14 @@ function render() {
   };
   const cmp = state.sort === 'price-asc' ? (a, b) => a.price - b.price : state.sort === 'price-desc' ? (a, b) => b.price - a.price : state.sort === 'newest' ? byNewest : (a,b) => rank(a)-rank(b);
   list.sort((a, b) => byAvailability(a, b) || cmp(a, b));
+  if (!['price-asc','price-desc','newest'].includes(state.sort) && !state.brand && !state.category && !state.size && !state.query) {
+    const index = list.findIndex(p => /gobelin.*bush flare pants/i.test([p.brand,p.name,p.title].join(' ')));
+    if (index >= 0 && !list[index].sold) {
+      const [piece] = list.splice(index, 1);
+      const firstSold = list.findIndex(p => p.sold);
+      list.splice(Math.min(21, firstSold < 0 ? list.length : firstSold), 0, piece);
+    }
+  }
   countEl.innerHTML = searchSummaryHTML(list.length, state.query, new URLSearchParams(location.search));
   grid.innerHTML = list.length
     ? list.map((p, i) => cardHTML(p, {eager: i < (density === 'large' ? (mqMid.matches ? 2 : 1) : mqWide.matches ? 4 : mqMid.matches ? 3 : 2), priority: i === 0})).join('')
