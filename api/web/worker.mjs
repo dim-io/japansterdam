@@ -1,4 +1,4 @@
-import { optionsFor } from '../../js/footwear-options.js';
+import { optionsFor, shoeView } from '../../js/footwear-options.js';
 import {renderLaunch} from '../../js/launch-view.js';
 import { publicCache, rememberImages, pageKey, edgeKey, readTemplate, saveTemplate } from './public-cache.mjs';
 import { brandIndex } from './brand-index.mjs';
@@ -152,8 +152,9 @@ export default {async fetch(request,env,ctx){
        html=html.replace(/<div class="grid" id="brand-pieces">[\s\S]*?<\/div>/,()=>'<div class="grid" id="brand-pieces">'+cards.html+'</div>');
        html=html.replace(/<p id="brand-count"[^>]*>[\s\S]*?<\/p>/,()=>'<p id="brand-count" aria-live="polite">'+cards.count+' '+(cards.count===1?'piece':'pieces')+'</p>');
       }else{
-       const routes=createProductRoutes(products),p=routes.find(u.searchParams.get('p')||'');
-       if(!p)return errorPage(404);
+       const routes=createProductRoutes(products),item=routes.find(u.searchParams.get('p')||'');
+       if(!item)return errorPage(404);
+       const p=shoeView(item,products);
        const canonical=new URL(routes.urlFor(p.slug),ORIGIN).href;
        const friendly=new URL(canonical).searchParams.get('p');
        if(u.searchParams.get('p')!==friendly){const redirect=new URL(u);redirect.searchParams.set('p',friendly);return Response.redirect(redirect.href,301);}

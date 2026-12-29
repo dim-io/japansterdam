@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {serverShop,addForm} from './basic-shop.mjs';
 import {productHTML,shopCategoryHTML} from './render.mjs';
-import {footwearCards,optionsFor} from '../../js/footwear-options.js';
+import {footwearCards,optionsFor,shoeView} from '../../js/footwear-options.js';
 import {createProductRoutes} from '../../js/product-urls.js';
 
 const a={category:'Footwear',brand:'Shoes Like Pottery',price:130,name:'Shoes Like Pottery 01JP Low Top Sneaker Beige',size:'36',slug:'a',images:['a.jpg'],addedOn:2};
@@ -35,4 +35,15 @@ test('sold and hidden sizes disappear, other pieces remain independent',()=>{
  }
  for(const delta of [{category:'Tops'},{price:150},{size:'36'},{color:'red'}])
   assert.equal(footwearCards([a,{...b,...delta}]).length,2);
+});
+test('size links share editorial images and fit copy but keep their own inventory',()=>{
+ const pairs=[a,b].map(x=>({...x,description:'<p>Handmade.</p><p><strong>Sizing &amp; Fit Advice (Important):</strong></p><p>Because of this roomy fit, this label size '+x.size+' will also comfortably fit someone who normally wears a size '+(+x.size+1)+'.</p><p><br></p>',conditionNotes:x.size==='36'?'without pricetag.':'without original price tag.'}));
+ const [first,second]=pairs.map(x=>shoeView(x,pairs));
+ assert.deepEqual(second.images,a.images);
+ assert.equal(first.description,second.description);
+ assert.match(first.description,/36 may also fit an EU 37.*37 may also fit an EU 38/);
+ assert.equal(first.conditionNotes,second.conditionNotes);
+ assert.equal(second.slug,b.slug);
+ assert.equal(second.size,'37');
+ assert.deepEqual(pairs[1].images,b.images);
 });

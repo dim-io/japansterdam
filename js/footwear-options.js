@@ -57,3 +57,24 @@ export function selector(p, options, urlFor, esc) {
   });
   return '<div role="group" aria-label="Select your size" style="margin:18px 0"><div style="font-size:12px;letter-spacing:.08em;margin-bottom:8px">SELECT YOUR SIZE</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + links.join('') + '</div></div>';
 }
+
+// Use the same editorial images as the first card, even on a direct size URL.
+// Keep the original inventory records intact for checkout and measurements.
+export function shoeView(item, catalog) {
+  const options = optionsFor(item, catalog);
+  if (!options.length) return item;
+  const lead = catalog.find(x => options.some(o => o.slug === x.slug));
+  const view = {...item, images:lead.images, imageFrames:lead.imageFrames};
+  // Combine the existing label-specific advice only when all sizes use this format.
+  const fits = options.map(x => (x.description || '').match(/this label size (\d+(?:\.5)?) will also comfortably fit someone who normally wears a size (\d+(?:\.5)?)\./i));
+  const intro = (lead.description || '').split(/<strong>(?:<br\s*\/?>|\s)*Sizing &(?:amp;)? Fit Advice/i);
+  if (intro.length === 2 && fits.every((m,i) => m && m[1] === String(options[i].size)) &&
+      /wears a size [\d.]+(?:<\/p>|<p>|<br\s*\/?>|\s)*$/i.test(intro[1])) {
+    const body = intro[0].replace(/(?:<p>|<br\s*\/?>|\s)+$/gi,'');
+    view.description = body + (body.endsWith('</p>') ? '' : '</p>') +
+      '<p><strong>Sizing &amp; fit</strong></p><p>' +
+      fits.map(m => 'Label size ' + m[1] + ' may also fit an EU ' + m[2] + '.').join(' ') + '</p>';
+  }
+  view.conditionNotes = item.conditionNotes?.replace(/without (?:original price tag|pricetag)\./i,'without the price tag.');
+  return view;
+}

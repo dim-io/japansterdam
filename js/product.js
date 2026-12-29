@@ -1,4 +1,4 @@
-import { footwearCards, optionsFor, selector } from './footwear-options.js';
+import { footwearCards, optionsFor, selector, shoeView } from './footwear-options.js?v=2';
 import {deadstockBadge, isDeadstock} from './deadstock.js';
 import { missed } from './archive.js';
 import { shippingNote } from './shipping.js';
@@ -16,7 +16,8 @@ import { inBag, addToBag, onBagChange } from './bag.js?v=visitor-insights-3';
 const root = document.getElementById('pdp-root');
 const slug = new URLSearchParams(location.search).get('p') || '';
 const [c, all] = await Promise.all([getContent(), getProducts()]);
-const p = await getProduct(slug);
+const initial = await getProduct(slug);
+let p = initial && shoeView(initial, all);
 
 if (!p) {
   document.title = 'Piece not found — Japansterdam';
@@ -26,62 +27,71 @@ if (!p) {
 } else {
   track('product', p.slug);
   const shoes = optionsFor(p, all);
-  // Old shared links still resolve; display and publish the garment's current URL.
-  const canonical = new URL(productUrl(p.slug), 'https://japansterdam.com/');
-  const current = new URL(location.href);
-  if (current.searchParams.get('p') !== canonical.searchParams.get('p')) {
-    current.searchParams.set('p', canonical.searchParams.get('p'));
-    history.replaceState(history.state, '', current);
-  }
-  const canonicalTag = document.querySelector('link[rel="canonical"]') || document.head.appendChild(document.createElement('link'));
-  canonicalTag.rel = 'canonical';
-  canonicalTag.href = canonical.href;
+  const conditionHTML = p => isDeadstock(p) ? deadstockBadge(p) + '<p class="condition-notes">Unworn, with original tags attached.</p>' : `${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}`;
   const email = c.site.email;
-  // Editorial links can be prepared while a story is still a private draft.
-  const descriptionDoc = new DOMParser().parseFromString(p.description || '', 'text/html');
-  const publishedSlugs = new Set((c.journal?.articles || []).filter(a => a.published === true && a.title).map(a => a.slug));
-  const inlineStories = [];
-  for (const anchor of descriptionDoc.querySelectorAll('a[href]')) {
-    const target = new URL(anchor.getAttribute('href'), location.href);
-    if (target.origin !== location.origin || !['/journal','/journal.html'].includes(target.pathname)) continue;
-    const story = target.searchParams.get('story');
-    if (!story) continue;
-    const paragraph = anchor.closest('p');
-    if (!publishedSlugs.has(story)) {
-      if (paragraph?.textContent.trim().startsWith('From the Journal:')) paragraph.remove();
-      else anchor.replaceWith(...anchor.childNodes);
-    } else { paragraph?.removeAttribute('hidden'); inlineStories.push(story); }
-  }
-  const descriptionHTML = descriptionDoc.body.innerHTML;
-  const desc = stripHtml(p.description).slice(0, 155);
-  setMeta({
-    title: productSEOTitle(p),
-    description: `${p.brand} ${p.name}, size ${p.size}, ${p.sold?"sold":formatPrice(p.price)}. ${desc}`.slice(0, 200),
-    image: p.images[0],
-    url: new URL(productUrl(p.slug), 'https://japansterdam.com/').href,
-  });
-  document.querySelector('[data-ssr-schema]')?.remove();
-  jsonLd({
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: p.name,
-    brand: { '@type': 'Brand', name: p.brand },
-    category: p.category,
-    size: p.size,
-    description: stripHtml(p.description),
-    image: p.images.map((i) => new URL(i, location.href).href),
-    offers: {
-      '@type': 'Offer',
+  const schemas = [];
+  function updateCopy() {
+    schemas.splice(0).forEach(node => node.remove());
+    // Old shared links still resolve; display and publish the garment's current URL.
+    const canonical = new URL(productUrl(p.slug), 'https://japansterdam.com/');
+    const current = new URL(location.href);
+    if (current.searchParams.get('p') !== canonical.searchParams.get('p')) {
+      current.searchParams.set('p', canonical.searchParams.get('p'));
+      history.replaceState(history.state, '', current);
+    }
+    const canonicalTag = document.querySelector('link[rel="canonical"]') || document.head.appendChild(document.createElement('link'));
+    canonicalTag.rel = 'canonical';
+    canonicalTag.href = canonical.href;
+    // Editorial links can be prepared while a story is still a private draft.
+    const descriptionDoc = new DOMParser().parseFromString(p.description || '', 'text/html');
+    const publishedSlugs = new Set((c.journal?.articles || []).filter(a => a.published === true && a.title).map(a => a.slug));
+    const inlineStories = [];
+    for (const anchor of descriptionDoc.querySelectorAll('a[href]')) {
+      const target = new URL(anchor.getAttribute('href'), location.href);
+      if (target.origin !== location.origin || !['/journal','/journal.html'].includes(target.pathname)) continue;
+      const story = target.searchParams.get('story');
+      if (!story) continue;
+      const paragraph = anchor.closest('p');
+      if (!publishedSlugs.has(story)) {
+        if (paragraph?.textContent.trim().startsWith('From the Journal:')) paragraph.remove();
+        else anchor.replaceWith(...anchor.childNodes);
+      } else { paragraph?.removeAttribute('hidden'); inlineStories.push(story); }
+    }
+    const descriptionHTML = descriptionDoc.body.innerHTML;
+    const desc = stripHtml(p.description).slice(0, 155);
+    setMeta({
+      title: productSEOTitle(p),
+      description: `${p.brand} ${p.name}, size ${p.size}, ${p.sold?"sold":formatPrice(p.price)}. ${desc}`.slice(0, 200),
+      image: p.images[0],
       url: new URL(productUrl(p.slug), 'https://japansterdam.com/').href,
-      price: Number(p.price).toFixed(2),
-      priceCurrency: 'EUR',
-      itemCondition: p.condition === 'New / unworn' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
-      availability: p.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-      ...offerPolicy(c.site.commerce, Math.round(p.price*100)),
-    },
-  });
+    });
+    document.querySelector('[data-ssr-schema]')?.remove();
+    jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.name,
+      brand: { '@type': 'Brand', name: p.brand },
+      category: p.category,
+      size: p.size,
+      description: stripHtml(p.description),
+      image: p.images.map((i) => new URL(i, location.href).href),
+      offers: {
+        '@type': 'Offer',
+        url: new URL(productUrl(p.slug), 'https://japansterdam.com/').href,
+        price: Number(p.price).toFixed(2),
+        priceCurrency: 'EUR',
+        itemCondition: p.condition === 'New / unworn' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
+        availability: p.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+        ...offerPolicy(c.site.commerce, Math.round(p.price*100)),
+      },
+    });
 
-  jsonLd(productBreadcrumb(p, canonical.href));
+    schemas.push(document.head.lastElementChild);
+    jsonLd(productBreadcrumb(p, canonical.href));
+    schemas.push(document.head.lastElementChild);
+    return {descriptionHTML,inlineStories};
+  }
+  const {descriptionHTML,inlineStories} = updateCopy();
 
   const n = p.images.length;
   const slides = p.images.map((src, i) => `<figure class="gallery__slide"><button class="gallery__open" type="button" data-i="${i}" aria-label="Enlarge photo ${i + 1} of ${n}" aria-haspopup="dialog"><img style="${imageFrameStyle(p, src)}" src="${esc(src)}"${responsiveAttrs(src, '(min-width:900px) 25vw, 100vw')} alt="${esc(altFor(p, i))}" width="960" height="1200" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-fade></button></figure>`).join('');
@@ -98,9 +108,9 @@ if (!p) {
     ${selector(p, shoes, productUrl, esc)}<dl class="facts">
       <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
       <div><dt>Category</dt><dd><a class="u" href="${esc('shop?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
-      <div><dt>Label size</dt><dd><a class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
+      <div><dt>Label size</dt><dd><a data-label-size class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
       ${productFitsLike(p).length ? `<div><dt>Fits like</dt><dd>${productFitsLike(p).map(size => `<a class="u" href="${esc(productSizeUrl(p, size))}">${esc(size)}</a>`).join(' / ')}</dd></div>` : ''}
-      <div class="facts__condition"><dt>Condition</dt><dd>${isDeadstock(p) ? deadstockBadge(p) + '<p class="condition-notes">Unworn, with original tags attached.</p>' : `${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}`}</dd></div>
+      <div class="facts__condition"><dt>Condition</dt><dd>${conditionHTML(p)}</dd></div>
       <div><dt>Ref</dt><dd class="tnum">${catNo(p)}</dd></div>
     </dl>
     ${p.sold?missed:`<button class="btn btn--primary btn--block" type="button" id="add-btn"></button>`}
@@ -130,6 +140,33 @@ ${p.sold ? '' : `<div class="buybar" id="buybar"><div class="buybar__info"><span
     addToBag(p.slug);
     window.dispatchEvent(new Event('jp:openbag'));
   }));
+  // Native links still work without JS. Keep the existing gallery and scroll position.
+  if (shoes.length) {
+    const group = root.querySelector('[aria-label="Select your size"]');
+    const links = [...group.querySelectorAll('a')];
+    links.forEach((link,i) => link.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (p.slug === shoes[i].slug) return;
+      const previous = group.querySelector('[aria-current]');
+      previous.removeAttribute('aria-current');
+      link.setAttribute('aria-current','page');
+      [link.style.cssText,previous.style.cssText] = [previous.style.cssText,link.style.cssText];
+      p = shoeView(shoes[i],all);
+      const copy = updateCopy();
+      root.querySelector('.pdp__desc').innerHTML = copy.descriptionHTML;
+      root.querySelectorAll('.catno, .facts .tnum').forEach(el => el.textContent = catNo(p));
+      const pill = root.querySelector('.pdp__row .pill');
+      pill.textContent = 'Size ' + p.size;
+      pill.href = productSizeUrl(p);
+      const label = root.querySelector('[data-label-size]');
+      label.textContent = p.size;
+      label.href = pill.href;
+      root.querySelector('.facts__condition dd').innerHTML = conditionHTML(p);
+      document.getElementById('product-measurements').replaceChildren(measurementsBlock(p.measurements,p.category));
+      paint();
+    }));
+  }
   onBagChange(paint);
   paint();
 

@@ -1,3 +1,4 @@
+import {optionsFor} from '../../js/footwear-options.js';
 import {isDeadstock} from '../../js/deadstock.js';
 import {liveStories,articleBody} from './editorial.mjs';
 import {createProductRoutes} from '../../js/product-urls.js';
@@ -14,8 +15,9 @@ export function clientSnapshot(content,products,url){
  const publicContent={...content,home:{...content.home,testimonials:[]},journal:{...content.journal,articles}};
  const catalogPage=!['/about','/contact','/faq','/shipping-returns','/privacy-policy','/size-guide'].includes(url.pathname);
  if(!catalogPage)return {content:publicContent};
+ const variants=new Set(product ? optionsFor(product,products).map(x=>x.slug) : []);
  const compactProducts=products.map(p=>{
-  if(p.slug===product?.slug)return p;
+  if(p.slug===product?.slug || variants.has(p.slug))return p;
   const {description,measurements,conditionNotes,...card}=p;
   const images=(p.images||[]).slice(0,2);
   return {...card,...(isDeadstock(p)?{deadstock:true}:{}),images,...(p.imageFrames?{imageFrames:p.imageFrames.filter(f=>images.includes(f.url))}:{})};
