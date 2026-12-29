@@ -1,3 +1,4 @@
+import { footwearCards } from './footwear-options.js';
 import { productBrands } from './brands.js?v=individual-labels-2';
 import { imageFrameStyle } from './image-frames.js';
 import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-piece-first-1';
@@ -43,7 +44,7 @@ const highlights = [
   'beams-plus-12-gauge-striped-knit-polo',
   'nulabel-reflector-tweed-officer-set-overshirt-and-pants'
 ];
-const availablePieces = products.filter(p => !p.sold && p.active !== false);
+const availablePieces = footwearCards(products.filter(p => !p.sold && p.active !== false));
 const pickedByUrl = new Map(availablePieces.map(p => [productUrl(p.slug), p]));
 const chosen = highlights.map(key => pickedByUrl.get("product?p=" + key));
 const substitutes = availablePieces.filter(p => !chosen.includes(p));

@@ -1,3 +1,4 @@
+import { optionsFor } from '../../js/footwear-options.js';
 import {renderLaunch} from '../../js/launch-view.js';
 import { publicCache, rememberImages, pageKey, edgeKey, readTemplate, saveTemplate } from './public-cache.mjs';
 import { brandIndex } from './brand-index.mjs';
@@ -158,7 +159,8 @@ export default {async fetch(request,env,ctx){
        if(u.searchParams.get('p')!==friendly){const redirect=new URL(u);redirect.searchParams.set('p',friendly);return Response.redirect(redirect.href,301);}
        if(p.sold){
         const score=x=>x.brand===p.brand?2:x.category===p.category?1:0;
-        const choices=products.filter(x=>!x.sold&&x.slug!==p.slug).sort((a,b)=>score(b)-score(a));
+        const siblings=new Set(optionsFor(p,products).map(x=>x.slug));
+        const choices=products.filter(x=>!x.sold&&x.slug!==p.slug&&!siblings.has(x.slug)).sort((a,b)=>score(b)-score(a));
         const cards=brandCards(products,null,4,0,false,choices);
         if(cards.count)html=html.replace('id="related" hidden','id="related"').replace('id="related-title"></h2>','id="related-title">You may also like</h2>').replace('id="related-grid"></div>',()=> 'id="related-grid">'+cards.html+'</div>');
        }

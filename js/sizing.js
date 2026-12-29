@@ -25,6 +25,7 @@ export function footwearSize(label) {
 }
 export function productFilterSizes(product) {
   if (product.category !== 'Footwear') return productFitsLike(product);
+  if (product.shoeOptions) return product.shoeOptions.map(x => footwearSize(x.size));
   const size = footwearSize(product.size);
   return size ? [size] : [];
 }

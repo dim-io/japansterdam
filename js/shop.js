@@ -1,13 +1,14 @@
+import { footwearCards, forSize } from './footwear-options.js';
 import { matchesProductSearch, searchSummaryHTML } from './product-search.js';
 import { visibleShopCategories } from './shop-categories.js';
 import { brandOptions, brandCounts, matchesBrand, shortBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
-import { filterSizes, matchesFit } from './sizing.js?v=footwear-filter-1';
+import { filterSizes, matchesFit } from './sizing.js?v=shoe-options-1';
 import './layout.js?v=visitor-insights-3';
 import { getContent, getProducts, byNewest, byAvailability, cardHTML, esc } from './data.js?v=visitor-insights-3';
 import { onBagChange } from './bag.js?v=visitor-insights-3';
 
 const [c, catalog] = await Promise.all([getContent(), getProducts()]);
-const products=catalog.filter(p=>!p.sold);
+const products=footwearCards(catalog.filter(p=>!p.sold && p.active!==false));
 const CATS = visibleShopCategories(products);
 const SORTS = { curated: 'Curated selection', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low' };
 
@@ -152,7 +153,7 @@ function render() {
   list.sort((a, b) => byAvailability(a, b) || (cmp ? cmp(a, b) : 0));
   countEl.innerHTML = searchSummaryHTML(list.length, state.query, new URLSearchParams(location.search));
   grid.innerHTML = list.length
-    ? list.map((p, i) => cardHTML(p, {eager: i < (density === 'large' ? (mqMid.matches ? 2 : 1) : mqWide.matches ? 4 : mqMid.matches ? 3 : 2), priority: i === 0})).join('')
+    ? list.map((p, i) => cardHTML(forSize(p,state.size), {eager: i < (density === 'large' ? (mqMid.matches ? 2 : 1) : mqWide.matches ? 4 : mqMid.matches ? 3 : 2), priority: i === 0})).join('')
     : `<div class="empty-state"><p>${esc(c.shop.empty || 'Nothing here right now.')}</p><button class="btn" type="button" data-reset>${esc(c.shop.clear || 'Clear filters')}</button></div>`;
 }
 

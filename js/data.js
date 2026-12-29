@@ -1,3 +1,4 @@
+import { sizeLabel } from './footwear-options.js';
 import {deadstockBadge} from './deadstock.js';
 import { cardName, storefrontCopy } from './brand-spelling.js';
 import {createProductImageRoutes, productImageAlt} from './product-images.js';
@@ -89,7 +90,7 @@ export function cardHTML(p, options = {}) {
   <div class="card__body">
     <div class="card__top"><p class="card__brand">${esc(p.brand)}</p><p class="card__no">${catNo(p)}</p></div>
     <h3 class="card__name">${esc(cardName(p))}</h3>
-    <p class="card__meta">Size ${esc(p.size)}${p.sold?'':' · '+formatPrice(p.price)}</p>
+    <p class="card__meta">${esc(sizeLabel(p))}${p.sold?'':' · '+formatPrice(p.price)}</p>
   </div>
 </a>`;
 }

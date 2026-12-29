@@ -1,3 +1,4 @@
+import { footwearCards } from './footwear-options.js';
 import './layout.js?v=visitor-insights-3';
 import { getProducts, getContent, cardHTML, esc } from './data.js?v=visitor-insights-3';
 import { matchesBrand } from './brands.js';
@@ -6,7 +7,7 @@ const brand=document.body.dataset.brand;
 const grid=document.getElementById('brand-pieces');
 try {
  const products=await getProducts();
- const pieces=products.filter(p=>!p.sold&&matchesBrand(p,brand));
+ const pieces=footwearCards(products.filter(p=>!p.sold&&matchesBrand(p,brand)));
  grid.innerHTML=pieces.length?pieces.map(cardHTML).join(''):'<p class="brand-empty">No pieces are currently available. Explore the full collection or check back for new arrivals.</p>';
  document.getElementById('brand-count').textContent=pieces.length+' '+(pieces.length===1?'piece':'pieces');
 } catch {document.getElementById('brand-count').textContent='';grid.innerHTML='<p>We could not load the current collection. Please try again.</p>';}

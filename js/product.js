@@ -1,3 +1,4 @@
+import { footwearCards, optionsFor, selector } from './footwear-options.js';
 import {deadstockBadge, isDeadstock} from './deadstock.js';
 import { missed } from './archive.js';
 import { shippingNote } from './shipping.js';
@@ -24,6 +25,7 @@ if (!p) {
   root.innerHTML = `<div class="wrap notfound"><h1 class="page-title">Piece not found</h1><p>This piece does not exist or is no longer listed.</p><a class="btn btn--primary" href="shop">Back to the shop</a></div>`;
 } else {
   track('product', p.slug);
+  const shoes = optionsFor(p, all);
   // Old shared links still resolve; display and publish the garment's current URL.
   const canonical = new URL(productUrl(p.slug), 'https://japansterdam.com/');
   const current = new URL(location.href);
@@ -93,7 +95,7 @@ if (!p) {
     <div class="pdp__top"><a class="brand" href="${brandUrl(p.brand)}">${esc(p.brand)}</a><p class="catno">${catNo(p)}</p></div>
     <h1 class="h-block pdp__name">${esc(p.name)}</h1>
     <div class="pdp__row"><a class="pill" href="${esc(productSizeUrl(p))}">Size ${esc(p.size)}</a><span class="pdp__price">${p.sold?"Sold":formatPrice(p.price)}</span></div>${p.sold?"":`<a class="shipping-note" href="shipping-returns">${shippingNote(Math.round(p.price*100))}</a>`}
-    <dl class="facts">
+    ${selector(p, shoes, productUrl, esc)}<dl class="facts">
       <div><dt>Brand</dt><dd><a class="u" href="${esc(brandUrl(p.brand))}">${esc(p.brand)}</a></dd></div>
       <div><dt>Category</dt><dd><a class="u" href="${esc('shop?category=' + encodeURIComponent(p.category))}">${esc(p.category)}</a></dd></div>
       <div><dt>Label size</dt><dd><a class="u" href="${esc(productSizeUrl(p))}">${esc(p.size)}</a></dd></div>
@@ -122,7 +124,7 @@ ${p.sold ? '' : `<div class="buybar" id="buybar"><div class="buybar__info"><span
   const btns = [btn, barBtn].filter(Boolean);
   const paint = () => {
     const [label, off] = p.sold ? ['Sold', true] : inBag(p.slug) ? ['In your bag', true] : ['Add to bag', false];
-    btns.forEach((b) => { b.textContent = label; b.disabled = off; });
+    btns.forEach((b) => { b.textContent = shoes.length && b === barBtn ? label + ' · ' + p.size : label; b.disabled = off; });
   };
   btns.forEach((b) => b.addEventListener('click', () => {
     addToBag(p.slug);
@@ -215,7 +217,8 @@ ${p.sold ? '' : `<div class="buybar" id="buybar"><div class="buybar__info"><span
   }
 
   // related
-  const rel = related(p, all, 4);
+  const siblings = new Set(shoes.map(x=>x.slug));
+  const rel = related(p, footwearCards(all.filter(x=>!siblings.has(x.slug))), 4);
   if (rel.items.length) {
     const sec = document.getElementById('related');
     sec.hidden = false;
