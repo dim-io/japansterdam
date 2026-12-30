@@ -186,6 +186,7 @@ function cleanProduct(input, slug, addedOn) {
   const fitsLike = fitSizes.filter(value => (input.fitsLike ?? suggestions).includes(value));
   const condition = str(input.condition);
   const conditionNotes = str(input.conditionNotes);
+  if (input.deadstock !== undefined && typeof input.deadstock !== 'boolean') throw new HttpError(400, 'Deadstock must be true or false');
   if ((active || condition) && !CONDITIONS.includes(condition)) throw new HttpError(400, 'Choose a condition: ' + CONDITIONS.join(', '));
   if (active && !conditionNotes) throw new HttpError(400, 'Condition notes are required. Describe wear, flaws or the absence of visible flaws.');
   if (conditionNotes.length > 600) throw new HttpError(400, 'Condition notes must be 600 characters or fewer');
@@ -219,6 +220,7 @@ function cleanProduct(input, slug, addedOn) {
     fitsLike,
     condition,
     conditionNotes,
+    deadstock: condition === 'New / unworn' && input.deadstock === true,
     sizeTags: size ? [size] : [],
     price,
     currency: 'EUR',
@@ -467,7 +469,10 @@ async function handle(request, env, ctx) {
           if (isObj(input) && input.imageFrames === undefined) input.imageFrames = (old.imageFrames || []).filter((f) => (input.images || []).includes(f.url));
           const { guardProduct } = await import('./checkout.mjs');
           await guardProduct(env, slug, input);
+          if (isObj(input) && input.deadstock === undefined) input.deadstock = old.deadstock;
           const product = cleanProduct(input, slug, old.addedOn || Date.now());
+          // Preserve legacy classification for older clients and quick Sold toggles.
+          if (input.deadstock === undefined) delete product.deadstock;
           await env.DB.prepare('UPDATE products SET data = ?, updated_at = ? WHERE slug = ?').bind(JSON.stringify(product), Date.now(), slug).run();
           await audit(env, user.id, 'product.update', slug);
           ctx.waitUntil(import('./grailed.mjs').then(m=>m.dispatchGrailed(env)).catch(()=>console.error('Grailed dispatch pending')));

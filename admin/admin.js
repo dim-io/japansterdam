@@ -1,3 +1,4 @@
+import { deadstockFlag } from '../js/deadstock.js?v=flag-1';
 import { grailedView } from './grailed.js';
 import { statisticsView } from './statistics.js?v=visitor-insights-3';
 import { radarView } from './radar.js?v=unread-2';
@@ -307,7 +308,7 @@ async function viewProducts() {
   async function toggleSold(p, btn) {
     btn.disabled = true;
     try {
-      const upd = await api('/admin/products/' + encodeURIComponent(p.slug), { method: 'PUT', body: { ...p, sold: !p.sold } });
+      const upd = await api('/admin/products/' + encodeURIComponent(p.slug), { method: 'PUT', body: { ...p, deadstock: deadstockFlag(p), sold: !p.sold } });
       Object.assign(p, upd); toast(p.sold ? 'Marked as sold' : 'Marked as available');
     } catch (e) { toast(e.message, true); }
     draw();
@@ -481,7 +482,18 @@ async function viewEditor(slugParam) {
   const condition = h('select', { required: true, 'aria-label': 'Condition' },
     h('option', { value: '', selected: !d.condition, disabled: true }, 'Choose condition'),
     CONDITIONS.map((value) => h('option', { value, selected: value === d.condition }, value)));
-  condition.addEventListener('change', () => { d.condition = condition.value; mark(); });
+  d.deadstock = deadstockFlag(d);
+  const deadstock = h('input', { type: 'checkbox', checked: d.deadstock });
+  deadstock.addEventListener('change', () => {
+    d.deadstock = deadstock.checked;
+    if (d.deadstock) d.condition = condition.value = 'New / unworn';
+    mark();
+  });
+  condition.addEventListener('change', () => {
+    d.condition = condition.value;
+    if (d.condition !== 'New / unworn') d.deadstock = deadstock.checked = false;
+    mark();
+  });
   const conditionNotes = h('textarea', { required: true, maxlength: '600', rows: '3', 'aria-label': 'Condition notes', placeholder: 'Describe wear, fading, repairs and flaws. If none are visible, say so.' });
   conditionNotes.value = d.conditionNotes || '';
   conditionNotes.addEventListener('input', () => { d.conditionNotes = conditionNotes.value; conditionNotes.setCustomValidity(''); mark(); });
@@ -676,7 +688,7 @@ async function viewEditor(slugParam) {
         if (isNew) slug = saved.slug;
         throw new Error('Fits like was not saved. Please wait for the backend update.');
       }
-      if (saved.condition !== d.condition || saved.conditionNotes !== (d.conditionNotes || '').trim()) {
+      if (saved.deadstock !== d.deadstock || saved.condition !== d.condition || saved.conditionNotes !== (d.conditionNotes || '').trim()) {
         if (isNew) slug = saved.slug;
         throw new Error('Condition was not saved. The backend needs the latest update.');
       }
@@ -725,6 +737,8 @@ async function viewEditor(slugParam) {
           h('div', { class: 'grid2' }, field('Label size', size), field('Price', h('span', { class: 'price-wrap', style: 'display:block' }, price))),
           fitEditor,
           field('Condition (required when active)', condition),
+          h('label', { class: 'switch' }, deadstock, 'Deadstock'),
+          h('p', { class: 'hint' }, 'Adds the Deadstock badge and sets New / unworn. Choosing a used condition clears the badge.'),
           field('Condition notes (required when active)', conditionNotes),
           h('p', { class: 'hint' }, 'Describe the actual garment. Distinguish intentional distressing from wear. Add a clear real detail photo for every flaw; check photo numbers after reordering.'),
           h('label', { class: 'switch' }, sold, 'Sold')),

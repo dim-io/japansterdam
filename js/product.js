@@ -27,7 +27,7 @@ if (!p) {
 } else {
   track('product', p.slug);
   const shoes = optionsFor(p, all);
-  const conditionHTML = p => isDeadstock(p) ? deadstockBadge(p) + '<p class="condition-notes">Unworn, with original tags attached.</p>' : `${esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}`;
+  const conditionHTML = p => `${isDeadstock(p) ? deadstockBadge(p) : esc(p.condition || 'Not yet assessed')}${p.conditionNotes ? `<p class="condition-notes">${esc(p.conditionNotes)}</p>` : ''}`;
   const email = c.site.email;
   const schemas = [];
   function updateCopy() {
