@@ -1,4 +1,3 @@
-import swap from './the-swap.mjs';
 import { optionsFor, shoeView } from '../../js/footwear-options.js';
 import {renderLaunch} from '../../js/launch-view.js';
 import { publicCache, rememberImages, pageKey, edgeKey, readTemplate, saveTemplate } from './public-cache.mjs';
@@ -40,8 +39,6 @@ async function catalog(env, cache){
  }
  const results=raw.map(body=>JSON.parse(body));
  if(!Array.isArray(results[0]))throw Error('Invalid catalogue');
- const articles=results[1]?.journal?.articles;
- if(Array.isArray(articles)&&!articles.some(a=>a.slug===swap.slug)) articles.unshift(swap);
  const routes=createProductImageRoutes(storefrontCopy(results[0]));
  const data=[routes.products,{...storefrontCopy(results[1]),site:{...storefrontCopy(results[1].site),business:publicBusiness(results[2]),archiveCount:archiveCount(results[0]),commerce:publicCommerce(results[2])}},results[2]];
  if(cache){
