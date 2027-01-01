@@ -279,7 +279,7 @@ async function viewProducts() {
   const list = h('div', { class: 'plist' });
   const search = h('input', { type: 'search', class: 'grow', placeholder: 'Search name or brand', 'aria-label': 'Search', value: listState.q });
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Filter' },
-    ['all', 'active', 'inactive', 'available', 'sold', 'needs-fit'].map((f) => h('button', { type: 'button', 'data-f': f, onclick: () => { listState.filter = f; draw(); } }, ({ all: 'All', active: 'Active', inactive: 'Inactive', available: 'Available', sold: 'Sold', 'needs-fit': 'Set fit' })[f])));
+    ['all', 'active', 'inactive', 'available', 'sold', 'needs-fit', 'measure'].map((f) => h('button', { type: 'button', 'data-f': f, onclick: () => { listState.filter = f; draw(); } }, ({ all: 'All', active: 'Active', inactive: 'Inactive', available: 'Available', sold: 'Sold', 'needs-fit': 'Set fit', measure: 'Missing measurements' })[f])));
   search.addEventListener('input', () => { listState.q = search.value; draw(); });
   root.replaceChildren(
     h('p', { class: 'hint', style: 'margin:0 0 16px' }, 'Shop order: put your strongest pieces first. This is the default “Curated selection” in the shop. Use ⇡ to move a piece straight to the top, drag to arrange the rest, or use the arrows. Changes save automatically; sold pieces appear last in the shop.'),
@@ -318,7 +318,10 @@ async function viewProducts() {
     const filtering = !!q || listState.filter !== 'all';
     const canReorder = !filtering && !savingOrder;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.f === listState.filter));
-    const rows = products.filter((p) => (listState.filter === 'all' || (listState.filter === 'needs-fit' ? p.category !== 'Footwear' && !productFitsLike(p).length : listState.filter === 'active' ? p.active !== false : listState.filter === 'inactive' ? p.active === false : p.active !== false && (listState.filter === 'sold') === !!p.sold)) && (!q || (p.name + ' ' + p.brand).toLowerCase().includes(q)));
+    const missing = p => measurementGroups(p.measurements || {}, p.category).flatMap(group =>
+      group.fields.filter(([key]) => formatMeasurement(group.values[key]) === '—')
+        .map(([,label]) => (p.category === 'Sets' ? group.title + ' ' : '') + label));
+    const rows = products.filter((p) => (listState.filter === 'all' || (listState.filter === 'measure' ? p.active !== false && !p.sold && missing(p).length > 0 : listState.filter === 'needs-fit' ? p.category !== 'Footwear' && !productFitsLike(p).length : listState.filter === 'active' ? p.active !== false : listState.filter === 'inactive' ? p.active === false : p.active !== false && (listState.filter === 'sold') === !!p.sold)) && (!q || (p.name + ' ' + p.brand).toLowerCase().includes(q)));
     count.textContent = `${rows.length} of ${products.length}`;
     $('#reorder-hint').textContent = savingOrder ? 'Saving shop order…' : filtering ? 'Clear the search and filter to change the order.' : 'Drag the ⋮⋮ handle, use ⇡ to move to the top, or use the arrows. This order is the default in the shop.';
     list.replaceChildren(
@@ -334,7 +337,7 @@ async function viewProducts() {
                 h('button', { type: 'button', 'aria-label': 'Move down', disabled: !canReorder || idx === products.length - 1, onclick: () => move(p.slug, idx + 1) }, '▼'))]),
           p.images?.[0] ? h('img', { class: 'prow__thumb', src: imgSrc(p.images[0]), alt: '', loading: 'lazy' }) : h('span', { class: 'prow__thumb' }),
           h('span', { class: 'prow__no' }, noLabel(nums.get(p.slug))),
-          h('span', { class: 'prow__name', title: p.name }, p.name, p.active === false ? h('small', { class: 'inactive-label' }, 'Inactive · hidden') : ''),
+          h('span', { class: 'prow__name', title: p.name }, p.name, listState.filter === 'measure' ? h('small', { class: 'fit-summary' }, missing(p).join(', ')) : '', p.active === false ? h('small', { class: 'inactive-label' }, 'Inactive · hidden') : ''),
           h('span', { class: 'prow__brand' }, p.brand),
           h('span', { class: 'prow__size' }, p.size, h('small', { class: 'fit-summary' }, p.category === 'Footwear' ? 'Shoe size' : productFitsLike(p).length ? 'Fits ' + productFitsLike(p).join(' / ') : 'Set fit')),
           h('span', { class: 'prow__price' }, formatPrice(p.price)),

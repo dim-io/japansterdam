@@ -1,6 +1,7 @@
 // Filter labels are separate from the CMS brand credit shown on product pages.
 const key = value => String(value || '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const names = new Map(Object.entries({
+  'neighborhood':'NEIGHBORHOOD','nanamica':'nanamica','nonnative':'nonnative','needles':'Needles',
   'cote mer':'COTÉ MER','rebuild by needles':'Rebuild by Needles','beams plus':'BEAMS Plus','fragment':'Fragment Design','fragment design':'Fragment Design',
   'sophnet':'SOPHNET.','visvim':'Visvim','nulabel':'NULABEL','nulabel cm1y0k42':'NULABEL','portvel':'PORTVEL',
   'ts s':'Ts(s)','tss':'Ts(s)','kapital':'KAPITAL','orslow':'orSlow','or slow':'orSlow',
@@ -20,10 +21,15 @@ export function productBrands(product) {
   return [...new Set(parts.map(shortBrand).filter(brand => brand && !omittedBrands.has(key(brand))))];
 }
 export function matchesBrand(product, brand) {
-  return !brand || productBrands(product).includes(shortBrand(brand)) || product.brand === brand;
+  return !brand || productBrands(product).some(b => key(b) === key(shortBrand(brand))) || key(product.brand) === key(brand);
 }
 export function brandOptions(products) {
   return [...new Set(products.filter(p=>p.active!==false).flatMap(productBrands))].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+}
+export function resolveBrand(brands, products, value) {
+  if (!value) return '';
+  const label = key(shortBrand(value));
+  return brands.find(b => key(b) === label) || products.find(p => key(p.brand) === key(value))?.brand || '';
 }
 export function brandCounts(products, predicate=()=>true) {
   const counts = new Map();

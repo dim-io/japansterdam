@@ -1,7 +1,7 @@
 import { footwearCards, forSize } from './footwear-options.js';
 import { matchesProductSearch, searchSummaryHTML } from './product-search.js';
 import { visibleShopCategories } from './shop-categories.js';
-import { brandOptions, brandCounts, matchesBrand, shortBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
+import { brandOptions, brandCounts, matchesBrand, resolveBrand, brandSearchKey } from './brands.js?v=individual-labels-2';
 import { filterSizes, matchesFit } from './sizing.js?v=shoe-options-1';
 import './layout.js?v=visitor-insights-3';
 import { getContent, getProducts, byNewest, byAvailability, cardHTML, esc } from './data.js?v=visitor-insights-3';
@@ -113,7 +113,7 @@ function readState() {
   return {
     query: (q.get('q') || '').trim().slice(0, 200),
     category: CATS.includes(cat) ? cat : '',
-    brand: brands.includes(shortBrand(brand)) ? shortBrand(brand) : products.some(p=>p.brand===brand) ? brand : '',
+    brand: resolveBrand(brands, products, brand),
     size: sizes.includes(size) ? size : '',
     sort: Object.hasOwn(SORTS, sort) ? sort : 'curated',
   };

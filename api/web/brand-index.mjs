@@ -1,3 +1,4 @@
+import { footwearCards } from '../../js/footwear-options.js';
 import { BRAND_PAGES } from '../../js/brand-pages.js';
 import { matchesBrand } from '../../js/brands.js';
 import { esc } from './render.mjs';
@@ -8,7 +9,7 @@ export function brandIndex(products) {
   .sort((a,b)=>a.brand.localeCompare(b.brand,'en',{sensitivity:'base'}));
  const groups=new Map();
  for(const {slug,brand} of pages){
-  const count=available.filter(p=>matchesBrand(p,brand)).length;
+  const count=footwearCards(available.filter(p=>matchesBrand(p,brand))).length;
   const letter=brand[0].toUpperCase();
   if(!groups.has(letter))groups.set(letter,[]);
   groups.get(letter).push(`<li><a href="/${esc(slug)}"><span>${esc(brand)}</span><small>${count} ${count===1?'piece':'pieces'}</small></a></li>`);

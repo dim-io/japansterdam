@@ -1,3 +1,4 @@
+import { liveOffers } from './journal-offers.js';
 import { articleSEOTitle, articleSEODescription } from './seo-metadata.js';
 import './layout.js?v=visitor-insights-3';
 import { getContent, getProducts, esc, cardHTML, setMeta, jsonLd } from './data.js?v=visitor-insights-3';
@@ -33,7 +34,7 @@ if (!slug) {
     const date = storyDate(article.date);
     jsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.subtitle, image: [article.cover], author: { '@type': 'Person', name: 'Sam de Greef' }, publisher: { '@type': 'Organization', name: 'Japansterdam', url: 'https://japansterdam.com/' }, ...(date ? { datePublished: article.date } : {}), mainEntityOfPage: url });
     root.innerHTML = `<article class="journal-article"><header class="story-header wrap"><a class="story-back" href="journal">← Journal</a><p class="eyebrow">${esc(article.category || 'Journal')}</p><h1>${esc(article.title)}</h1><p class="story-deck">${esc(article.subtitle)}</p><p class="story-byline">By Sam de Greef <span aria-hidden="true">·</span> ${esc(date)} <span aria-hidden="true">·</span> ${readingMinutes(article.bodyHtml)} min read</p></header>
-      <div class="story-body">${safeArticleHTML(article.bodyHtml)}</div>
+      <div class="story-body">${safeArticleHTML(article.bodyHtml?.includes('€') ? liveOffers(article.bodyHtml,await getProducts()) : article.bodyHtml)}</div>
       <div class="wrap story-after"><section id="story-products" hidden aria-labelledby="story-products-title"><div class="journal-section-head"><div><p class="eyebrow">The Japansterdam selection</p><h2 class="h-block" id="story-products-title">Pieces in this story</h2></div><a class="u" href="shop">Explore the collection ↗</a></div><div class="grid" id="story-product-grid"></div></section>
       ${subscribe}${article.substackUrl && !article.substackUrl.includes('/publish/') ? `<p class="story-discuss"><a class="u" href="${esc(article.substackUrl)}" target="_blank" rel="noopener">Join the conversation on Substack ↗</a></p>` : ''}
       ${stories.length > 1 ? `<section class="more-stories" aria-labelledby="more-stories-title"><h2 class="h-block" id="more-stories-title">Keep reading</h2><div class="journal-grid">${stories.filter(a => a.slug !== slug).slice(0, 2).map(storyCard).join('')}</div></section>` : ''}</div></article>`;
