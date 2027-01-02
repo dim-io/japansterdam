@@ -1,5 +1,5 @@
 import { footwearCards } from './footwear-options.js';
-import { productBrands } from './brands.js?v=individual-labels-2';
+import { productBrands, shortBrand } from './brands.js?v=individual-labels-2';
 import { imageFrameStyle } from './image-frames.js';
 import { publishedStories, storyCard } from './journal-shared.js?v=journal-love-piece-first-1';
 import './layout.js?v=visitor-insights-3';
@@ -97,7 +97,7 @@ const featured = [
   "Nonnative",
   "NULABEL",
   "Ts(s)"
-];
+].map(shortBrand);
 for (const brand of featured) {
   if (!byBrand.has(brand)) byBrand.set(brand, {brand, n:0, img:'', frame:''});
 }
